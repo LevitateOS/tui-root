@@ -314,7 +314,7 @@ export function RunPage({ session, now }: { session: Session; now: number }): Re
 			title="Install the boot loader"
 			subtitle={
 				target?.devices.mode === "ab"
-					? "recsetup installs recab, copies root A to root B and writes both boot entries; recab then checks the result."
+					? "recab is in the base of both OSes; recsetup writes the units, copies root A to root B and writes both entries; recab checks the result."
 					: "recsetup installs systemd-boot, the kernel and the boot entry."
 			}
 		/>
