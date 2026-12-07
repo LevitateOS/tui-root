@@ -245,6 +245,38 @@
 							"expect": "Nowhere to copy to yet"
 						}
 					]
+				},
+				{
+					"name": "real: copy onto the planned disk",
+					"about": "The install scenario's --driver ui, with the real recstrap and recfstab after disk-plan: the target from the disk step, the copy, the fstab written, and the base step saved to the install state file. Never replayed against the stand-ins.",
+					"real": true,
+					"steps": [
+						{
+							"keys": "",
+							"expect": "{disk}"
+						},
+						{
+							"keys": "j",
+							"expect": "Ready to copy"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Start the copy"
+						},
+						{
+							"keys": "\\r",
+							"expect": "System copied",
+							"long": true
+						},
+						{
+							"keys": "\\r",
+							"expect": "UUID="
+						},
+						{
+							"keys": "\\r",
+							"expect": "The system is on the disk"
+						}
+					]
 				}
 			]
 		}

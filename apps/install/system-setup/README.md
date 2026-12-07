@@ -64,7 +64,12 @@ with one bar to press or one quiet line, on the same row (`AppShell`'s action).
     with each character replaced by a letter, and marks the one whose replacement does.
   - Root password and the user's: both entries, a line that fills with the length, and
     what each choice means.
-  - User: the account as it will exist.
+  - User: the account as it will exist. On a system with a desktop, two yes-or-no
+    questions follow on the same page, each with no as the default: whether the user is
+    logged in at every boot without asking (only when a user is created; recsetup's
+    `--autologin`), then "Offer a guest session?" (also when no user is created;
+    recsetup's `--guest`, which writes `guest = on` into `/etc/reclogin.conf`). The guest
+    card says what a guest may not do. A system without a desktop asks neither.
 
 The last page says the installation is not finished and names the next step, `boot-setup`,
 which installs the boot loader and entries. Under it is the same boot command to type by
@@ -75,7 +80,7 @@ line fails instead of writing to an example disk.
 Running the app again after an interrupted apply sends the new answers: recsetup replaces
 the unfinished request (identical steps are skipped, changed ones run, passwords are
 always set again), and refuses with an undo command for each thing the earlier attempt did
-that the new answers leave behind (autologin, a root password, a user).
+that the new answers leave behind (autologin, the guest session, a root password, a user).
 
 recsetup owns every rule: a typed hostname or user name is checked by planning it, and
 the app shows recsetup's message and fix. This app owns the order of the questions and

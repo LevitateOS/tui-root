@@ -9,12 +9,13 @@
 #                forward (the network, or --parts-from DIR); a run given --parts-from succeeds
 # RECSETUP_FLAVOUR=desktop makes it the release medium, which installs the default software
 # set into ROOT (default: base, a medium without one): it plans the software step first,
-# asks whether the user logs in by itself and plans the desktop's steps.
+# asks whether the user logs in by itself and whether the login screen offers a guest
+# session (--guest), and plans the desktop's steps.
 # plan and apply refuse a hostname with `_` and a user name with a capital, as recsetup
 # does (E030). Keep the JSON in the shape of recsetup's documents (src/domain/recsetup.ts).
 cmd=$1
 [ $# -gt 0 ] && shift
-root=/mnt tz= locale= keymap= hostname= user= rootpw= stdin= autologin= partsfrom=
+root=/mnt tz= locale= keymap= hostname= user= rootpw= stdin= autologin= guest= partsfrom=
 flavour=${RECSETUP_FLAVOUR:-base}
 default_set='[]' desktop=false
 [ "$flavour" = desktop ] && default_set='["plasma","konsole","firefox","network","rec-apps"]' desktop=true
@@ -27,6 +28,7 @@ while [ $# -gt 0 ]; do
 	--hostname) hostname=$2 && shift 2 ;;
 	--user) user=$2 && shift 2 ;;
 	--autologin) autologin=$2 && shift 2 ;;
+	--guest) guest=1 && shift ;;
 	--parts-from) partsfrom=$2 && shift 2 ;;
 	--root-password) rootpw=1 && shift ;;
 	--passwords-stdin) stdin=1 && shift ;;
@@ -113,6 +115,8 @@ who=
 [ -n "$user" ] && who="$who${who:+, }$user"
 [ -n "$who" ] && step passwords "Set the password of $who (read from stdin)" "recchroot $root -- chpasswd"
 [ -n "$autologin" ] && step autologin "Log $autologin in to the desktop at every boot without asking" "recchroot $root -- $setup autologin $autologin plasma"
+[ -n "$guest" ] && [ "$flavour" != desktop ] && fail E031 31 "only a system with a desktop has a login screen that offers a guest session" "leave --guest out on the base system, or install from the release medium, which installs the default software set"
+[ -n "$guest" ] && step guest "Offer a guest session without a password on the login screen" "recchroot $root -- $setup guest on"
 names=$(printf '%s' "$who" | sed 's/, /","/g')
 [ -n "$names" ] && names="\"$names\""
 

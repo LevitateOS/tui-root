@@ -115,7 +115,7 @@ export function SetupScreen({
 				? prompt.field === "keymap"
 					? KEYBOARD_KEYS
 					: PICK_KEYS
-				: prompt.kind === "apply" || prompt.kind === "autologin"
+				: prompt.kind === "apply" || prompt.kind === "autologin" || prompt.kind === "guest"
 					? CONFIRM_KEYS
 					: TEXT_KEYS;
 	const scrollable = !prompt && pageHeight.height > shell.content.textRows;
@@ -204,6 +204,11 @@ export function SetupScreen({
 		CONFIRM_KEYS,
 		{ yes: () => setup.answerAutologin(true), no: () => setup.answerAutologin(false) },
 		{ active: prompt?.kind === "autologin" },
+	);
+	useKeymap(
+		CONFIRM_KEYS,
+		{ yes: () => setup.answerGuest(true), no: () => setup.answerGuest(false) },
+		{ active: prompt?.kind === "guest" },
 	);
 
 	const content =

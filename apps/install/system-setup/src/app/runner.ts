@@ -24,6 +24,8 @@ export type Request = Partial<
 	rootPassword?: boolean;
 	/** The user the desktop logs in by itself; null or absent: the login screen asks. */
 	autologin?: string | null;
+	/** The login screen offers a guest session without a password (`--guest`). */
+	guest?: boolean;
 };
 
 export function requestOf(answers: Answers): Request {
@@ -35,6 +37,7 @@ export function requestOf(answers: Answers): Request {
 		user: answers.user,
 		rootPassword: answers.rootPassword !== null,
 		autologin: answers.autologin ? answers.user : null,
+		guest: answers.guest,
 	};
 }
 
@@ -63,6 +66,7 @@ function requestArgs(request: Request): string[] {
 		...(request.rootPassword ? ["--root-password"] : []),
 		...(request.user ? ["--user", request.user] : []),
 		...(request.autologin ? ["--autologin", request.autologin] : []),
+		...(request.guest ? ["--guest"] : []),
 		...(partsFrom ? ["--parts-from", partsFrom] : []),
 		...(overrides.keepEarlier ? ["--keep-earlier"] : []),
 		...(overrides.restart ? ["--restart"] : []),

@@ -482,6 +482,64 @@
 							"expect": "How is the system updated?"
 						}
 					]
+				},
+				{
+					"name": "real: erase the scenario disk",
+					"about": "The install scenario's --driver ui, with the real recpart on a live system: the disk and mode it installs, every page, DESTROY typed, the apply, and the disk step saved to the install state file. Never replayed against the stand-ins.",
+					"real": true,
+					"args": [
+						"--disk",
+						"{disk}",
+						"--mode",
+						"{mode}"
+					],
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Prepare the install disk"
+						},
+						{
+							"keys": "j",
+							"expect": "Which disk?"
+						},
+						{
+							"keys": "j",
+							"expect": "How is the system updated?"
+						},
+						{
+							"keys": "j",
+							"expect": "What happens to the disk?"
+						},
+						{
+							"keys": "j",
+							"expect": "The plan"
+						},
+						{
+							"keys": "j",
+							"expect": "The commands"
+						},
+						{
+							"keys": "j",
+							"expect": "recpart would apply to this disk"
+						},
+						{
+							"keys": "j",
+							"expect": "Write to the disk?"
+						},
+						{
+							"keys": "DESTROY",
+							"expect": "unlocked"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Apply completed",
+							"long": true
+						},
+						{
+							"keys": "j",
+							"expect": "The disk is ready"
+						}
+					]
 				}
 			]
 		}

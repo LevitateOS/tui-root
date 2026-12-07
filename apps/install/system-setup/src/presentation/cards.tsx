@@ -75,14 +75,17 @@ export function answerText(
 	switch (field) {
 		case "root":
 			return answers.rootPassword === null ? (long ? "none (root can't log in)" : "none") : "set";
-		case "user":
-			if (answers.user === null) return "none";
-			// The short form fits the review's card: who, and that the desktop opens by itself.
+		case "user": {
+			// The short form fits the review's card: who, that the desktop opens by itself,
+			// and that the login screen offers Guest.
+			const guest = answers.guest ? (long ? "; Guest offered" : " + Guest") : "";
+			if (answers.user === null) return `none${guest}`;
 			if (answers.autologin)
 				return long
-					? `${answers.user}, an administrator, logged in by itself`
-					: `${answers.user}, logs in by itself`;
-			return `${answers.user}, an administrator`;
+					? `${answers.user}, an administrator, logged in by itself${guest}`
+					: `${answers.user}, logs in by itself${guest}`;
+			return `${answers.user}, an administrator${guest}`;
+		}
 		default:
 			return answers[field] ?? "left as the system has it";
 	}
@@ -410,6 +413,23 @@ export function UserCard({
 		grid.put(first + i * step, 2, label!, "dimText");
 		grid.put(first + i * step, 11, truncateLine(value!, room), "text");
 	});
+	return <CellRows grid={grid} />;
+}
+
+/** The guest session the login screen would offer: what it is and what it may not do. */
+export function GuestCard({ width, height }: { width: number; height: number }): ReactNode {
+	const grid = newCard(width, height);
+	const room = Math.max(1, width - 4);
+	grid.put(1, 2, "Guest", "text", undefined, true);
+	grid.put(2, 2, truncateLine("on the login screen, no password", room), "info");
+	const step = spacing(height);
+	const first = step === 2 ? 5 : 4;
+	[
+		"Home in memory, gone at logout",
+		"No system settings, no new Wi-Fi",
+		"No installs for everyone",
+		"Cannot read other people's files",
+	].forEach((line, i) => grid.put(first + i * step, 2, truncateLine(line, room), "dimText"));
 	return <CellRows grid={grid} />;
 }
 

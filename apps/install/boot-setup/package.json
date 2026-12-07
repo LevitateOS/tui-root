@@ -269,6 +269,30 @@
 							"expect": "The system is installed"
 						}
 					]
+				},
+				{
+					"name": "real: boot the installed disk",
+					"about": "The install scenario's --driver ui, with the real recsetup and recab after the other steps: the devices from the disk step, no extra service, the exact boot command for the mode, the run, and the boot step saved to the install state file. Never replayed against the stand-ins.",
+					"real": true,
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Which devices boot?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Which services start at boot?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "--boot {mode}"
+						},
+						{
+							"keys": "\\r",
+							"expect": "The system is installed",
+							"long": true
+						}
+					]
 				}
 			]
 		}

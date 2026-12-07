@@ -32,7 +32,7 @@ runApp({
 		},
 		{
 			name: "keep-earlier",
-			help: "keep what an earlier, unfinished configuration left that these answers do not undo (autologin, a root password, a user), as recsetup's --keep-earlier",
+			help: "keep what an earlier, unfinished configuration left that these answers do not undo (autologin, the guest session, a root password, a user), as recsetup's --keep-earlier",
 		},
 		{
 			name: "restart",

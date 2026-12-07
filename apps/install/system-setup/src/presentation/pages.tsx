@@ -42,6 +42,7 @@ import {
 	answerText,
 	CommandSheet,
 	EmptyCard,
+	GuestCard,
 	HostnameCard,
 	KeyboardCard,
 	LocaleCard,
@@ -538,25 +539,31 @@ export function FieldPage({
 		((prompt.kind === "pick" && prompt.field === field) ||
 			(prompt.kind === "text" && prompt.field === field) ||
 			(prompt.kind === "password" && prompt.who === field) ||
-			(prompt.kind === "autologin" && field === "user"));
+			(prompt.kind === "autologin" && field === "user") ||
+			(prompt.kind === "guest" && field === "user"));
 	const password = asking && prompt.kind === "password" ? prompt : null;
 	const autologin = asking && prompt.kind === "autologin" ? prompt : null;
-	const title = autologin
-		? `Log ${autologin.name} in by itself?`
-		: password && password.who === "user"
-			? `A password for ${password.name}?`
-			: null;
+	const guest = asking && prompt.kind === "guest" ? prompt : null;
+	const title = guest
+		? "Offer a guest session?"
+		: autologin
+			? `Log ${autologin.name} in by itself?`
+			: password && password.who === "user"
+				? `A password for ${password.name}?`
+				: null;
 	const about = QUESTION[field].about(system?.admin.tool ?? "the admin tool");
 	const heading = (
 		<Heading
 			step={FIELDS.indexOf(field) + 1}
 			title={title ?? QUESTION[field].title}
 			subtitle={
-				autologin
-					? "At every start the desktop opens without the login screen."
-					: password && password.who === "user"
-						? `What ${password.name} logs in with, and ${system?.admin.tool ?? "the admin tool"} asks for.`
-						: about
+				guest
+					? "A Guest entry on the login screen, without a password."
+					: autologin
+						? "At every start the desktop opens without the login screen."
+						: password && password.who === "user"
+							? `What ${password.name} logs in with, and ${system?.admin.tool ?? "the admin tool"} asks for.`
+							: about
 			}
 		/>
 	);
@@ -665,6 +672,27 @@ export function FieldPage({
 						/>
 					)
 				}
+			/>
+		);
+	} else if (prompt.kind === "guest") {
+		body = (
+			<Columns
+				height={height}
+				stack
+				left={(width) => (
+					<>
+						{wrapWords(
+							"With yes, the login screen shows Guest. Anyone at the machine can use the desktop without a password. Nothing they do is kept after logout. They cannot change system settings, install for everyone, add Wi-Fi networks or read other people's files.",
+							width,
+						).map((line, i) => (
+							<UiText key={i}>{line}</UiText>
+						))}
+						<Box marginTop={1}>
+							<UiText intent="faintText">y: offer Guest · n: no guest (the default)</UiText>
+						</Box>
+					</>
+				)}
+				card={(width, cardHeight) => <GuestCard width={width} height={cardHeight} />}
 			/>
 		);
 	} else if (prompt.kind === "autologin") {

@@ -62,6 +62,8 @@ export type Answers = {
 	userPassword: string | null;
 	/** On a desktop system: the user is logged in at every boot without asking. */
 	autologin: boolean;
+	/** On a desktop system: the login screen offers a guest session without a password. */
+	guest: boolean;
 };
 
 export const NO_ANSWERS: Answers = {
@@ -73,6 +75,7 @@ export const NO_ANSWERS: Answers = {
 	user: null,
 	userPassword: null,
 	autologin: false,
+	guest: false,
 };
 
 export type Session = {

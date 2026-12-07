@@ -522,7 +522,7 @@
 				},
 				{
 					"name": "a desktop user who logs in by itself",
-					"about": "On the desktop system, after the user's password: whether the user is logged in at every boot without asking (no is the default); a yes shows on the user's answer and as recsetup's autologin step.",
+					"about": "On the desktop system, after the user's password: whether the user is logged in at every boot without asking (no is the default), then whether the login screen offers a guest session (no is the default); each yes shows on the user's answer and as recsetup's autologin and guest steps.",
 					"args": [
 						"--target",
 						"/mnt"
@@ -573,11 +573,85 @@
 						},
 						{
 							"keys": "y",
-							"expect": "ann, logs in by itself"
+							"expect": "Offer a guest session?"
+						},
+						{
+							"keys": "y",
+							"expect": "ann, logs in by itself + Guest"
 						},
 						{
 							"keys": " ",
 							"expect": "autologin ann plasma"
+						},
+						{
+							"keys": "",
+							"expect": "guest on"
+						}
+					]
+				},
+				{
+					"name": "real: the scenario user on the desktop",
+					"about": "The install scenario's --driver ui, with the real recsetup on the desktop medium: the default keyboard, time zone and language, the default hostname, root's password (the one every scenario logs in with), the administrator `scenario` with the throwaway test password (not logged in by itself, no guest session), applied with the default software set, and the setup step saved to the install state file. Never replayed against the stand-ins.",
+					"real": true,
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Start with the keyboard"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Which keyboard do you type on?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Where is this machine?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Which language?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "{hostname} login:"
+						},
+						{
+							"keys": "\\r",
+							"expect": "A password for root?"
+						},
+						{
+							"keys": "{root_password}\\r"
+						},
+						{
+							"keys": "{root_password}\\r",
+							"expect": "Who uses this machine?"
+						},
+						{
+							"keys": "{user}\\r",
+							"expect": "A password for {user}?"
+						},
+						{
+							"keys": "{password}\\r"
+						},
+						{
+							"keys": "{password}\\r",
+							"expect": "Log {user} in by itself?"
+						},
+						{
+							"keys": "n",
+							"expect": "Offer a guest session?"
+						},
+						{
+							"keys": "n",
+							"expect": "Apply to"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Apply these"
+						},
+						{
+							"keys": "y",
+							"expect": "The system is configured",
+							"long": true
 						}
 					]
 				}
