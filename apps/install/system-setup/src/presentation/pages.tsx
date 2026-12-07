@@ -18,10 +18,12 @@ import {
 	useIntentColor,
 	type PathState,
 } from "@levitate/tui-kit";
+import { commands } from "@levitate/docs-content/install";
 import type { StepRecord, TargetInfo } from "../domain/recsetup";
 import { keyRows } from "../domain/keyboard";
 import { localeFormats } from "../domain/locale";
 import {
+	bootCommandOf,
 	canLogIn,
 	FIELDS,
 	listWindow,
@@ -883,6 +885,18 @@ export function ReviewPage({
 					<UiText>{warning}</UiText>
 				</Callout>
 			))}
+			{planned?.progress ? (
+				<Callout tone="danger" title="recsetup will refuse to apply this">
+					<UiText>{planned.progress.message}</UiText>
+					{planned.progress.remediation ? (
+						<UiText intent="dimText">{planned.progress.remediation}</UiText>
+					) : null}
+					<UiText intent="dimText">
+						system-setup passes --keep-earlier and --restart to recsetup when you start it with
+						them.
+					</UiText>
+				</Callout>
+			) : null}
 			{!canLogIn(answers) ? (
 				<Callout tone="danger" title="Nobody could log in">
 					<UiText>
@@ -936,12 +950,30 @@ export function DonePage({ session }: { session: Session }): ReactNode {
 				</Callout>
 			) : null}
 			<MachineOf session={session} />
-			<Box marginTop={1}>
-				<UiText>
-					The installation is not finished. Next: the Boot step writes the boot files to the EFI
-					partition, then Finish checks the result. Both are in the guide.
-				</UiText>
-			</Box>
+			<BootNext session={session} />
+		</Box>
+	);
+}
+
+/** The next step: boot-setup, or the boot command filled in from the disk step's record. */
+function BootNext({ session }: { session: Session }): ReactNode {
+	const boot = session.target ? bootCommandOf(session.target) : null;
+	return (
+		<Box flexDirection="column" marginTop={1}>
+			<UiText>
+				{`The installation is not finished. Next: run boot-setup. It installs the boot loader and the boot entries for the devices the disk step recorded${session.target?.disk?.mode === "ab" ? ", and copies root A to root B" : ""}.`}
+			</UiText>
+			<Commands lines={[commands.bootSetup()]} />
+			{boot ? (
+				<Box flexDirection="column" marginTop={1}>
+					<UiText intent="dimText">
+						{boot.filled
+							? `Or type the boot command yourself (${commands.bootSetup(true)} prints it too):`
+							: "No disk step is recorded, so the devices are placeholders: put in the ones recpart apply reported."}
+					</UiText>
+					<Commands lines={[boot.line]} />
+				</Box>
+			) : null}
 		</Box>
 	);
 }

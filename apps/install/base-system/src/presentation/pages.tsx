@@ -587,8 +587,8 @@ export function DonePage({ session }: { session: Session }): ReactNode {
 			<Box marginTop={1} flexDirection="column">
 				<UiText intent="dimText">{saved.kind === "ok" ? `Recorded in ${saved.path}.` : ""}</UiText>
 				<UiText>
-					The installation is not finished. Next: configure the system (system-setup), then the Boot
-					and Finish steps of the guide.
+					The installation is not finished. Next: configure the system (system-setup), then install
+					the boot loader (boot-setup).
 				</UiText>
 			</Box>
 		</Box>

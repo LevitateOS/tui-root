@@ -14,6 +14,11 @@ import type { Run } from "../flow";
 
 export const LIST_DISKS = ["recpart", "list-disks", "--json"] as const;
 
+/** `recpart list-disks`, with `--all` when the user asked for every disk (loops too). */
+export function listDisksCommand(all: boolean): string[] {
+	return [...LIST_DISKS, ...(all ? ["--all"] : [])];
+}
+
 export function inspectCommand(disk: string): string[] {
 	return ["recpart", "inspect", "--disk", disk, "--json"];
 }
@@ -97,9 +102,12 @@ export function resolveDiskPath(path: string): string {
 	}
 }
 
-/** The install-target candidates, as `recpart list-disks` reports them. */
-export async function listDisks(): Promise<DiskInventory[]> {
-	const run = toRun<DiskListResult>(await runCommand(LIST_DISKS), DISK_LIST_SCHEMA_VERSION);
+/** The install-target candidates, as `recpart list-disks` reports them (`all`: loops too). */
+export async function listDisks(all: boolean): Promise<DiskInventory[]> {
+	const run = toRun<DiskListResult>(
+		await runCommand(listDisksCommand(all)),
+		DISK_LIST_SCHEMA_VERSION,
+	);
 	if (run.kind !== "ok") {
 		throw new Error(
 			run.kind === "failed" && run.error

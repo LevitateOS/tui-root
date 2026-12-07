@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "disk": {
     "path": "/dev/vdw",
     "size_bytes": 17179869184,
@@ -11,7 +11,8 @@
     "transport": "virtio",
     "rotational": false,
     "removable": false,
-    "read_only": false
+    "read_only": false,
+    "install_medium": false
   },
   "table": "gpt",
   "table_id": "5E7A9C1B-3D5F-4A71-8B93-A5C7E9F1B3D5",

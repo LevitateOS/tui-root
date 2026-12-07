@@ -16,6 +16,11 @@ export type DiskChoice =
 	| { kind: "listed"; disk: DiskInventory }
 	| { kind: "unlisted"; path: string };
 
+/** The live system's installer medium: in use, so not a target unless the user asked for everything. */
+export function isInstallMedium(choice: DiskChoice | null): boolean {
+	return choice?.kind === "listed" && choice.disk.install_medium;
+}
+
 export function diskPath(choice: DiskChoice): string {
 	return choice.kind === "listed" ? choice.disk.path : choice.path;
 }
@@ -53,6 +58,9 @@ export type Session = {
 	dryRun: Run<ApplyResult>;
 	apply: Run<ApplyResult>;
 	token: string;
+	/** `--all`: every disk is listed and the installer medium may be chosen (recpart apply
+	 * still refuses it while it is mounted). */
+	all: boolean;
 };
 
 /** Dry-run warnings are what a real apply would refuse (see the generated `ApplyResult.warnings`). */
@@ -136,7 +144,10 @@ export const PAGES: readonly Page[] = [
 		title: "Disk",
 		phase: "Choose",
 		interactive: true,
-		gate: { rule: "a disk is chosen", holds: (s) => s.disk !== null },
+		gate: {
+			rule: "a disk is chosen that is not the installer medium (disk-plan --all allows it)",
+			holds: (s) => s.disk !== null && (s.all || !isInstallMedium(s.disk)),
+		},
 		next: () => "system",
 		back: () => "welcome",
 	},

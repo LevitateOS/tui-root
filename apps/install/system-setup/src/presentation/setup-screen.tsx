@@ -294,7 +294,9 @@ function actionOf(
 		return undefined;
 	}
 	if (session.saved?.kind === "ok" || session.saved?.kind === "failed") {
-		return { note: `Not installed yet. Next: ${guideTitle("installation-boot")}, then Finish.` };
+		return {
+			note: `Not installed yet. Next: run boot-setup (${guideTitle("installation-boot")}).`,
+		};
 	}
 	return undefined;
 }

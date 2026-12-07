@@ -423,6 +423,65 @@
 							"expect": "Also erased"
 						}
 					]
+				},
+				{
+					"name": "the installer medium",
+					"about": "The USB stick the live system runs from is listed, dimmed, with why it cannot be the target; the Disk page will not move on while it is chosen.",
+					"args": [
+						"--disk",
+						"/dev/sdm"
+					],
+					"env": {
+						"RECPART_FIXTURE_DISKS": "medium"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Prepare the install disk"
+						},
+						{
+							"keys": "j",
+							"expect": "installer medium (in use, cannot be the target)"
+						},
+						{
+							"keys": "",
+							"expect": "disk-plan --all lets you pick it anyway"
+						},
+						{
+							"keys": "j",
+							"expect": "to continue, a disk is chosen"
+						}
+					]
+				},
+				{
+					"name": "every disk with --all",
+					"about": "disk-plan --all: recpart list-disks --all adds the loop device, and the installer medium can be chosen (recpart apply still refuses it while it is in use).",
+					"args": [
+						"--disk",
+						"/dev/sdm",
+						"--all"
+					],
+					"env": {
+						"RECPART_FIXTURE_DISKS": "medium"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Prepare the install disk"
+						},
+						{
+							"keys": "j",
+							"expect": "/dev/loop0"
+						},
+						{
+							"keys": "",
+							"expect": "This disk holds the installer medium. recpart apply refuses it while the live"
+						},
+						{
+							"keys": "j",
+							"expect": "How is the system updated?"
+						}
+					]
 				}
 			]
 		}

@@ -117,7 +117,7 @@ names=$(printf '%s' "$who" | sed 's/, /","/g')
 [ -n "$names" ] && names="\"$names\""
 
 if [ "$cmd" = plan ]; then
-	printf '%s\n' "{\"schema_version\":1,\"target\":$target,\"request\":{},\"steps\":[$steps],\"warnings\":[],\"password_users\":[$names]}"
+	printf '%s\n' "{\"schema_version\":2,\"target\":$target,\"request\":{},\"steps\":[$steps],\"warnings\":[],\"password_users\":[$names]}"
 	exit 0
 fi
 [ -n "$stdin" ] && cat >/dev/null

@@ -1,0 +1,1 @@
+BOOT_IMAGE=/boot/vmlinuz console=tty0 console=ttyS0,115200n8

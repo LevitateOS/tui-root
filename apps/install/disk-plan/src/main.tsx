@@ -29,6 +29,10 @@ runApp({
 			choices: INSTALL_MODES,
 			help: `install mode (default ${DEFAULT_INSTALL_MODE}): ${INSTALL_MODES.join(", ")}`,
 		},
+		{
+			name: "all",
+			help: "list every disk, loop devices included, and let the installer medium be chosen",
+		},
 	],
 	keys: [
 		{ title: "Keys (every page)", keymap: GLOBAL_KEYS },
@@ -49,6 +53,7 @@ runApp({
 		<DiskPlanScreen
 			disk={typeof args.disk === "string" ? args.disk : ""}
 			mode={(args.mode as InstallMode | undefined) ?? DEFAULT_INSTALL_MODE}
+			all={args.all === true}
 		/>
 	),
 });

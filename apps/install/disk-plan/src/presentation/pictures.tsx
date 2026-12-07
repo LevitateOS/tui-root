@@ -100,6 +100,8 @@ export type DiskLine = {
 	size: number | null;
 	detail: string;
 	warn: boolean;
+	/** Listed but not a target (the installer medium): drawn dimmed. */
+	dim?: boolean;
 };
 
 /** Disks to choose from: each its name and size, a bar as long as its share of the
@@ -119,7 +121,7 @@ export function DiskLines({
 		const top = i * 4;
 		const chosen = i === selected;
 		if (chosen) for (let r = 0; r < 3; r++) grid.put(top + r, 0, "▌", "accent");
-		const name: ColorIntent = chosen ? "text" : "info";
+		const name: ColorIntent = disk.dim ? "dimText" : chosen ? "text" : "info";
 		grid.put(top, 2, truncateLine(disk.path, Math.max(1, width - 14)), name, undefined, chosen);
 		const size = disk.size === null ? "" : formatBytes(disk.size);
 		grid.put(top, width - textWidth(size), size, name, undefined, chosen);
@@ -129,7 +131,7 @@ export function DiskLines({
 				top + 1,
 				2,
 				Math.max(2, Math.round((bar * disk.size) / largest)),
-				chosen ? "accent" : "info",
+				disk.dim ? "panelBorder" : chosen ? "accent" : "info",
 			);
 		}
 		grid.put(

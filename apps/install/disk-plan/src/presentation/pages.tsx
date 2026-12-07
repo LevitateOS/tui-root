@@ -215,12 +215,15 @@ export function TargetDisk({
 	selected,
 	rows,
 	listing,
+	all,
 }: {
 	choices: readonly DiskChoice[];
 	selected: number;
 	/** The rows the page may use under its heading. */
 	rows: number;
 	listing: { kind: "running" } | { kind: "error"; message: string } | { kind: "done" };
+	/** `--all`: the installer medium may be chosen. */
+	all: boolean;
 }): ReactNode {
 	const lines: DiskLine[] = choices.map((choice) =>
 		choice.kind === "unlisted"
@@ -230,13 +233,22 @@ export function TargetDisk({
 					detail: "not listed by recpart (it will say why)",
 					warn: true,
 				}
-			: {
-					path: choice.disk.path,
-					size: choice.disk.size_bytes,
-					detail: diskDetail(choice.disk),
-					warn: false,
-				},
+			: choice.disk.install_medium
+				? {
+						path: choice.disk.path,
+						size: choice.disk.size_bytes,
+						detail: `installer medium (in use, cannot be the target) · ${diskDetail(choice.disk)}`,
+						warn: false,
+						dim: true,
+					}
+				: {
+						path: choice.disk.path,
+						size: choice.disk.size_bytes,
+						detail: diskDetail(choice.disk),
+						warn: false,
+					},
 	);
+	const chosen = choices[selected];
 	const [first, last] = diskWindow(lines.length, selected, rows);
 	return (
 		<Page title="Which disk?" subtitle="Nothing is written before the Confirm step.">
@@ -254,6 +266,13 @@ export function TargetDisk({
 			) : null}
 			{lines.length > 0 ? (
 				<DiskLines disks={lines.slice(first, last)} selected={selected - first} />
+			) : null}
+			{chosen?.kind === "listed" && chosen.disk.install_medium ? (
+				<UiText intent={all ? "warning" : "dimText"}>
+					{all
+						? "This disk holds the installer medium. recpart apply refuses it while the live system uses it."
+						: "This disk holds the installer medium the live system runs from, so it cannot be the target. Choose another disk (disk-plan --all lets you pick it anyway; recpart apply still refuses a disk in use)."}
+				</UiText>
 			) : null}
 		</Page>
 	);

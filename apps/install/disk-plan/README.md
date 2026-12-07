@@ -33,7 +33,11 @@ Each page is laid out as its mock-up in `docs/tui-design` (`check.py app:disk-pl
 
 - Overview: the line where writing starts (choose and review are safe, apply writes).
 - Disk: each disk as a bar as long as its share of the largest disk, its name and size,
-  one line about it; the chosen one has the accent edge.
+  one line about it; the chosen one has the accent edge. Loop devices are not listed
+  (`recpart list-disks` leaves them out). The disk that holds the installer medium is
+  listed dimmed with "installer medium (in use, cannot be the target)" and the page does
+  not move on while it is chosen. `disk-plan --all` lists every disk (`list-disks --all`)
+  and lets the medium be chosen; `recpart apply` still refuses a disk in use.
 - System: A/B and Mutable as the roots each leaves, one sentence each (two roots, or one with no recab).
 - Disk use: the disk now, then each answer as the disk it leaves (erasing: the template's
   plan; keeping: what is there, with the free space).

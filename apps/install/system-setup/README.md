@@ -66,8 +66,16 @@ with one bar to press or one quiet line, on the same row (`AppShell`'s action).
     what each choice means.
   - User: the account as it will exist.
 
-The last page says the installation is not finished: the guide's Boot step still has to
-write the boot files to the EFI partition, and Finish verifies the result.
+The last page says the installation is not finished and names the next step, `boot-setup`,
+which installs the boot loader and entries. Under it is the same boot command to type by
+hand, filled in from the disk step's record (`bootArgs`); without a disk record its devices
+are placeholders (`ROOT_A_PARTITION`, `ROOT_B_PARTITION`, `ROOT_PARTITION`), so a copied
+line fails instead of writing to an example disk.
+
+Running the app again after an interrupted apply sends the new answers: recsetup replaces
+the unfinished request (identical steps are skipped, changed ones run, passwords are
+always set again), and refuses with an undo command for each thing the earlier attempt did
+that the new answers leave behind (autologin, a root password, a user).
 
 recsetup owns every rule: a typed hostname or user name is checked by planning it, and
 the app shows recsetup's message and fix. This app owns the order of the questions and
@@ -78,6 +86,11 @@ some GiB, `recupdate fetch-parts`). A failed fetch shows recsetup's output: the 
 missing with their sizes and the way forward. Without a network, start the app with
 `--parts-from DIR` (a folder holding `release.json`, `release.json.sig` and the
 `parts-*.tar.zst` files) and the step reads them from there.
+
+After an interrupted apply, recsetup weighs the new answers against the earlier attempt
+kept in the target. Its `plan` reports a refusal as the plan's `progress` (the review page
+shows it as "recsetup will refuse to apply this"); `--keep-earlier` and `--restart` are
+passed on to recsetup.
 
 Run it with `cargo xtask tui system-setup`; `--help` lists flags and keys. Headless runs
 use `fixtures/recsetup` and `fixtures/loadkeys`, stand-ins that print the tool's JSON and

@@ -1,6 +1,6 @@
  ◆ AcornOS         Guide   Installation
 
- ███ ███ ███ ███ ███ ███ ███ ███
+ ███ ███ ███ ███ ███ ███ ███ ███ ███
 
 
   ▄▀▀▀▄   Installation

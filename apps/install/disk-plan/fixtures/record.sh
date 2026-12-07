@@ -17,8 +17,14 @@ for disk in vdu vdv vdw vdx vdy vdz; do
 	recpart inspect --disk "/dev/$disk" --inventory "inspect-$disk.json" --json >inspect.tmp
 	mv inspect.tmp "inspect-$disk.json"
 done
-jq -s '{schema_version: 1, disks: [.[0].disk]}' inspect-vdz.json >list-disks.json
-jq -s '{schema_version: 1, disks: [.[].disk]}' inspect-vdu.json inspect-vdv.json inspect-vdw.json inspect-vdx.json inspect-vdy.json inspect-vdz.json >list-disks-all.json
+jq -s '{schema_version: 2, disks: [.[0].disk]}' inspect-vdz.json >list-disks.json
+jq -s '{schema_version: 2, disks: [.[].disk]}' inspect-vdu.json inspect-vdv.json inspect-vdw.json inspect-vdx.json inspect-vdy.json inspect-vdz.json >list-disks-all.json
+# The installer medium (a USB stick the live system runs from) and, with --all, a loop
+# device: no real recpart lists these on the recording machine, so they are added here.
+jq '.disks += [{"path":"/dev/sdm","size_bytes":16008609792,"logical_sector_bytes":512,"physical_sector_bytes":512,"model":"Fixture USB Stick","vendor":"unknown","serial":"FIXTURE0099","transport":"usb","rotational":false,"removable":true,"read_only":false,"install_medium":true}]' \
+	list-disks.json >list-disks-medium.json
+jq '.disks += [{"path":"/dev/loop0","size_bytes":1073741824,"logical_sector_bytes":512,"physical_sector_bytes":512,"model":"unknown","vendor":"unknown","serial":"unknown","transport":"unknown","rotational":false,"removable":false,"read_only":true,"install_medium":false}]' \
+	list-disks-medium.json >list-disks-medium-all.json
 
 as_applied='.dry_run = false | .disk_checks_skipped = false | .steps |= map(.dry_run = false | .status = 0)'
 

@@ -2,7 +2,7 @@
 import manifest from "../package.json";
 import { brandOf, distroOfOsRelease } from "@levitate/docs-content/brand";
 import { brandTheme, readOsRelease, runApp } from "@levitate/tui-kit";
-import { findTarget, setPartsFrom } from "./app/runner";
+import { findTarget, setOverrides, setPartsFrom } from "./app/runner";
 import {
 	AGAIN_KEYS,
 	CONFIRM_KEYS,
@@ -30,6 +30,14 @@ runApp({
 			value: "DIR",
 			help: "a folder holding the release's package parts (release.json, release.json.sig and parts-*.tar.zst) for the software step, when this system has no network",
 		},
+		{
+			name: "keep-earlier",
+			help: "keep what an earlier, unfinished configuration left that these answers do not undo (autologin, a root password, a user), as recsetup's --keep-earlier",
+		},
+		{
+			name: "restart",
+			help: "run every step again instead of skipping those an earlier, unfinished configuration finished (recsetup's --restart)",
+		},
 	],
 	notes: [
 		"Passwords are typed twice, shown as dots, and handed to recsetup on its standard input: they are never part of a command line and are not kept after the app ends.",
@@ -49,6 +57,7 @@ runApp({
 	],
 	run: (args) => {
 		setPartsFrom(typeof args["parts-from"] === "string" ? args["parts-from"] : "");
+		setOverrides({ keepEarlier: args["keep-earlier"] === true, restart: args.restart === true });
 		const found = findTarget(typeof args.target === "string" ? args.target : "");
 		return <SetupScreen target={found.target} stateError={found.error} />;
 	},

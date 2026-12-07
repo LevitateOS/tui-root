@@ -5,6 +5,7 @@
  * runs); this file owns the order of the questions.
  */
 import type { DiskResult } from "@levitate/install-state";
+import { bootArgs, commands, DEVICE_PLACEHOLDERS } from "@levitate/docs-content/install";
 import type { ApplyResult, Choices, ErrorPayload, Inspect, Plan } from "./recsetup";
 
 /** Where the system is, and where that came from. */
@@ -233,4 +234,19 @@ export function sectionName(section: string): string {
 	if (title) return title;
 	const plain = section.replace(/_/g, " ");
 	return plain.charAt(0).toUpperCase() + plain.slice(1);
+}
+
+/**
+ * The boot step's command for this target, filled in from the disk step's record
+ * (`bootArgs`), or with `DEVICE_PLACEHOLDERS` (a copied line fails at "not a block device") when there is none: then `filled` is false and the
+ * user puts in the devices `recpart apply` reported.
+ */
+export function bootCommandOf(target: Target): { line: string; filled: boolean } {
+	const args = target.disk ? bootArgs(target.disk) : null;
+	if (typeof args === "string") return { line: commands.boot(target.path, args), filled: true };
+	const placeholder =
+		target.disk?.mode === "mutable"
+			? `--boot mutable --root-device ${DEVICE_PLACEHOLDERS.root}`
+			: `--boot ab --slot-a ${DEVICE_PLACEHOLDERS.slotA} --slot-b ${DEVICE_PLACEHOLDERS.slotB}`;
+	return { line: commands.boot(target.path, placeholder), filled: false };
 }

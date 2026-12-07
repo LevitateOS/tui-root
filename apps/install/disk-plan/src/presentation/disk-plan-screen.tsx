@@ -112,9 +112,15 @@ type DiskPlanScreenProps = {
 	disk: string;
 	/** The mode the launcher passed (or recpart's default): preselected and marked "default". */
 	mode: InstallMode;
+	/** `--all`: loops listed, and the installer medium may be chosen. */
+	all: boolean;
 };
 
-export function DiskPlanScreen({ disk: requestedDisk, mode: defaultMode }: DiskPlanScreenProps) {
+export function DiskPlanScreen({
+	disk: requestedDisk,
+	mode: defaultMode,
+	all,
+}: DiskPlanScreenProps) {
 	const { exit } = useApp();
 	// The rail gives way on a narrow terminal (the install screen's half), so pages keep
 	// room for their tables.
@@ -140,7 +146,7 @@ export function DiskPlanScreen({ disk: requestedDisk, mode: defaultMode }: DiskP
 	// The one destructive apply of this session, held so it cannot start twice.
 	const applyRun = useRef<RunningCommand | null>(null);
 
-	const listing = useAsyncTask(`list-disks:${reads}`, listDisks);
+	const listing = useAsyncTask(`list-disks:${reads}:${all}`, () => listDisks(all));
 	const wanted = requestedDisk.trim();
 	const choices = useMemo<DiskChoice[]>(() => {
 		const listed: DiskChoice[] =
@@ -226,6 +232,7 @@ export function DiskPlanScreen({ disk: requestedDisk, mode: defaultMode }: DiskP
 		apply,
 		// What was typed counts only for the plan it was typed for.
 		token: tokenFor(machine, planFile),
+		all,
 	};
 	const prompting = editor.prompt !== null && pageId === "partitions";
 	useEffect(() => {
@@ -335,6 +342,7 @@ export function DiskPlanScreen({ disk: requestedDisk, mode: defaultMode }: DiskP
 				selected={diskNav.safeIndex}
 				rows={pageRows}
 				listing={listingState}
+				all={all}
 			/>
 		),
 		system: () => <SystemChoice modes={INSTALL_MODES} mode={mode} defaultMode={defaultMode} />,

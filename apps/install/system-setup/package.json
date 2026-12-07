@@ -113,6 +113,14 @@
 						{
 							"keys": "y",
 							"expect": "The system is configured"
+						},
+						{
+							"keys": "",
+							"expect": "Next: run boot-setup"
+						},
+						{
+							"keys": "",
+							"expect": "ROOT_B_PARTITION"
 						}
 					]
 				},

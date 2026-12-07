@@ -18,6 +18,7 @@ import {
 export type { DiskResult, RecordedStep as StepName, StepResults };
 export type BaseResult = StepResults["base"];
 export type SetupResult = StepResults["setup"];
+export type BootResult = StepResults["boot"];
 
 export const STATE_SCHEMA = 1;
 export const DEFAULT_STATE_PATH = "/run/install/state.json";
@@ -46,7 +47,7 @@ export function statePath(env: Record<string, string | undefined> = process.env)
 	return env[STATE_PATH_ENV]?.trim() || DEFAULT_STATE_PATH;
 }
 
-type Shape = "string" | "string?" | "number?" | "boolean" | "mode" | "mounts";
+type Shape = "string" | "string?" | "number?" | "boolean" | "mode" | "mounts" | "strings";
 
 /** The fields each step's result must have. */
 const SHAPES: { [S in RecordedStep]: { [K in keyof StepResults[S]]-?: Shape } } = {
@@ -61,6 +62,14 @@ const SHAPES: { [S in RecordedStep]: { [K in keyof StepResults[S]]-?: Shape } } 
 	},
 	base: { target: "string", rootfs: "string?", entries: "number?", fstab: "string" },
 	setup: { manual: "boolean", hostname: "string?", user: "string?" },
+	boot: {
+		mode: "mode",
+		slot_a: "string?",
+		slot_b: "string?",
+		root_device: "string?",
+		services: "strings",
+		verified: "boolean",
+	},
 };
 
 function fits(value: unknown, shape: Shape): boolean {
@@ -75,6 +84,8 @@ function fits(value: unknown, shape: Shape): boolean {
 			return typeof value === "boolean";
 		case "mode":
 			return value === "ab" || value === "mutable";
+		case "strings":
+			return Array.isArray(value) && value.every((s) => typeof s === "string" && s.length > 0);
 		case "mounts":
 			return (
 				Array.isArray(value) &&

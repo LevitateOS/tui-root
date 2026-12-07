@@ -11,6 +11,12 @@ export type DiskInventory = {
 	rotational: boolean;
 	removable: boolean;
 	read_only: boolean;
+	/**
+	 * The live system's installer medium: the disk, or one of its partitions,
+	 * holds the mount at the live medium's directory. It is in use and cannot
+	 * be the install target (`apply` refuses a disk with mounted partitions).
+	 */
+	install_medium: boolean;
 	path: string;
 	size_bytes: number;
 	logical_sector_bytes: number;
@@ -382,9 +388,9 @@ export const APPLY_SCHEMA_VERSION = 2 as const;
 
 export const ERROR_SCHEMA_VERSION = 1 as const;
 
-export const DISK_LIST_SCHEMA_VERSION = 1 as const;
+export const DISK_LIST_SCHEMA_VERSION = 2 as const;
 
-export const INSPECT_SCHEMA_VERSION = 1 as const;
+export const INSPECT_SCHEMA_VERSION = 2 as const;
 
 /** The `--confirm` value a destructive apply requires. */
 export const CONFIRM_TOKEN = "DESTROY" as const;

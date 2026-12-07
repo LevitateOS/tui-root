@@ -1,0 +1,276 @@
+{
+	"name": "@levitate/boot-setup",
+	"version": "0.1.0",
+	"private": true,
+	"description": "install the boot loader and entries with recsetup for the devices the disk step recorded: check root B, pick services, review the exact command, run it and check the result with recab",
+	"license": "(MIT OR Apache-2.0)",
+	"bin": {
+		"boot-setup": "./src/main.tsx"
+	},
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"lint": "oxlint --config ../../../../../.oxlintrc.json src --ignore-pattern src/generated/recab.ts --deny-warnings",
+		"format": "oxfmt --config ../../../../../.oxfmtrc.json --write src package.json tsconfig.json",
+		"format:check": "oxfmt --config ../../../../../.oxfmtrc.json --check src package.json tsconfig.json"
+	},
+	"dependencies": {
+		"@levitate/docs-content": "workspace:*",
+		"@levitate/install-state": "workspace:*",
+		"@levitate/tui-kit": "workspace:*",
+		"ink": "^6.8.0",
+		"react": "^19.2.0"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.2.17",
+		"@types/react": "^19.2.0",
+		"typescript": "^5.9.2"
+	},
+	"levitate": {
+		"tools": [
+			"recsetup",
+			"recab"
+		],
+		"inspect": {
+			"path": [
+				"fixtures"
+			],
+			"stories": [
+				{
+					"name": "install with a service",
+					"about": "The whole step with the devices given as flags on a live system that runs on a serial console: recsetup accepts the devices, a service is added, the review shows the exact command (with the serial console option) and that root B is overwritten, the run ends with recab's check, and the step is saved to the install state file.",
+					"args": [
+						"--target",
+						"/mnt",
+						"--slot-a",
+						"/dev/vda2",
+						"--slot-b",
+						"/dev/vda3"
+					],
+					"env": {
+						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json",
+						"BOOT_SETUP_CMDLINE": "fixtures/cmdline-serial"
+					},
+					"steps": [
+						{
+							"expect": "Which devices boot?"
+						},
+						{
+							"keys": "",
+							"expect": "recsetup accepts these devices"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Which services start at boot?"
+						},
+						{
+							"keys": "j",
+							"expect": "chronyd"
+						},
+						{
+							"keys": " ",
+							"expect": "added"
+						},
+						{
+							"keys": "\\r",
+							"expect": "--service chronyd"
+						},
+						{
+							"keys": "",
+							"expect": "console=ttyS0,115200n8"
+						},
+						{
+							"keys": "",
+							"expect": "will be overwritten with a copy of root A"
+						},
+						{
+							"keys": "\\r",
+							"expect": "The system is installed"
+						},
+						{
+							"keys": "",
+							"expect": "reboot"
+						}
+					]
+				},
+				{
+					"name": "from the disk step",
+					"about": "After disk-plan, base-system and system-setup: the devices come from the install state file's disk step, and recsetup's check of them shows per root.",
+					"env": {
+						"INSTALL_STATE": "fixtures/state-setup-done.json"
+					},
+					"steps": [
+						{
+							"expect": "Which devices boot?"
+						},
+						{
+							"keys": "",
+							"expect": "the disk step's record"
+						},
+						{
+							"keys": "",
+							"expect": "ROOT_B"
+						}
+					]
+				},
+				{
+					"name": "started again after a failed run",
+					"about": "The install state file records a boot request that was sent but not verified, with chronyd: the app sends the same request again (recsetup resumes it), chronyd included.",
+					"env": {
+						"INSTALL_STATE": "fixtures/state-boot-sent.json"
+					},
+					"steps": [
+						{
+							"expect": "Which devices boot?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Which services start at boot?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "--service chronyd"
+						}
+					]
+				},
+				{
+					"name": "no disk step",
+					"about": "Started before the disk step and without device flags: it says where the devices come from, and nothing runs.",
+					"env": {
+						"INSTALL_STATE": "/tmp/install-boot-setup-story/none.json"
+					},
+					"steps": [
+						{
+							"expect": "No disk step is recorded"
+						},
+						{
+							"keys": "",
+							"expect": "boot-setup --slot-a DEV"
+						}
+					]
+				},
+				{
+					"name": "root B refused",
+					"about": "The root B given is an NTFS partition on another disk: recsetup's refusal names what it is, the partition that would do, and the --slot-b-erase override.",
+					"args": [
+						"--target",
+						"/mnt",
+						"--slot-a",
+						"/dev/vda2",
+						"--slot-b",
+						"/dev/nvme0n1p3"
+					],
+					"env": {
+						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json",
+						"RECSETUP_FIXTURE": "slot-b-refused"
+					},
+					"steps": [
+						{
+							"expect": "recsetup refuses this boot request"
+						},
+						{
+							"keys": "",
+							"expect": "is not root B of this install"
+						},
+						{
+							"keys": "",
+							"expect": "--slot-b-erase 6f1c2a40"
+						}
+					]
+				},
+				{
+					"name": "configuration unfinished",
+					"about": "The configuration request did not finish: recsetup refuses the boot request before anything runs, lists the steps that did not run, and names --boot-unfinished.",
+					"env": {
+						"INSTALL_STATE": "fixtures/state-disk-done.json",
+						"RECSETUP_FIXTURE": "unfinished"
+					},
+					"steps": [
+						{
+							"expect": "Earlier steps not recorded"
+						},
+						{
+							"keys": "",
+							"expect": "these steps did not run"
+						},
+						{
+							"keys": "",
+							"expect": "--boot-unfinished"
+						}
+					]
+				},
+				{
+					"name": "the copy fails, run again",
+					"about": "recab init fails while copying root A to root B: the step that failed and recsetup's error, then Run again sends the same request, which goes through.",
+					"args": [
+						"--target",
+						"/mnt",
+						"--slot-a",
+						"/dev/vda2",
+						"--slot-b",
+						"/dev/vda3"
+					],
+					"env": {
+						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json",
+						"RECSETUP_FIXTURE": "copy-fails"
+					},
+					"steps": [
+						{
+							"expect": "Which devices boot?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Which services start at boot?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "The exact command"
+						},
+						{
+							"keys": "\\r",
+							"expect": "The boot step stopped"
+						},
+						{
+							"keys": "",
+							"expect": "No space left on device"
+						},
+						{
+							"keys": "\\r",
+							"expect": "The system is installed"
+						}
+					]
+				},
+				{
+					"name": "mutable",
+					"about": "A mutable system: one root, no copy, no recab check.",
+					"args": [
+						"--target",
+						"/mnt",
+						"--root-device",
+						"/dev/vda2"
+					],
+					"env": {
+						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json"
+					},
+					"steps": [
+						{
+							"expect": "Which devices boot?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Which services start at boot?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "--boot mutable --root-device /dev/vda2"
+						},
+						{
+							"keys": "\\r",
+							"expect": "The system is installed"
+						}
+					]
+				}
+			]
+		}
+	}
+}

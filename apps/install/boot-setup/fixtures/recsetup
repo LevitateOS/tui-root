@@ -1,0 +1,115 @@
+#!/bin/sh
+# Stand-in for recsetup in headless runs: it reads no target and changes nothing. It prints
+# what `recsetup inspect|plan|apply --root ROOT ... --json` prints for an A/B or mutable
+# boot request on a LevitateOS system at ROOT. RECSETUP_FIXTURE selects:
+#   slot-b-refused  plan refuses --slot-b: an NTFS partition on another disk (E035), with
+#                   the partitions that pass and the --slot-b-erase override
+#   unfinished      plan reports that apply would refuse the boot request (its `progress`):
+#                   the configuration request did not finish (E030), with the steps that did
+#                   not run and --boot-unfinished, which takes the refusal away
+#   copy-fails      the first apply of the app that runs it stops at recab init (E023); the
+#                   same request run again by that app succeeds (a marker keyed by its pid)
+# Keep the JSON in the shape of recsetup's documents (src/domain/recsetup.ts).
+cmd=$1
+[ $# -gt 0 ] && shift
+root=/mnt mode= slot_a= slot_b= root_device= services= options= erase= unfinished_ok=
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--root) root=$2 && shift 2 ;;
+	--boot) mode=$2 && shift 2 ;;
+	--slot-a) slot_a=$2 && shift 2 ;;
+	--slot-b) slot_b=$2 && shift 2 ;;
+	--root-device) root_device=$2 && shift 2 ;;
+	--service) services="$services $2" && shift 2 ;;
+	--options) options=$2 && shift 2 ;;
+	--slot-b-erase) erase=$2 && shift 2 ;;
+	--boot-unfinished) unfinished_ok=1 && shift ;;
+	--machine-id | --json) shift ;;
+	*)
+		echo "fixture recsetup: unsupported: $1" >&2
+		exit 2
+		;;
+	esac
+done
+fail() { # code number message remediation
+	printf '{\n  "schema_version": 1,\n  "code": "%s",\n  "message": "%s",\n  "remediation": "%s"\n}\n' "$1" "$3" "$4" >&2
+	exit "$2"
+}
+target="{\"root\":\"$root\",\"os_id\":\"levitateos\",\"os_name\":\"LevitateOS\"}"
+
+if [ "$cmd" = inspect ]; then
+	printf '%s\n' "{\"schema_version\":1,\"target\":$target,\"choices\":{\"timezones\":[],\"locales\":[],\"keymaps\":[],\"shells\":[],\"groups\":[],\"users\":[],\"services\":[{\"name\":\"NetworkManager\",\"enabled_in\":[\"multi-user.target.wants\"]},{\"name\":\"chronyd\",\"enabled_in\":[]},{\"name\":\"sshd\",\"enabled_in\":[]}]}}"
+	exit 0
+fi
+case "$cmd" in plan | apply) ;; *)
+	echo "fixture recsetup: unsupported command: $cmd" >&2
+	exit 2
+	;;
+esac
+
+progress=
+if [ "$RECSETUP_FIXTURE" = unfinished ] && [ -z "$unfinished_ok" ]; then
+	[ "$cmd" = apply ] && fail E030 30 "refused: the configuration request in '$root/var/lib/recsetup/apply.json' did not finish" "pass --boot-unfinished"
+	progress=",\"progress\":{\"schema_version\":1,\"code\":\"E030\",\"message\":\"refused: the configuration request in '$root/var/lib/recsetup/apply.json' did not finish:\\n  these steps did not run: Set the hostname and hosts mapping to my-pc, Create user ann, Set the password of root, ann (read from stdin)\\nThe boot step copies root A to root B; after it, configuration can only change on the booted system.\",\"remediation\":\"finish the configuration first: run system-setup and choose Run again, or run the same recsetup apply command again. To install the boot loader anyway and configure the booted system later, pass --boot-unfinished\"}"
+fi
+if [ "$RECSETUP_FIXTURE" = slot-b-refused ] && [ -z "$erase" ]; then
+	fail E035 35 "refused: '$slot_b' (PARTUUID 6f1c2a40-0d5e-4a39-9a6b-3c1e2f7d8b90, 120.0 GiB) is not root B of this install:\\n  it is on /dev/nvme0n1, root A is on /dev/vda\\n  its partition type is Microsoft basic data, not Linux filesystem\\n  it is 120.0 GiB, root A is 20.0 GiB; the two roots are the same size\\n  it holds an ntfs filesystem labelled 'Data'\\nRoot B is the empty partition recpart made next to root A; \`recpart apply\` and disk-plan report it (on /dev/vda: /dev/vda3, label ROOT_B, 20.0 GiB, ext4).\\nTo erase this partition anyway and use it as root B, pass\\n  --slot-b-erase 6f1c2a40-0d5e-4a39-9a6b-3c1e2f7d8b90" "pass the empty root B partition recpart made (listed above) as --slot-b"
+fi
+
+facts() { # device label filesystem
+	fs=null
+	[ -n "$3" ] && fs="\"$3\""
+	printf '{"device":"%s","partuuid":"00000000-0000-4000-8000-00000000000%s","disk":"/dev/vda","size_bytes":21474836480,"gpt_type":"0fc63daf-8483-4772-8e79-3d69d8477de4","filesystem":%s,"label":"%s","probed":true}' "$1" "${1#/dev/vda}" "$fs" "$2"
+}
+r=$root
+steps= index=0
+status=planned
+[ "$cmd" = apply ] && status=done
+failing=
+if [ "$cmd" = apply ] && [ "$RECSETUP_FIXTURE" = copy-fails ]; then
+	marker=${TMPDIR:-/tmp}/boot-setup-fixture-$PPID
+	if [ -f "$marker" ]; then
+		rm -f "$marker"
+	else
+		failing=1
+		: >"$marker"
+	fi
+fi
+failed=
+step() { # section description command [is-init]
+	index=$((index + 1))
+	state=$status
+	extra=
+	if [ -n "$failed" ]; then
+		state=not_run
+	elif [ -n "$failing" ] && [ "$4" = init ]; then
+		state=failed failed=1
+		extra=",\"exit_status\":1,\"stderr\":\"recab: copying root A to root B failed: No space left on device; run the same recab init again\\n\""
+	fi
+	steps="$steps${steps:+,}{\"index\":$index,\"section\":\"$1\",\"description\":\"$2\",\"command\":\"$3\",\"status\":\"$state\"$extra}"
+}
+step machine_id "Initialize this machine's identity" "recchroot $r -- /usr/libexec/recipe-system-setup machine-id"
+for s in $services; do
+	step services "Start $s at boot" "recchroot $r -- /usr/libexec/recipe-system-setup service $s"
+done
+opt=
+[ -n "$options" ] && opt=" --options $options"
+if [ "$mode" = ab ]; then
+	step machine_id "Seed enabled SSH host keys before copying either system" "recchroot $r -- /usr/libexec/recipe-system-setup host-keys"
+	step boot "Install and enable recab's recab-started service in the A/B system" "recab install-unit --root $r --init systemd"
+	step boot "Copy root A to root B, write both boot entries and make root A the boot default" "recab init --root $r --mode ab --slot-a $slot_a --slot-b $slot_b --kernel /run/live-media/boot/vmlinuz --initrd /run/live-media/boot/initramfs-installed.img$opt" init
+	check="{\"roots\":[$(facts "$slot_a" ROOT_A ext4),$(facts "$slot_b" ROOT_B ext4)],\"problems\":[],\"candidates\":[$(facts "$slot_b" ROOT_B ext4)],\"passed\":true,\"erase\":false}"
+else
+	step boot "Install systemd-boot, the kernel and the boot entry" "recab init --root $r --mode mutable --root-device $root_device --kernel /run/live-media/boot/vmlinuz --initrd /run/live-media/boot/initramfs-installed.img$opt" init
+	check="{\"roots\":[$(facts "$root_device" ROOT ext4)],\"problems\":[],\"candidates\":[],\"passed\":true,\"erase\":false}"
+fi
+if [ "$cmd" = plan ]; then
+	printf '%s\n' "{\"schema_version\":2,\"target\":$target,\"request\":{},\"steps\":[$steps],\"warnings\":[],\"notes\":[],\"password_users\":[],\"boot_check\":$check$progress}"
+	exit 0
+fi
+sleep "${RECSETUP_FIXTURE_SECONDS:-0}"
+if [ -n "$failed" ]; then
+	printf '%s\n' "{\"schema_version\":1,\"dry_run\":false,\"target\":$target,\"steps\":[$steps],\"warnings\":[],\"notes\":[],\"error\":{\"schema_version\":1,\"code\":\"E023\",\"message\":\"recab failed: copying root A to root B failed: No space left on device\",\"remediation\":\"fix the cause shown in the step's output, then run the plan again; completed steps are reused from installation progress\"}}"
+	fail E023 23 "recab failed: copying root A to root B failed: No space left on device" "fix the cause shown in the step's output, then run the plan again; completed steps are reused from installation progress"
+fi
+printf '%s\n' "{\"schema_version\":1,\"dry_run\":false,\"target\":$target,\"steps\":[$steps],\"warnings\":[],\"notes\":[],\"error\":null}"

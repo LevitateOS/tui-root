@@ -1,0 +1,16 @@
+#!/bin/sh
+# Stand-in for recab in headless runs: `recab verify-installation --root ROOT --json` prints
+# a complete installation; RECAB_FIXTURE=incomplete prints one whose entries are missing.
+case "$1" in
+verify-installation)
+	if [ "${RECAB_FIXTURE:-}" = incomplete ]; then
+		printf '%s\n' '{"schema_version":1,"class":null,"code":1,"message":"root B has no boot entry"}' >&2
+		exit 1
+	fi
+	printf '%s\n' '{"schema_version":2,"complete":true,"slots":["A","B"]}'
+	;;
+*)
+	echo "fixture recab: unsupported: $*" >&2
+	exit 2
+	;;
+esac

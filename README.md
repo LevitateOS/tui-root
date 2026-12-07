@@ -4,7 +4,7 @@ Terminal apps built on a shared kit, and what the live ISO's install screen runs
 
 ## The install screen
 
-There is no menu in front of the shell. Each live console starts the install screen, which is two panes: a root shell on the left and the installation guide (`install-docs`) on the right. The guide presents the helper apps and the manual commands as alternatives: use `disk-plan`, `base-system` and `system-setup`, or type the commands yourself. Running the three helpers is not a finished installation. Each one ends by saying so and naming the next step, through the guide's Boot and Finish steps. The install screen contract (`distro/contract/src/install_ux.rs`) names the apps every live ISO carries; the builder compiles them into one binary per ISO (`distro/builder/src/tui_binary.rs`). Every app also runs from a checkout.
+There is no menu in front of the shell. Each live console starts the install screen, which is two panes: a root shell on the left and the installation guide (`install-docs`) on the right. The guide presents the helper apps and the manual commands as alternatives: use `disk-plan`, `base-system`, `system-setup` and `boot-setup`, or type the commands yourself. Each helper ends by naming the next step; after `boot-setup` the system is installed and the Done page gives the unmount commands and `reboot`. The install screen contract (`distro/contract/src/install_ux.rs`) names the apps every live ISO carries; the builder compiles them into one binary per ISO (`distro/builder/src/tui_binary.rs`). Every app also runs from a checkout.
 
 ## Where things live
 
@@ -13,3 +13,7 @@ There is no menu in front of the shell. Each live console starts the install scr
 - **Commands:** `cargo xtask tui list` lists the apps; `cargo xtask tui --help`, `cargo xtask inspect --help` and `cargo xtask check --help` are the reference for running, rendering and checking them.
 - **Stand-ins and stories:** headless runs use the stand-ins named by an app's `levitate.inspect.path` (`fixtures/`) instead of real tools; a story is a named state declared in `levitate.inspect.stories`.
 - **JavaScript workspace:** every package is a member of the root workspace (`package.json`, `bun.lock`); lint and format use the root `.oxlintrc.json` and `.oxfmtrc.json`.
+
+## Licence
+
+MIT OR Apache-2.0, at your option (`LICENSE-MIT`, `LICENSE-APACHE`). This covers every commit, including those made before these files existed. The `license` field in each `package.json` names this same licence.

@@ -1,6 +1,6 @@
  ◆ LevitateOS                                                                                  Guide   Disk Preparation
 
- █████████████ █████████████ █████████████ █████████████ █████████████ █████████████ █████████████ █████████████
+ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████
 
 
    ✓  Getting Started            ▀▀▀▀▄   Disk Preparation
@@ -10,13 +10,13 @@
       Configuration              Installation steps 1-5: Boot the live environment and
       Boot & Finish              prepare your disk. See Installation (/docs/installation)
       Post-Installation          for an overview.
-      Troubleshooting
-                                 1  Boot the Live Environment
-      Package Manager      ▸     Boot from the LevitateOS ISO (see Getting Started
-      Helpers              ▸     (/docs/getting-started)). The install screen is a root
-      Architecture         ▸     terminal on the left and this guide on the right. Type
-      Rec Tooling          ▸     the commands in the terminal; Ctrl-] switches between
-                                 the panes. For each part of the install you choose one
+      Updating your system
+      Troubleshooting            1  Boot the Live Environment
+                                 Boot from the LevitateOS ISO (see Getting Started
+      Package Manager      ▸     (/docs/getting-started)). The install screen is a root
+      Helpers              ▸     terminal on the left and this guide on the right. Type
+      Architecture         ▸     the commands in the terminal; Ctrl-] switches between
+      Rec Tooling          ▸     the panes. For each part of the install you choose one
                                  way: a helper app, or the commands by hand.
 
                                  Secure Boot: LevitateOS's boot files are unsigned. If

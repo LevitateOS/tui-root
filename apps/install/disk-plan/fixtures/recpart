@@ -2,7 +2,8 @@
 # Stand-in for recpart in headless runs (cargo xtask inspect, check tui): it answers
 # from documents recorded from the real recpart (./record.sh) for fixture disks and
 # never touches a device. The disks: /dev/vdz empty 64G (the only one listed unless
-# RECPART_FIXTURE_DISKS=all), /dev/vdy Windows with its EFI partition, /dev/vdx one
+# RECPART_FIXTURE_DISKS=all; =medium adds /dev/sdm, the installer medium, and with
+# list-disks --all also /dev/loop0), /dev/vdy Windows with its EFI partition, /dev/vdx one
 # nearly full ext4 partition, /dev/vdw a partition off 4 KiB alignment, /dev/vdv a running
 # system on XFS whose partitions can't shrink.
 # A template plan answers plan-<mode>.json on vdz, plan-<mode>-<disk>.json elsewhere;
@@ -73,6 +74,10 @@ case "$1" in
 list-disks)
 	if [ "${RECPART_FIXTURE_DISKS:-}" = all ]; then
 		cat "$dir/list-disks-all.json"
+	elif [ "${RECPART_FIXTURE_DISKS:-}" = medium ] && printf '%s\n' "$@" | grep -qx -- --all; then
+		cat "$dir/list-disks-medium-all.json"
+	elif [ "${RECPART_FIXTURE_DISKS:-}" = medium ]; then
+		cat "$dir/list-disks-medium.json"
 	else
 		cat "$dir/list-disks.json"
 	fi

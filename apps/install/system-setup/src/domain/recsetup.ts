@@ -6,7 +6,10 @@
  * `schema_version`, and one of another version is not read.
  */
 
+/** The version of `inspect`, `apply` and error documents. */
 export const SETUP_SCHEMA_VERSION = 1 as const;
+/** The version of `plan` documents (2: the boot step's `boot_check`, and `progress`). */
+export const PLAN_SCHEMA_VERSION = 2 as const;
 
 export type ErrorPayload = {
 	schema_version: number;
@@ -59,6 +62,9 @@ export type Plan = {
 	warnings: string[];
 	/** The accounts whose passwords apply reads from stdin, in order. */
 	password_users: string[];
+	/** What apply would refuse about this request against an earlier, unfinished one kept
+	 * in the target (what that one left behind): the refusal and its fix. */
+	progress?: ErrorPayload;
 };
 
 export type StepRecord = PlanStep & {
@@ -77,11 +83,14 @@ export type ApplyResult = {
 	error: ErrorPayload | null;
 };
 
-/** A document recsetup printed on stdout; null when it isn't one of this schema. */
-export function readDocument<T extends { schema_version: number }>(stdout: string): T | null {
+/** A document recsetup printed on stdout; null when it isn't one of `version`. */
+export function readDocument<T extends { schema_version: number }>(
+	stdout: string,
+	version: number = SETUP_SCHEMA_VERSION,
+): T | null {
 	try {
 		const value = JSON.parse(stdout) as Partial<T> | null;
-		return value?.schema_version === SETUP_SCHEMA_VERSION ? (value as T) : null;
+		return value?.schema_version === version ? (value as T) : null;
 	} catch {
 		return null;
 	}

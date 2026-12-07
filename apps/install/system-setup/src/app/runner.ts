@@ -2,6 +2,7 @@
 import { readState, recordStep, statePath, type SetupResult } from "@levitate/install-state";
 import { errorMessage, type CommandResult } from "@levitate/tui-kit";
 import {
+	PLAN_SCHEMA_VERSION,
 	readDocument,
 	readErrorPayload,
 	type ApplyResult,
@@ -45,6 +46,14 @@ export function setPartsFrom(dir: string): void {
 	partsFrom = dir;
 }
 
+/** recsetup's answers to an earlier, unfinished attempt, passed on from the app's flags:
+ * `--keep-earlier` keeps what it left, `--restart` runs every step again. */
+let overrides = { keepEarlier: false, restart: false };
+
+export function setOverrides(next: { keepEarlier: boolean; restart: boolean }): void {
+	overrides = next;
+}
+
 function requestArgs(request: Request): string[] {
 	return [
 		...(request.timezone ? ["--timezone", request.timezone] : []),
@@ -55,6 +64,8 @@ function requestArgs(request: Request): string[] {
 		...(request.user ? ["--user", request.user] : []),
 		...(request.autologin ? ["--autologin", request.autologin] : []),
 		...(partsFrom ? ["--parts-from", partsFrom] : []),
+		...(overrides.keepEarlier ? ["--keep-earlier"] : []),
+		...(overrides.restart ? ["--restart"] : []),
 	];
 }
 
@@ -107,9 +118,12 @@ export function failure(
 }
 
 /** A finished run that prints one document of recsetup's schema on stdout. */
-function toRun<T extends { schema_version: number }>(result: CommandResult): Run<T> {
+function toRun<T extends { schema_version: number }>(
+	result: CommandResult,
+	version?: number,
+): Run<T> {
 	if (result.exitCode !== 0) return { kind: "failed", failure: failure(result) };
-	const value = readDocument<T>(result.stdout);
+	const value = readDocument<T>(result.stdout, version);
 	return value
 		? { kind: "ok", argv: result.argv, value }
 		: {
@@ -122,7 +136,8 @@ function toRun<T extends { schema_version: number }>(result: CommandResult): Run
 }
 
 export const toInspect = (result: CommandResult): Run<Inspect> => toRun<Inspect>(result);
-export const toPlan = (result: CommandResult): Run<Plan> => toRun<Plan>(result);
+export const toPlan = (result: CommandResult): Run<Plan> =>
+	toRun<Plan>(result, PLAN_SCHEMA_VERSION);
 
 /** A finished `recsetup apply --json`: its document lists the steps even when one failed. */
 export function toApply(result: CommandResult): Apply {
