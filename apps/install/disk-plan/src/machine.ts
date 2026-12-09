@@ -19,6 +19,10 @@ export type Machine = {
 	failureShown: boolean;
 	notice: string | null;
 	mode: InstallMode;
+	/** LUKS2 encryption of the installed partitions (pre-selected). */
+	encrypt: boolean;
+	/** The typed passphrase, twice; `at` is the field typing fills. */
+	pass: { first: string; second: string; at: 1 | 2 };
 	method: Method;
 	/** What is typed on Confirm, and the plan document it confirms: it counts only for
 	 * that plan, so a changed plan has to be confirmed again. */
@@ -34,6 +38,10 @@ export type Event =
 	| { type: "back"; session: Session }
 	| { type: "toggle-failure"; session: Session }
 	| { type: "mode"; mode: InstallMode }
+	| { type: "encrypt"; on: boolean }
+	| { type: "pass-type"; text: string }
+	| { type: "pass-erase" }
+	| { type: "pass-focus"; at: 1 | 2 }
 	| { type: "method"; method: Method }
 	| { type: "type"; text: string; plan: string | null }
 	| { type: "erase"; plan: string | null }
@@ -48,6 +56,8 @@ export function start(mode: InstallMode): Machine {
 		failureShown: false,
 		notice: null,
 		mode,
+		encrypt: true,
+		pass: { first: "", second: "", at: 1 },
 		method: "erase",
 		token: { text: "", plan: null },
 		apply: { kind: "idle" },
@@ -89,6 +99,22 @@ export function step(machine: Machine, event: Event): Machine {
 				: { ...machine, notice: "nothing has failed" };
 		case "mode":
 			return { ...machine, mode: event.mode };
+		case "encrypt":
+			return { ...machine, encrypt: event.on };
+		case "pass-type": {
+			const pass = { ...machine.pass };
+			if (pass.at === 1) pass.first += event.text;
+			else pass.second += event.text;
+			return { ...machine, pass };
+		}
+		case "pass-erase": {
+			const pass = { ...machine.pass };
+			if (pass.at === 1) pass.first = pass.first.slice(0, -1);
+			else pass.second = pass.second.slice(0, -1);
+			return { ...machine, pass };
+		}
+		case "pass-focus":
+			return { ...machine, pass: { ...machine.pass, at: event.at } };
 		case "method":
 			return { ...machine, method: event.method };
 		case "type": {

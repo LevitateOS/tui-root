@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "mode": "ab",
   "layout_request": {
     "efi_size_mb": null,
@@ -168,9 +168,11 @@
     },
     {
       "phase": "mount",
-      "command": "mount /dev/vdy1 /mnt/boot",
+      "command": "mount -o umask=0077 /dev/vdy1 /mnt/boot",
       "program": "mount",
       "args": [
+        "-o",
+        "umask=0077",
         "/dev/vdy1",
         "/mnt/boot"
       ],
@@ -212,7 +214,6 @@
       "filesystem": "vfat",
       "label": "SYSTEM",
       "gpt_type": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
-      "bootable": false,
       "size_mb": 512,
       "mountpoint": "/boot"
     },
@@ -222,7 +223,6 @@
       "filesystem": "ext4",
       "label": "ROOT_A",
       "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
-      "bootable": false,
       "size_mb": 20480,
       "mountpoint": "/"
     },
@@ -232,7 +232,6 @@
       "filesystem": "ext4",
       "label": "ROOT_B",
       "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
-      "bootable": false,
       "size_mb": 20480,
       "mountpoint": "none"
     },
@@ -242,7 +241,6 @@
       "filesystem": "swap",
       "label": "SWAP",
       "gpt_type": "0657FD6D-A4AB-43C4-84E5-0933C84B4F4F",
-      "bootable": false,
       "size_mb": 4096,
       "mountpoint": "none"
     },
@@ -252,7 +250,6 @@
       "filesystem": "ext4",
       "label": "STATE",
       "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
-      "bootable": false,
       "size_mb": 113408,
       "mountpoint": "/var"
     }
@@ -264,7 +261,7 @@
     "/dev/vdy8"
   ],
   "handoff": {
-    "schema_version": 2,
+    "schema_version": 3,
     "mode": "ab",
     "install_target": "/mnt",
     "mount_map": [
@@ -289,7 +286,9 @@
     },
     "swaps": [
       "/dev/vdy7"
-    ]
+    ],
+    "devices": [],
+    "key_file": null
   },
   "warnings": [],
   "summary": [
@@ -310,7 +309,9 @@
         "fs_label": "SYSTEM"
       },
       "role": "efi",
-      "mountpoint": "/boot"
+      "mountpoint": "/boot",
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 2,
@@ -329,7 +330,9 @@
         "fs_label": null
       },
       "role": null,
-      "mountpoint": null
+      "mountpoint": null,
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 3,
@@ -348,7 +351,9 @@
         "fs_label": "Windows"
       },
       "role": null,
-      "mountpoint": null
+      "mountpoint": null,
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 4,
@@ -367,7 +372,9 @@
         "fs_label": null
       },
       "role": null,
-      "mountpoint": null
+      "mountpoint": null,
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 5,
@@ -381,7 +388,9 @@
         "fs_label": "ROOT_A"
       },
       "role": "root_a",
-      "mountpoint": "/"
+      "mountpoint": "/",
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 6,
@@ -395,7 +404,9 @@
         "fs_label": "ROOT_B"
       },
       "role": "root_b",
-      "mountpoint": null
+      "mountpoint": null,
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 7,
@@ -409,7 +420,9 @@
         "fs_label": "SWAP"
       },
       "role": "swap",
-      "mountpoint": null
+      "mountpoint": null,
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 8,
@@ -423,8 +436,11 @@
         "fs_label": "STATE"
       },
       "role": "state",
-      "mountpoint": "/var"
+      "mountpoint": "/var",
+      "encrypted": false,
+      "part_uuid": null
     }
   ],
-  "disk_checks_skipped": false
+  "disk_checks_skipped": false,
+  "encryption": null
 }

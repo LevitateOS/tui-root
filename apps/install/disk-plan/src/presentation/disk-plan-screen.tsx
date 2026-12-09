@@ -41,10 +41,12 @@ import {
 	inspectCommand,
 	listDisks,
 	planCommand,
+	removePassphraseFile,
 	resolveDiskPath,
 	toRun,
 	writeDocument,
 	writeLayout,
+	type EncryptArgs,
 } from "../app/plan-runner";
 import { saveDiskStep } from "../app/install-state";
 import { diskChanged, start, step as advance, tokenFor } from "../machine";
@@ -68,6 +70,7 @@ import {
 	CONFIRM_KEYS,
 	CONTENT_KEYS,
 	DISK_KEYS,
+	ENCRYPT_KEYS,
 	GLOBAL_KEYS,
 	PICK_FIRST,
 	PICK_KEYS,
@@ -79,6 +82,7 @@ import {
 	ApplyProgress,
 	CommandPreview,
 	DestructiveConfirm,
+	EncryptChoice,
 	FailureDiagnostics,
 	DiskUse,
 	PlanPreview,
@@ -138,6 +142,8 @@ export function DiskPlanScreen({
 		failureShown: showFailure,
 		notice,
 		mode,
+		encrypt,
+		pass,
 		method,
 		apply,
 		saved,
@@ -191,19 +197,25 @@ export function DiskPlanScreen({
 		next: () => next(),
 		back: () => back(),
 	});
+	// The encryption arguments every plan, dry run and apply carries: the
+	// typed passphrase reaches recpart only through its file.
+	const encryptArgs: EncryptArgs = {
+		encrypt,
+		passphrase: encrypt ? pass.first : null,
+	};
 	const manualLayout = method === "edit" && inspected ? toLayout(inspected, editor.edits) : null;
 	const layoutJson = manualLayout ? JSON.stringify(manualLayout) : null;
 	const layoutFile = useMemo(() => (manualLayout ? writeLayout(manualLayout) : null), [layoutJson]);
 	// The mode's template over the whole disk: what erasing leaves, shown beside the
 	// choice and, when erasing, the plan itself.
 	const templatePlan = useRecpartRun<PartitionPlan>(
-		path && reached("disk-use") ? planCommand(path, mode, null) : null,
+		path && reached("disk-use") ? planCommand(path, mode, null, encryptArgs) : null,
 		PLAN_SCHEMA_VERSION,
 		reads,
 	);
 	const editedPlan = useRecpartRun<PartitionPlan>(
 		path && method === "edit" && reached("partitions") && layoutFile
-			? planCommand(path, mode, layoutFile)
+			? planCommand(path, mode, layoutFile, encryptArgs)
 			: null,
 		PLAN_SCHEMA_VERSION,
 		reads,
@@ -216,7 +228,7 @@ export function DiskPlanScreen({
 	);
 	const dryRun = useRecpartRun<ApplyResult>(
 		path && reached("command-preview") && plan.kind === "ok"
-			? applyCommand(path, mode, layoutFile, planFile, true)
+			? applyCommand(path, mode, layoutFile, planFile, true, encryptArgs)
 			: null,
 		APPLY_SCHEMA_VERSION,
 		reads,
@@ -224,6 +236,8 @@ export function DiskPlanScreen({
 	const session: Session = {
 		disk,
 		mode,
+		encrypt,
+		passphrase: encrypt ? { first: pass.first, second: pass.second } : null,
 		method,
 		inspect,
 		layout: manualLayout,
@@ -234,7 +248,9 @@ export function DiskPlanScreen({
 		token: tokenFor(machine, planFile),
 		all,
 	};
-	const prompting = editor.prompt !== null && pageId === "partitions";
+	const prompting =
+		(editor.prompt !== null && pageId === "partitions") ||
+		(contentFocus && pageId === "encryption" && encrypt);
 	useEffect(() => {
 		if (focus.isContent && !current.interactive) focus.setPlane("navigation");
 	}, [pageId]);
@@ -244,12 +260,14 @@ export function DiskPlanScreen({
 	const back = () => dispatch({ type: "back", session });
 	const startApply = () => {
 		if (!canApply(session) || applyRun.current || !path) return;
-		const argv = applyCommand(path, mode, layoutFile, planFile, false);
+		const argv = applyCommand(path, mode, layoutFile, planFile, false, encryptArgs);
 		const running = startCommand(argv);
 		applyRun.current = running;
 		dispatch({ type: "apply-started", argv });
 		void running.result.then((result) => {
 			const applied = toRun<ApplyResult>(result, APPLY_SCHEMA_VERSION);
+			// The passphrase file goes as soon as apply returns, success or failure.
+			removePassphraseFile();
 			// A refused apply wrote nothing; after reading again, another may start.
 			if (diskChanged(applied)) applyRun.current = null;
 			dispatch({
@@ -283,7 +301,27 @@ export function DiskPlanScreen({
 	useKeymap(
 		CONTENT_KEYS,
 		{ next, back },
-		{ active: contentFocus && pageId !== "destructive-confirm" && pageId !== "partitions" },
+		{
+			active:
+				contentFocus &&
+				pageId !== "destructive-confirm" &&
+				pageId !== "partitions" &&
+				pageId !== "encryption",
+		},
+	);
+	useKeymap(
+		ENCRYPT_KEYS,
+		{
+			accept: () => {
+				if (pass.at === 1) dispatch({ type: "pass-focus", at: 2 });
+				else next();
+			},
+			erase: () => dispatch({ type: "pass-erase" }),
+		},
+		{
+			active: contentFocus && pageId === "encryption" && encrypt,
+			onText: (text) => dispatch({ type: "pass-type", text }),
+		},
 	);
 	useKeymap(
 		DISK_KEYS,
@@ -307,10 +345,14 @@ export function DiskPlanScreen({
 			pick: (key) => {
 				const first = PICK_FIRST.has(key);
 				if (pageId === "system") dispatch({ type: "mode", mode: INSTALL_MODES[first ? 0 : 1] });
+				else if (pageId === "encryption") dispatch({ type: "encrypt", on: first });
 				else dispatch({ type: "method", method: METHODS[first ? 0 : 1]! });
 			},
 		},
-		{ active: contentFocus && (pageId === "system" || pageId === "disk-use") },
+		{
+			active:
+				contentFocus && (pageId === "system" || pageId === "disk-use" || pageId === "encryption"),
+		},
 	);
 	useKeymap(
 		CONFIRM_KEYS,
@@ -346,6 +388,7 @@ export function DiskPlanScreen({
 			/>
 		),
 		system: () => <SystemChoice modes={INSTALL_MODES} mode={mode} defaultMode={defaultMode} />,
+		encryption: () => <EncryptChoice encrypt={encrypt} pass={pass} />,
 		"disk-use": () => (
 			<DiskUse
 				method={method}
@@ -376,13 +419,15 @@ export function DiskPlanScreen({
 			: contentFocus && pageId === "partitions"
 				? // The selected row's actions are on the footer, as the keys that do something now.
 					editor.keys.filter((b) => editor.prompt || EDITOR_FOOTER.has(b.action))
-				: contentFocus
-					? [
-							...CONTENT_KEYS,
-							...(pageId === "target-disk" ? DISK_KEYS : []),
-							...(pageId === "system" || pageId === "disk-use" ? PICK_KEYS : []),
-						]
-					: NAV_KEYS),
+				: contentFocus && pageId === "encryption" && encrypt
+					? [...ENCRYPT_KEYS, ...PICK_KEYS]
+					: contentFocus
+						? [
+								...CONTENT_KEYS,
+								...(pageId === "target-disk" ? DISK_KEYS : []),
+								...(pageId === "system" || pageId === "disk-use" ? PICK_KEYS : []),
+							]
+						: NAV_KEYS),
 		...(prompting
 			? []
 			: GLOBAL_KEYS.filter((b) => b.action !== "failure" || lastFailure(session) !== null)),
@@ -482,6 +527,7 @@ function progress(session: Session, ids: readonly PageId[], view: PageId): Progr
 const ENTER_VERBS: Partial<Record<PageId, readonly [nav: string, content: string]>> = {
 	"target-disk": ["Choose a disk", "Use this disk"],
 	system: ["Choose how the system updates", "Go on"],
+	encryption: ["Choose whether the disk is encrypted", "Go on"],
 	"disk-use": ["Choose what happens to the disk", "Go on"],
 	partitions: ["Edit the partitions", "Go on"],
 };
@@ -527,6 +573,8 @@ function pathValue(id: PageId, session: Session): string {
 			return session.disk ? shortDevice(diskPath(session.disk)) : "";
 		case "system":
 			return MODE_NAME[session.mode];
+		case "encryption":
+			return session.encrypt ? "encrypted" : "plain";
 		case "disk-use":
 			return session.method === "erase" ? "erase all" : "keep some";
 		case "partitions":

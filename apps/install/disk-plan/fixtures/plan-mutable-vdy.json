@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "mode": "mutable",
   "layout_request": {
     "efi_size_mb": null,
@@ -28,8 +28,7 @@
       "name": "efi",
       "filesystem": "vfat",
       "label": "EFI",
-      "gpt_type": "U",
-      "bootable": true,
+      "gpt_type": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
       "size_mb": 1024,
       "mountpoint": "/boot"
     },
@@ -38,13 +37,12 @@
       "name": "root",
       "filesystem": "ext4",
       "label": "ROOT",
-      "gpt_type": "L",
-      "bootable": false,
+      "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
       "size_mb": null,
       "mountpoint": "/"
     }
   ],
-  "sfdisk_script": "label: gpt\n,1024M,U,*\n,,L\n",
+  "sfdisk_script": "label: gpt\n,1024M,C12A7328-F81F-11D2-BA4B-00A0C93EC93B\n,,0FC63DAF-8483-4772-8E79-3D69D8477DE4\n",
   "manual_layout": null,
   "wipes_disk": true,
   "summary": [
@@ -60,7 +58,9 @@
       },
       "after": null,
       "role": null,
-      "mountpoint": null
+      "mountpoint": null,
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 2,
@@ -74,7 +74,9 @@
       },
       "after": null,
       "role": null,
-      "mountpoint": null
+      "mountpoint": null,
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 3,
@@ -88,7 +90,9 @@
       },
       "after": null,
       "role": null,
-      "mountpoint": null
+      "mountpoint": null,
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 4,
@@ -102,7 +106,9 @@
       },
       "after": null,
       "role": null,
-      "mountpoint": null
+      "mountpoint": null,
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 1,
@@ -116,7 +122,9 @@
         "fs_label": "EFI"
       },
       "role": "efi",
-      "mountpoint": "/boot"
+      "mountpoint": "/boot",
+      "encrypted": false,
+      "part_uuid": null
     },
     {
       "number": 2,
@@ -130,11 +138,14 @@
         "fs_label": "ROOT"
       },
       "role": "root",
-      "mountpoint": "/"
+      "mountpoint": "/",
+      "encrypted": false,
+      "part_uuid": null
     }
   ],
   "swap_file": null,
   "disk_serial": "FIXTURE0002",
   "table_id": "7D3B1C5E-2A4F-4E8B-9C61-0F2E8A4D5B10",
-  "erased_signatures": []
+  "erased_signatures": [],
+  "encryption": null
 }

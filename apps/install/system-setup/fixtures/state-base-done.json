@@ -23,7 +23,8 @@
 				],
 				"slot_a": "/dev/vda2",
 				"slot_b": "/dev/vda3",
-				"root_device": "/dev/vda2"
+				"root_device": "/dev/vda2",
+				"key_file": null
 			}
 		},
 		"base": {

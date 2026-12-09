@@ -98,3 +98,10 @@ export const CONFIRM_KEYS = [
 	{ action: "apply", keys: ["enter"], label: "write, once unlocked" },
 	{ action: "erase", keys: ["backspace", "delete"], label: "erase" },
 ] as const satisfies Keymap;
+
+/** Keys on the encryption page while it takes the passphrase; everything else typed
+ * goes into the focused field. Enter moves to the second field, then goes on. */
+export const ENCRYPT_KEYS = [
+	{ action: "accept", keys: ["enter"], label: "next field" },
+	{ action: "erase", keys: ["backspace", "delete"], label: "erase" },
+] as const satisfies Keymap;

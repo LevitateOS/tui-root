@@ -47,6 +47,11 @@ export const METHODS: readonly Method[] = ["erase", "edit"];
 export type Session = {
 	disk: DiskChoice | null;
 	mode: InstallMode;
+	/** LUKS2 encryption of the installed partitions (the passphrase is typed
+	 * on the encryption page, kept in the machine, never in the session). */
+	encrypt: boolean;
+	/** The typed passphrase, twice; null when encryption is off. */
+	passphrase: { first: string; second: string } | null;
 	method: Method;
 	/** `recpart inspect` of the disk: what is on it, and the editor's starting point. */
 	inspect: Run<InspectResult>;
@@ -101,6 +106,7 @@ export type PageId =
 	| "welcome"
 	| "target-disk"
 	| "system"
+	| "encryption"
 	| "disk-use"
 	| "partitions"
 	| "plan-preview"
@@ -156,8 +162,24 @@ export const PAGES: readonly Page[] = [
 		title: "System",
 		phase: "Choose",
 		interactive: true,
-		next: () => "disk-use",
+		next: () => "encryption",
 		back: () => "target-disk",
+	},
+	{
+		id: "encryption",
+		title: "Encryption",
+		phase: "Choose",
+		interactive: true,
+		gate: {
+			rule: "encryption is off, or the passphrase is typed twice and matches",
+			holds: (s) =>
+				!s.encrypt ||
+				(s.passphrase !== null &&
+					s.passphrase.first.length >= 8 &&
+					s.passphrase.first === s.passphrase.second),
+		},
+		next: () => "disk-use",
+		back: () => "system",
 	},
 	{
 		id: "disk-use",
@@ -165,7 +187,7 @@ export const PAGES: readonly Page[] = [
 		phase: "Choose",
 		interactive: true,
 		next: (s) => (s.method === "edit" ? "partitions" : "plan-preview"),
-		back: () => "system",
+		back: () => "encryption",
 	},
 	{
 		id: "partitions",

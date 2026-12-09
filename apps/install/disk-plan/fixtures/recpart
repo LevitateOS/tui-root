@@ -23,6 +23,7 @@ mode=ab
 disk=vdz
 layout=
 dry=0
+encrypt=0
 prev=
 for arg in "$@"; do
 	case "$prev" in
@@ -34,10 +35,12 @@ for arg in "$@"; do
 		;;
 	esac
 	[ "$arg" = --dry-run ] && dry=1
+	[ "$arg" = --encrypt ] && encrypt=1
 	prev=$arg
 done
 if [ -n "$layout" ]; then
 	key=$layout
+	[ "$encrypt" = 1 ] && key="$key-encrypted"
 	if [ ! -f "$dir/layouts/$layout.json" ]; then
 		wanted=$(jq -S -c . "$layout_file")
 		for recorded in "$dir"/layouts/*.json; do
@@ -56,6 +59,7 @@ elif [ "$disk" = vdz ]; then
 else
 	key=$mode-$disk
 fi
+[ "$encrypt" = 1 ] && key="$key-encrypted"
 
 # answer <kind>: the recorded <kind>-<key>.json, or the recorded refusal.
 answer() {

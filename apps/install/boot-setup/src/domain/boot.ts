@@ -102,6 +102,8 @@ export function requestArgs(
 	services: readonly string[],
 	options: string | null,
 	overrides: Overrides,
+	/** The disk key recpart made (`--disk-key`), for an encrypted A/B install. */
+	diskKey: string | null = null,
 ): string[] {
 	return [
 		...(devices.mode === "ab"
@@ -112,6 +114,7 @@ export function requestArgs(
 		...(options ? ["--options", options] : []),
 		...(overrides.slotBErase ? ["--slot-b-erase", overrides.slotBErase] : []),
 		...(overrides.bootUnfinished ? ["--boot-unfinished"] : []),
+		...(devices.mode === "ab" && diskKey ? ["--disk-key", diskKey] : []),
 	];
 }
 

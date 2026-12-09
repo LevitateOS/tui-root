@@ -1,0 +1,575 @@
+{
+  "schema_version": 3,
+  "mode": "ab",
+  "layout_request": {
+    "efi_size_mb": null,
+    "root_size_mb": null,
+    "root_a_size_mb": null,
+    "root_b_size_mb": null,
+    "state_size_mb": null
+  },
+  "resolved_layout": {
+    "mode": "ab",
+    "efi_size_mb": 1024,
+    "root_size_mb": null,
+    "root_a_size_mb": 20480,
+    "root_b_size_mb": 20480,
+    "state_size_mb": null
+  },
+  "disk": {
+    "path": "/dev/vdz",
+    "size_bytes": 68719476736,
+    "logical_sector_bytes": 512,
+    "physical_sector_bytes": 512
+  },
+  "dry_run": false,
+  "steps": [
+    {
+      "phase": "partition",
+      "command": "wipefs -a /dev/vdz",
+      "program": "wipefs",
+      "args": [
+        "-a",
+        "/dev/vdz"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "partition",
+      "command": "sfdisk /dev/vdz",
+      "program": "sfdisk",
+      "args": [
+        "/dev/vdz"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "partition",
+      "command": "udevadm settle --timeout=10",
+      "program": "udevadm",
+      "args": [
+        "settle",
+        "--timeout=10"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "partition",
+      "command": "verify-partitions",
+      "program": "verify-partitions",
+      "args": [],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "mkfs.vfat -F 32 -n EFI /dev/vdz1",
+      "program": "mkfs.vfat",
+      "args": [
+        "-F",
+        "32",
+        "-n",
+        "EFI",
+        "/dev/vdz1"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --label LUKS_ROOT_A --key-file /run/recpart/passphrase /dev/vdz2",
+      "program": "cryptsetup",
+      "args": [
+        "luksFormat",
+        "--type",
+        "luks2",
+        "--batch-mode",
+        "--cipher",
+        "aes-xts-plain64",
+        "--key-size",
+        "512",
+        "--pbkdf",
+        "argon2id",
+        "--label",
+        "LUKS_ROOT_A",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "/dev/vdz2"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase /dev/vdz2 /run/recpart/recovery",
+      "program": "cryptsetup",
+      "args": [
+        "luksAddKey",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "/dev/vdz2",
+        "/run/recpart/recovery"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/vdz2 /run/recpart/disk.key",
+      "program": "cryptsetup",
+      "args": [
+        "luksAddKey",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "--pbkdf",
+        "pbkdf2",
+        "--pbkdf-force-iterations",
+        "1000",
+        "/dev/vdz2",
+        "/run/recpart/disk.key"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz2 luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37",
+      "program": "cryptsetup",
+      "args": [
+        "open",
+        "--allow-discards",
+        "--persistent",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "/dev/vdz2",
+        "luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "mkfs.ext4 -F -L ROOT_A /dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37",
+      "program": "mkfs.ext4",
+      "args": [
+        "-F",
+        "-L",
+        "ROOT_A",
+        "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --label LUKS_ROOT_B --key-file /run/recpart/passphrase /dev/vdz3",
+      "program": "cryptsetup",
+      "args": [
+        "luksFormat",
+        "--type",
+        "luks2",
+        "--batch-mode",
+        "--cipher",
+        "aes-xts-plain64",
+        "--key-size",
+        "512",
+        "--pbkdf",
+        "argon2id",
+        "--label",
+        "LUKS_ROOT_B",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "/dev/vdz3"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase /dev/vdz3 /run/recpart/recovery",
+      "program": "cryptsetup",
+      "args": [
+        "luksAddKey",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "/dev/vdz3",
+        "/run/recpart/recovery"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/vdz3 /run/recpart/disk.key",
+      "program": "cryptsetup",
+      "args": [
+        "luksAddKey",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "--pbkdf",
+        "pbkdf2",
+        "--pbkdf-force-iterations",
+        "1000",
+        "/dev/vdz3",
+        "/run/recpart/disk.key"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz3 luks-20501728-714f-4938-9063-62184c5c420b",
+      "program": "cryptsetup",
+      "args": [
+        "open",
+        "--allow-discards",
+        "--persistent",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "/dev/vdz3",
+        "luks-20501728-714f-4938-9063-62184c5c420b"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "mkfs.ext4 -F -L ROOT_B /dev/mapper/luks-20501728-714f-4938-9063-62184c5c420b",
+      "program": "mkfs.ext4",
+      "args": [
+        "-F",
+        "-L",
+        "ROOT_B",
+        "/dev/mapper/luks-20501728-714f-4938-9063-62184c5c420b"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --label LUKS_STATE --key-file /run/recpart/passphrase /dev/vdz4",
+      "program": "cryptsetup",
+      "args": [
+        "luksFormat",
+        "--type",
+        "luks2",
+        "--batch-mode",
+        "--cipher",
+        "aes-xts-plain64",
+        "--key-size",
+        "512",
+        "--pbkdf",
+        "argon2id",
+        "--label",
+        "LUKS_STATE",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "/dev/vdz4"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase /dev/vdz4 /run/recpart/recovery",
+      "program": "cryptsetup",
+      "args": [
+        "luksAddKey",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "/dev/vdz4",
+        "/run/recpart/recovery"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/vdz4 /run/recpart/disk.key",
+      "program": "cryptsetup",
+      "args": [
+        "luksAddKey",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "--pbkdf",
+        "pbkdf2",
+        "--pbkdf-force-iterations",
+        "1000",
+        "/dev/vdz4",
+        "/run/recpart/disk.key"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz4 luks-705da28d-416d-4055-a634-c54b9d341367",
+      "program": "cryptsetup",
+      "args": [
+        "open",
+        "--allow-discards",
+        "--persistent",
+        "--key-file",
+        "/run/recpart/passphrase",
+        "/dev/vdz4",
+        "luks-705da28d-416d-4055-a634-c54b9d341367"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "format",
+      "command": "mkfs.ext4 -F -L STATE /dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367",
+      "program": "mkfs.ext4",
+      "args": [
+        "-F",
+        "-L",
+        "STATE",
+        "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "mount",
+      "command": "mount /dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37 /mnt",
+      "program": "mount",
+      "args": [
+        "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37",
+        "/mnt"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "mount",
+      "command": "mount -o umask=0077 /dev/vdz1 /mnt/boot",
+      "program": "mount",
+      "args": [
+        "-o",
+        "umask=0077",
+        "/dev/vdz1",
+        "/mnt/boot"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    },
+    {
+      "phase": "mount",
+      "command": "mount /dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367 /mnt/var",
+      "program": "mount",
+      "args": [
+        "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367",
+        "/mnt/var"
+      ],
+      "status": 0,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": false
+    }
+  ],
+  "partition_map": [
+    {
+      "index": 1,
+      "name": "efi",
+      "filesystem": "vfat",
+      "label": "EFI",
+      "gpt_type": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+      "size_mb": 1024,
+      "mountpoint": "/boot"
+    },
+    {
+      "index": 2,
+      "name": "root_a",
+      "filesystem": "ext4",
+      "label": "ROOT_A",
+      "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+      "size_mb": 20480,
+      "mountpoint": "/"
+    },
+    {
+      "index": 3,
+      "name": "root_b",
+      "filesystem": "ext4",
+      "label": "ROOT_B",
+      "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+      "size_mb": 20480,
+      "mountpoint": "none"
+    },
+    {
+      "index": 4,
+      "name": "state",
+      "filesystem": "ext4",
+      "label": "STATE",
+      "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+      "size_mb": null,
+      "mountpoint": "/var"
+    }
+  ],
+  "formatted_devices": [
+    "/dev/vdz1",
+    "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37",
+    "/dev/mapper/luks-20501728-714f-4938-9063-62184c5c420b",
+    "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367"
+  ],
+  "handoff": {
+    "schema_version": 3,
+    "mode": "ab",
+    "install_target": "/mnt",
+    "mount_map": [
+      {
+        "path": "/mnt",
+        "device": "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+      },
+      {
+        "path": "/mnt/boot",
+        "device": "/dev/vdz1"
+      },
+      {
+        "path": "/mnt/var",
+        "device": "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367"
+      }
+    ],
+    "mode_context": {
+      "install_target_slot": "A",
+      "inactive_slot_hint": "B",
+      "slot_a_device": "/dev/vdz2",
+      "slot_b_device": "/dev/vdz3"
+    },
+    "swaps": [],
+    "devices": [
+      {
+        "role": "root_a",
+        "partition": "/dev/vdz2",
+        "mapper": "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+      },
+      {
+        "role": "root_b",
+        "partition": "/dev/vdz3",
+        "mapper": "/dev/mapper/luks-20501728-714f-4938-9063-62184c5c420b"
+      },
+      {
+        "role": "state",
+        "partition": "/dev/vdz4",
+        "mapper": "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367"
+      }
+    ],
+    "key_file": "/run/recpart/disk.key"
+  },
+  "warnings": [],
+  "summary": [
+    {
+      "number": 1,
+      "device": "/dev/vdz1",
+      "change": "created",
+      "before": null,
+      "after": {
+        "start_bytes": 1048576,
+        "size_bytes": 1073741824,
+        "filesystem": "vfat",
+        "fs_label": "EFI"
+      },
+      "role": "efi",
+      "mountpoint": "/boot",
+      "encrypted": false,
+      "part_uuid": null
+    },
+    {
+      "number": 2,
+      "device": "/dev/vdz2",
+      "change": "created",
+      "before": null,
+      "after": {
+        "start_bytes": 1074790400,
+        "size_bytes": 21474836480,
+        "filesystem": "ext4",
+        "fs_label": "ROOT_A"
+      },
+      "role": "root_a",
+      "mountpoint": "/",
+      "encrypted": true,
+      "part_uuid": "814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+    },
+    {
+      "number": 3,
+      "device": "/dev/vdz3",
+      "change": "created",
+      "before": null,
+      "after": {
+        "start_bytes": 22549626880,
+        "size_bytes": 21474836480,
+        "filesystem": "ext4",
+        "fs_label": "ROOT_B"
+      },
+      "role": "root_b",
+      "mountpoint": null,
+      "encrypted": true,
+      "part_uuid": "20501728-714f-4938-9063-62184c5c420b"
+    },
+    {
+      "number": 4,
+      "device": "/dev/vdz4",
+      "change": "created",
+      "before": null,
+      "after": {
+        "start_bytes": 44024463360,
+        "size_bytes": 24693964800,
+        "filesystem": "ext4",
+        "fs_label": "STATE"
+      },
+      "role": "state",
+      "mountpoint": "/var",
+      "encrypted": true,
+      "part_uuid": "705da28d-416d-4055-a634-c54b9d341367"
+    }
+  ],
+  "disk_checks_skipped": false,
+  "encryption": null
+}

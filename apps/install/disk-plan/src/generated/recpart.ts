@@ -185,6 +185,17 @@ export type DiskTarget = {
 	physical_sector_bytes: number;
 };
 
+export type EncryptionPlan = {
+	/**
+	 * Always `luks2`.
+	 */
+	format: string;
+	/**
+	 * A/B: root A, root B and state, in that order; mutable: root.
+	 */
+	roles: Array<Role>;
+};
+
 export type InstallMode = "ab" | "mutable";
 
 export type LayoutRequest = {
@@ -227,6 +238,17 @@ export type PartitionChange = {
 	 * Where the installed system mounts it (`None`: not mounted).
 	 */
 	mountpoint: string | null;
+	/**
+	 * This partition holds a LUKS2 container apply makes, mounted by its
+	 * mapping (`part_uuid` below) instead of the partition itself.
+	 */
+	encrypted: boolean;
+	/**
+	 * The GPT partition GUID apply writes for an encrypted `Created`
+	 * partition (its PARTUUID afterwards), or the one an encrypted
+	 * formatted partition already has; `None` when plain.
+	 */
+	part_uuid: string | null;
 };
 
 export type PartitionPlan = {
@@ -278,6 +300,10 @@ export type PartitionPlan = {
 	 * when the plan keeps the table.
 	 */
 	erased_signatures: Array<DiskSignature>;
+	/**
+	 * The LUKS2 containers an encrypted install makes (`None`: plain).
+	 */
+	encryption: EncryptionPlan | null;
 };
 
 export type PartitionState = {
@@ -314,6 +340,21 @@ export type SwapFilePlan = {
 	size_mb: number;
 };
 
+export type ApplyEncryption = {
+	/**
+	 * The recovery key: 64 modhex letters, typed without spaces at boot.
+	 */
+	recovery_key: string;
+	/**
+	 * The disk key (A/B only), kept for `recab init --disk-key`.
+	 */
+	key_file: string | null;
+	/**
+	 * The containers, in the plan's role order.
+	 */
+	devices: Array<EncryptedDevice>;
+};
+
 export type ApplyResult = {
 	schema_version: number;
 	mode: InstallMode;
@@ -338,6 +379,10 @@ export type ApplyResult = {
 	 * the live-disk checks behind `warnings` did not run.
 	 */
 	disk_checks_skipped: boolean;
+	/**
+	 * The LUKS2 containers apply made and the recovery key (`None`: plain).
+	 */
+	encryption: ApplyEncryption | null;
 };
 
 export type CommandRecord = {
@@ -351,6 +396,16 @@ export type CommandRecord = {
 	dry_run: boolean;
 };
 
+export type EncryptedDevice = {
+	role: Role;
+	partition: string;
+	/**
+	 * The open mapping (`/dev/mapper/luks-<partuuid>`), mounted instead
+	 * of the partition.
+	 */
+	mapper: string;
+};
+
 export type HandoffPayload = {
 	schema_version: number;
 	mode: InstallMode;
@@ -362,6 +417,15 @@ export type HandoffPayload = {
 	 * find them.
 	 */
 	swaps: Array<string>;
+	/**
+	 * The LUKS2 containers, in the plan's role order (empty when plain).
+	 */
+	devices: Array<EncryptedDevice>;
+	/**
+	 * The disk key recpart made (A/B only), for `recab init --disk-key`;
+	 * `None` on a plain or mutable install.
+	 */
+	key_file: string | null;
 };
 
 export type ModeContext = {
@@ -382,9 +446,9 @@ export type ErrorPayload = {
 	remediation: string;
 };
 
-export const PLAN_SCHEMA_VERSION = 1 as const;
+export const PLAN_SCHEMA_VERSION = 2 as const;
 
-export const APPLY_SCHEMA_VERSION = 2 as const;
+export const APPLY_SCHEMA_VERSION = 3 as const;
 
 export const ERROR_SCHEMA_VERSION = 1 as const;
 
@@ -467,6 +531,7 @@ export const ERROR_CODES = {
 	INVALID_INVENTORY: "E024",
 	INVALID_LAYOUT: "E014",
 	INVALID_MOUNT_ROOT: "E013",
+	INVALID_PASSPHRASE: "E028",
 	INVALID_TARGET_DISK: "E001",
 	LAYOUT_DOES_NOT_FIT: "E015",
 	MISALIGNED: "E022",

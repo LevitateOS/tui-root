@@ -8,6 +8,7 @@ import {
 	CONFIRM_KEYS,
 	CONTENT_KEYS,
 	DISK_KEYS,
+	ENCRYPT_KEYS,
 	GLOBAL_KEYS,
 	CHOICE_KEYS,
 	PICK_KEYS,
@@ -47,6 +48,10 @@ runApp({
 		{
 			title: "Keys (destructive-confirm page; other typing goes into the token)",
 			keymap: CONFIRM_KEYS,
+		},
+		{
+			title: "Keys (encryption page; other typing goes into the passphrase)",
+			keymap: ENCRYPT_KEYS,
 		},
 	],
 	run: (args) => (

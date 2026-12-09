@@ -52,7 +52,9 @@ export function useBoot(target: Target | null, overrides: Overrides) {
 	};
 
 	const args = (services: readonly string[]) =>
-		target ? requestArgs(target.devices, services, options, overrides) : [];
+		target
+			? requestArgs(target.devices, services, options, overrides, target.disk?.key_file ?? null)
+			: [];
 
 	/** recsetup's plan of the request with `services`: the devices, the root B check, the
 	 * steps, or recsetup's refusal (root B, an unfinished configuration). */

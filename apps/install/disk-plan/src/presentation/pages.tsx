@@ -319,6 +319,83 @@ export function SystemChoice({
 	);
 }
 
+/** Masked, so shoulders see nothing: dots for typed characters. */
+function masked(secret: string): string {
+	return secret ? "•".repeat(Math.min(secret.length, 64)) : "(nothing typed yet)";
+}
+
+/** Whether the typed passphrase can go on: long enough and twice the same. */
+export function passphraseProblem(pass: { first: string; second: string }): string | null {
+	if (pass.first.length < 8)
+		return "Use at least 8 characters; a sentence of four or five words is easier to type at boot.";
+	if (pass.first !== pass.second) return "The two passphrases differ; type the same one twice.";
+	return null;
+}
+
+export function EncryptChoice({
+	encrypt,
+	pass,
+}: {
+	encrypt: boolean;
+	pass: { first: string; second: string; at: 1 | 2 };
+}): ReactNode {
+	const problem = encrypt ? passphraseProblem(pass) : null;
+	return (
+		<Page
+			title="Encrypt this disk?"
+			subtitle="A lost or stolen computer that is switched off keeps its data only when encrypted."
+		>
+			<Box flexDirection="column">
+				<ChoiceTitle
+					chosen={encrypt}
+					title="Encrypt"
+					cost="One passphrase at every start"
+					tone="success"
+				/>
+				<UiText intent="dimText">
+					{
+						"Root A, root B and /var each become a locked container (LUKS2). At boot you type one passphrase; a recovery key, shown once at the end, opens the disk if the passphrase is lost."
+					}
+				</UiText>
+				<BlankRow />
+				<ChoiceTitle
+					chosen={!encrypt}
+					title="Leave plain"
+					cost="Anyone holding the disk reads it"
+					tone="warning"
+				/>
+				<BlankRow />
+			</Box>
+			{encrypt ? (
+				<Box flexDirection="column">
+					<Facts
+						rows={[
+							["Passphrase", masked(pass.first)],
+							["Type it again", pass.at === 2 ? `${masked(pass.second)}▌` : masked(pass.second)],
+						]}
+					/>
+					<BlankRow />
+					{problem ? (
+						<UiText intent="warning">{problem}</UiText>
+					) : (
+						<UiText intent="success">
+							The passphrase is set; it is asked once at every start.
+						</UiText>
+					)}
+					<UiText intent="dimText">
+						The passphrase is typed, never shown; if both it and the recovery key are lost, the data
+						is gone.
+					</UiText>
+				</Box>
+			) : (
+				<UiText intent="dimText">
+					The installed system is readable by anyone holding the disk.
+				</UiText>
+			)}
+		</Page>
+	);
+}
+
 /** What erasing the disk would lose, in a few words. */
 function lostText(inspect: Run<InspectResult>): { text: string; loses: boolean } {
 	if (inspect.kind === "failed")
@@ -494,10 +571,16 @@ export function PlanPreview({ plan }: { plan: Run<PartitionPlan> }): ReactNode {
 	const value = plan.value;
 	const changed = value.summary.filter((entry) => entry.change !== "untouched");
 	const left = value.summary.length - changed.length;
+	const encrypted = value.encryption?.roles ?? [];
 	return (
 		<Page title={title} subtitle={subtitle}>
 			<NowAfter plan={value} />
 			<BlankRow />
+			{encrypted.length > 0 ? (
+				<UiText intent="success">
+					{`Encrypted (LUKS2): ${encrypted.join(", ")}. At boot one passphrase opens them all.`}
+				</UiText>
+			) : null}
 			<ChangeTable summary={changed} />
 			<BlankRow />
 			{value.wipes_disk ? (
@@ -711,6 +794,8 @@ export function ResultHandoff({
 	const mounted = (entry: PartitionChange) =>
 		handoff.mount_map.find((mount) => mount.device === entry.device)?.path ?? "";
 	const bar = afterBar(summary, disk.size_bytes, mounted);
+	const recovery = apply.value.encryption?.recovery_key ?? null;
+	const shown = recovery?.replace(/(.{8})/g, "$1 ").trim() ?? null;
 	return (
 		<Page
 			title="The disk is ready"
@@ -725,6 +810,20 @@ export function ResultHandoff({
 				<UiText intent="dimText">
 					{`Root ${slot} is mounted for the install; root ${handoff.mode_context.inactive_slot_hint} stays empty until you copy the system onto it.`}
 				</UiText>
+			) : null}
+			{shown ? (
+				<Box flexDirection="column">
+					<BlankRow />
+					<UiText bold>
+						Recovery key (type the letters without the spaces at the boot prompt):
+					</UiText>
+					<UiText>{`  ${shown}`}</UiText>
+					<BlankRow />
+					<UiText intent="warning">
+						Write this recovery key down now and keep it away from the computer. It opens the disk
+						if the passphrase is lost. It is not stored anywhere.
+					</UiText>
+				</Box>
 			) : null}
 			{saved?.kind === "ok" ? (
 				<UiText intent="dimText">Saved for the next install steps in {saved.path}.</UiText>

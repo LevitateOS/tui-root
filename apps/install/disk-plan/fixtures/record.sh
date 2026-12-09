@@ -51,6 +51,11 @@ for mode in ab mutable; do
 		record "$mode-$disk" "$disk" "$mode"
 	done
 done
+# An encrypted template install (the "encrypted plan" story): a dummy
+# passphrase on a file; plan and dry-run validate it but keep nothing.
+printf 'correct horse battery staple' > /tmp/recpart-story-passphrase
+record ab-encrypted vdz ab --encrypt --passphrase-file /tmp/recpart-story-passphrase
+rm -f /tmp/recpart-story-passphrase
 jq '.disk_checks_skipped = false | .warnings = ["E001: [preflight] expected target disk and child partitions are not mounted, observed mounted points detected: /run/media/old. remediation: Unmount all target disk partitions before destructive apply."]' \
 	dry-run-ab.json >dry-run-refused.json
 

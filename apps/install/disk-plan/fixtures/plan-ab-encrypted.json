@@ -1,0 +1,144 @@
+{
+  "schema_version": 2,
+  "mode": "ab",
+  "layout_request": {
+    "efi_size_mb": null,
+    "root_size_mb": null,
+    "root_a_size_mb": null,
+    "root_b_size_mb": null,
+    "state_size_mb": null
+  },
+  "resolved_layout": {
+    "mode": "ab",
+    "efi_size_mb": 1024,
+    "root_size_mb": null,
+    "root_a_size_mb": 20480,
+    "root_b_size_mb": 20480,
+    "state_size_mb": null
+  },
+  "disk": {
+    "path": "/dev/vdz",
+    "size_bytes": 68719476736,
+    "logical_sector_bytes": 512,
+    "physical_sector_bytes": 512
+  },
+  "partitions": [
+    {
+      "index": 1,
+      "name": "efi",
+      "filesystem": "vfat",
+      "label": "EFI",
+      "gpt_type": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+      "size_mb": 1024,
+      "mountpoint": "/boot"
+    },
+    {
+      "index": 2,
+      "name": "root_a",
+      "filesystem": "ext4",
+      "label": "ROOT_A",
+      "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+      "size_mb": 20480,
+      "mountpoint": "/"
+    },
+    {
+      "index": 3,
+      "name": "root_b",
+      "filesystem": "ext4",
+      "label": "ROOT_B",
+      "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+      "size_mb": 20480,
+      "mountpoint": "none"
+    },
+    {
+      "index": 4,
+      "name": "state",
+      "filesystem": "ext4",
+      "label": "STATE",
+      "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+      "size_mb": null,
+      "mountpoint": "/var"
+    }
+  ],
+  "sfdisk_script": "label: gpt\n,1024M,C12A7328-F81F-11D2-BA4B-00A0C93EC93B\n,20480M,0FC63DAF-8483-4772-8E79-3D69D8477DE4,uuid=d443cb87-bc6d-4864-847a-2a1bac1dbe3c\n,20480M,0FC63DAF-8483-4772-8E79-3D69D8477DE4,uuid=a4ae7db5-2490-4217-a70e-5b6d805b7713\n,,0FC63DAF-8483-4772-8E79-3D69D8477DE4,uuid=4b5c294f-e65c-4b55-80ac-c53e720dda87\n",
+  "manual_layout": null,
+  "wipes_disk": true,
+  "summary": [
+    {
+      "number": 1,
+      "device": "/dev/vdz1",
+      "change": "created",
+      "before": null,
+      "after": {
+        "start_bytes": 1048576,
+        "size_bytes": 1073741824,
+        "filesystem": "vfat",
+        "fs_label": "EFI"
+      },
+      "role": "efi",
+      "mountpoint": "/boot",
+      "encrypted": false,
+      "part_uuid": null
+    },
+    {
+      "number": 2,
+      "device": "/dev/vdz2",
+      "change": "created",
+      "before": null,
+      "after": {
+        "start_bytes": 1074790400,
+        "size_bytes": 21474836480,
+        "filesystem": "ext4",
+        "fs_label": "ROOT_A"
+      },
+      "role": "root_a",
+      "mountpoint": "/",
+      "encrypted": true,
+      "part_uuid": "d443cb87-bc6d-4864-847a-2a1bac1dbe3c"
+    },
+    {
+      "number": 3,
+      "device": "/dev/vdz3",
+      "change": "created",
+      "before": null,
+      "after": {
+        "start_bytes": 22549626880,
+        "size_bytes": 21474836480,
+        "filesystem": "ext4",
+        "fs_label": "ROOT_B"
+      },
+      "role": "root_b",
+      "mountpoint": null,
+      "encrypted": true,
+      "part_uuid": "a4ae7db5-2490-4217-a70e-5b6d805b7713"
+    },
+    {
+      "number": 4,
+      "device": "/dev/vdz4",
+      "change": "created",
+      "before": null,
+      "after": {
+        "start_bytes": 44024463360,
+        "size_bytes": 24693964800,
+        "filesystem": "ext4",
+        "fs_label": "STATE"
+      },
+      "role": "state",
+      "mountpoint": "/var",
+      "encrypted": true,
+      "part_uuid": "4b5c294f-e65c-4b55-80ac-c53e720dda87"
+    }
+  ],
+  "swap_file": null,
+  "disk_serial": "FIXTURE0001",
+  "table_id": null,
+  "erased_signatures": [],
+  "encryption": {
+    "format": "luks2",
+    "roles": [
+      "root_a",
+      "root_b",
+      "state"
+    ]
+  }
+}

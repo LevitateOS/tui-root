@@ -59,6 +59,7 @@ const SHAPES: { [S in RecordedStep]: { [K in keyof StepResults[S]]-?: Shape } } 
 		slot_a: "string?",
 		slot_b: "string?",
 		root_device: "string?",
+		key_file: "string?",
 	},
 	base: { target: "string", rootfs: "string?", entries: "number?", fstab: "string" },
 	setup: { manual: "boolean", hostname: "string?", user: "string?" },

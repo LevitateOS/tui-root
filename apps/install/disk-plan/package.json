@@ -52,6 +52,10 @@
 						},
 						{
 							"keys": "j",
+							"expect": "Encrypt this disk?"
+						},
+						{
+							"keys": "\tj\tj",
 							"expect": "What happens to the disk?"
 						},
 						{
@@ -116,6 +120,52 @@
 					}
 				},
 				{
+					"name": "encrypted plan",
+					"about": "Encryption on: the passphrase typed twice, the plan names the LUKS2 containers, the dry run lists their cryptsetup commands.",
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Prepare the install disk"
+						},
+						{
+							"keys": "j",
+							"expect": "Which disk?"
+						},
+						{
+							"keys": "j",
+							"expect": "How is the system updated?"
+						},
+						{
+							"keys": "j",
+							"expect": "Encrypt this disk?"
+						},
+						{
+							"keys": "\tcorrect horse battery staple\r",
+							"expect": "(nothing typed yet)▌"
+						},
+						{
+							"keys": "correct horse battery staple\r",
+							"expect": "What happens to the disk?"
+						},
+						{
+							"keys": "j",
+							"expect": "The plan"
+						},
+						{
+							"keys": "",
+							"expect": "Encrypted (LUKS2)"
+						},
+						{
+							"keys": "j",
+							"expect": "The commands"
+						},
+						{
+							"keys": "",
+							"expect": "cryptsetup luksFormat"
+						}
+					]
+				},
+				{
 					"name": "apply fails",
 					"about": "The same flow where the apply fails part way: the failure page and the step it failed at.",
 					"env": {
@@ -136,6 +186,10 @@
 						},
 						{
 							"keys": "j",
+							"expect": "Encrypt this disk?"
+						},
+						{
+							"keys": "\tj\tj",
 							"expect": "What happens to the disk?"
 						},
 						{
@@ -200,7 +254,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjjjjjj",
+							"keys": "jjj\tj\tjjjjj",
 							"expect": "Write to the disk?"
 						},
 						{
@@ -216,7 +270,7 @@
 							"expect": "Which disk?"
 						},
 						{
-							"keys": "jjjjjj",
+							"keys": "jj\tj\tjjjjj",
 							"expect": "Write to the disk?"
 						},
 						{
@@ -233,7 +287,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjjjjj",
+							"keys": "jjj\tj\tjjjj",
 							"expect": "recpart would refuse this disk"
 						},
 						{
@@ -254,7 +308,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\\r\\x1b[B\\r",
+							"keys": "jjj\\r\\x1b[B\\rj\\r",
 							"expect": "Next: press a to set up A/B in the 64.0 GiB free"
 						},
 						{
@@ -279,7 +333,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\\r\\x1b[B\\r",
+							"keys": "jjj\\r\\x1b[B\\rj\\r",
 							"expect": "Next: press s to make room for A/B"
 						},
 						{
@@ -320,7 +374,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\\r\\x1b[B\\r",
+							"keys": "jjj\\r\\x1b[B\\rj\\r",
 							"expect": "Place the new system"
 						},
 						{
@@ -361,7 +415,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\\r\\x1b[B\\r",
+							"keys": "jjj\\r\\x1b[B\\rj\\r",
 							"expect": "No partition here can be made smaller"
 						},
 						{
@@ -391,6 +445,10 @@
 						},
 						{
 							"keys": "j",
+							"expect": "Encrypt this disk?"
+						},
+						{
+							"keys": "\tj\tj",
 							"expect": "Erases all 4 partitions."
 						},
 						{
@@ -411,7 +469,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj",
+							"keys": "jjj\tj\tj",
 							"expect": "Erases an encrypted LUKS container"
 						},
 						{
@@ -419,7 +477,7 @@
 							"expect": "No partition table, but the whole disk holds:"
 						},
 						{
-							"keys": "jjjj",
+							"keys": "jjjjj",
 							"expect": "Also erased"
 						}
 					]
@@ -508,6 +566,10 @@
 						},
 						{
 							"keys": "j",
+							"expect": "Encrypt this disk?"
+						},
+						{
+							"keys": "\tj\tj",
 							"expect": "What happens to the disk?"
 						},
 						{

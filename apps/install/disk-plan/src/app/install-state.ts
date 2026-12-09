@@ -19,6 +19,7 @@ export function diskResult(disk: string, mode: InstallMode, applied: ApplyResult
 		slot_b: handoff.mode_context.slot_b_device,
 		root_device:
 			handoff.mount_map.find((entry) => entry.path === handoff.install_target)?.device ?? null,
+		key_file: handoff.key_file,
 	};
 }
 
