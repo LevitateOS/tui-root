@@ -1,11 +1,11 @@
  ◆ LevitateOS      Guide   Installation
 
- ███ ███ ███ ███ ███ ███ ███ ███ ███
+ ██ ██ ██ ██ ██ ██ ██ ██ ██ ██
 
 
   ▄▀▀▀▄   Installation
-    ▄▀    Getting Started, <masked>
-  ▄█▄▄▄
+    ▄▀    Getting Started, page 2 of
+  ▄█▄▄▄   10
 
   Step-by-step guide to installing
   LevitateOS from the live

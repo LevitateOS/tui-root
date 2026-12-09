@@ -1,6 +1,6 @@
  ◆ AcornOS                                                                                     Guide   Disk Preparation
 
- ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████
+ ██████████ ██████████ ██████████ ██████████ ██████████ ██████████ ██████████ ██████████ ██████████ ██████████
 
 
    ✓  Getting Started            ▀▀▀▀▄   Disk Preparation
@@ -12,12 +12,12 @@
       Post-Installation          for an overview.
       Updating your system
       Troubleshooting            1  Boot the Live Environment
-                                 Boot from the AcornOS ISO (see Getting Started
-      Package Manager      ▸     (/docs/getting-started)). The install screen is a root
-      Helpers              ▸     terminal on the left and this guide on the right. Type
-      Architecture         ▸     the commands in the terminal; Ctrl-] switches between
-      Rec Tooling          ▸     the panes. For each part of the install you choose one
-                                 way: a helper app, or the commands by hand.
+      Back Up Your Files         Boot from the AcornOS ISO (see Getting Started
+                                 (/docs/getting-started)). The install screen is a root
+      Package Manager      ▸     terminal on the left and this guide on the right. Type
+      Helpers              ▸     the commands in the terminal; Ctrl-] switches between
+      Architecture         ▸     the panes. For each part of the install you choose one
+      Rec Tooling          ▸     way: a helper app, or the commands by hand.
 
                                  Secure Boot: AcornOS's boot files are unsigned. If your
                                  system won't boot the ISO, disable Secure Boot in your

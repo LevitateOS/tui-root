@@ -71,6 +71,7 @@ import {
 	CONTENT_KEYS,
 	DISK_KEYS,
 	ENCRYPT_KEYS,
+	ENCRYPT_PICK_KEYS,
 	GLOBAL_KEYS,
 	PICK_FIRST,
 	PICK_KEYS,
@@ -420,7 +421,7 @@ export function DiskPlanScreen({
 				? // The selected row's actions are on the footer, as the keys that do something now.
 					editor.keys.filter((b) => editor.prompt || EDITOR_FOOTER.has(b.action))
 				: contentFocus && pageId === "encryption" && encrypt
-					? [...ENCRYPT_KEYS, ...PICK_KEYS]
+					? [...ENCRYPT_KEYS, ...ENCRYPT_PICK_KEYS]
 					: contentFocus
 						? [
 								...CONTENT_KEYS,

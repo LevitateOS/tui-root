@@ -48,6 +48,17 @@ export const PICK_KEYS = [
 /** Of PICK_KEYS, the ones that pick the first choice. */
 export const PICK_FIRST = new Set(["left", "h", "up", "k"]);
 
+/** Choosing on the encryption page: only the arrows choose, since h/j/k/l type into
+ * the passphrase while Encrypt is selected. For the footer and `--help`. */
+export const ENCRYPT_PICK_KEYS = [
+	{
+		action: "pick",
+		keys: ["left", "up", "right", "down"],
+		hint: "arrows",
+		label: "choose",
+	},
+] as const satisfies Keymap;
+
 /** Keys on the partition editor page. */
 export const PARTITION_KEYS = [
 	{ action: "select", keys: ["up", "k", "down", "j"], hint: "↑/↓", label: "select" },

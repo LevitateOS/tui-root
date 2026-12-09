@@ -9,6 +9,7 @@ import {
 	CONTENT_KEYS,
 	DISK_KEYS,
 	ENCRYPT_KEYS,
+	ENCRYPT_PICK_KEYS,
 	GLOBAL_KEYS,
 	CHOICE_KEYS,
 	PICK_KEYS,
@@ -51,7 +52,7 @@ runApp({
 		},
 		{
 			title: "Keys (encryption page; other typing goes into the passphrase)",
-			keymap: ENCRYPT_KEYS,
+			keymap: [...ENCRYPT_KEYS, ...ENCRYPT_PICK_KEYS],
 		},
 	],
 	run: (args) => (

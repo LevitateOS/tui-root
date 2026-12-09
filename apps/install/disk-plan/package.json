@@ -55,7 +55,7 @@
 							"expect": "Encrypt this disk?"
 						},
 						{
-							"keys": "\tj\tj",
+							"keys": "\t\\x1b[B\tj",
 							"expect": "What happens to the disk?"
 						},
 						{
@@ -148,7 +148,7 @@
 							"expect": "What happens to the disk?"
 						},
 						{
-							"keys": "j",
+							"keys": "\tj",
 							"expect": "The plan"
 						},
 						{
@@ -189,7 +189,7 @@
 							"expect": "Encrypt this disk?"
 						},
 						{
-							"keys": "\tj\tj",
+							"keys": "\t\\x1b[B\tj",
 							"expect": "What happens to the disk?"
 						},
 						{
@@ -254,7 +254,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\tj\tjjjjj",
+							"keys": "jjj\t\\x1b[B\tjjjjj",
 							"expect": "Write to the disk?"
 						},
 						{
@@ -270,7 +270,7 @@
 							"expect": "Which disk?"
 						},
 						{
-							"keys": "jj\tj\tjjjjj",
+							"keys": "jj\t\\x1b[B\tjjjjj",
 							"expect": "Write to the disk?"
 						},
 						{
@@ -287,7 +287,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\tj\tjjjj",
+							"keys": "jjj\t\\x1b[B\tjjjj",
 							"expect": "recpart would refuse this disk"
 						},
 						{
@@ -308,7 +308,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\\r\\x1b[B\\rj\\r",
+							"keys": "jjj\\t\\x1b[B\\tj\\r\\x1b[B\\r",
 							"expect": "Next: press a to set up A/B in the 64.0 GiB free"
 						},
 						{
@@ -333,7 +333,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\\r\\x1b[B\\rj\\r",
+							"keys": "jjj\\t\\x1b[B\\tj\\r\\x1b[B\\r",
 							"expect": "Next: press s to make room for A/B"
 						},
 						{
@@ -374,7 +374,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\\r\\x1b[B\\rj\\r",
+							"keys": "jjj\\t\\x1b[B\\tj\\r\\x1b[B\\r",
 							"expect": "Place the new system"
 						},
 						{
@@ -415,7 +415,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\\r\\x1b[B\\rj\\r",
+							"keys": "jjj\\t\\x1b[B\\tj\\r\\x1b[B\\r",
 							"expect": "No partition here can be made smaller"
 						},
 						{
@@ -448,7 +448,7 @@
 							"expect": "Encrypt this disk?"
 						},
 						{
-							"keys": "\tj\tj",
+							"keys": "\t\\x1b[B\tj",
 							"expect": "Erases all 4 partitions."
 						},
 						{
@@ -469,7 +469,7 @@
 					},
 					"steps": [
 						{
-							"keys": "jjj\tj\tj",
+							"keys": "jjj\t\\x1b[B\tj",
 							"expect": "Erases an encrypted LUKS container"
 						},
 						{
@@ -569,7 +569,7 @@
 							"expect": "Encrypt this disk?"
 						},
 						{
-							"keys": "\tj\tj",
+							"keys": "\t\\x1b[B\tj",
 							"expect": "What happens to the disk?"
 						},
 						{
