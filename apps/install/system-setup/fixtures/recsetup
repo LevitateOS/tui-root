@@ -54,7 +54,7 @@ if [ "$cmd" = inspect ]; then
 	done
 	zones=$(printf '%s' "$zones" | sed 's/"region":"UTC"/"region":""/')
 	locales=
-	for locale in cs_CZ de_CH de_DE en_GB en_US es_ES fi_FI fr_FR it_IT nb_NO nl_NL pt_BR pt_PT ru_RU sr_RS sv_SE; do
+	for locale in ar_EG cs_CZ da_DK de_CH de_DE el_GR en_GB en_US es_ES fi_FI fr_FR he_IL hu_HU it_IT ja_JP ko_KR nb_NO nl_NL pl_PL pt_BR pt_PT ro_RO ru_RU sr_RS sv_SE tr_TR uk_UA zh_CN; do
 		locales="$locales${locales:+,}{\"name\":\"$locale.UTF-8\"}"
 	done
 	keymaps=
