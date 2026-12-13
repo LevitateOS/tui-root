@@ -275,7 +275,7 @@ export function ReviewPage({
 	return (
 		<Box flexDirection="column">
 			{heading}
-			<Commands lines={[typedCommand(target, planned, options, session.overrides)]} />
+			<Commands lines={[typedCommand(target, planned, options, session.overrides, target.disk?.key_file ?? null)]} />
 			{devices.mode === "ab" ? (
 				<Box marginTop={1}>
 					<UiText intent="warning">

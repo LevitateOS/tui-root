@@ -71,6 +71,7 @@ runApp({
 					found.target.earlierServices ?? [],
 					serialOptions(liveCmdline()),
 					overrides,
+					found.target.disk?.key_file ?? null,
 				),
 			);
 			return undefined;

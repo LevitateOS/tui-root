@@ -125,8 +125,10 @@ export function typedCommand(
 	services: readonly string[],
 	options: string | null,
 	overrides: Overrides,
+	/** The disk key recpart made, as the helper path passes it (`--disk-key`). */
+	diskKey: string | null = null,
 ): string {
-	const args = requestArgs(target.devices, services, options, overrides)
+	const args = requestArgs(target.devices, services, options, overrides, diskKey)
 		.filter((word) => word !== "--machine-id")
 		.map(shellQuote)
 		.join(" ");
