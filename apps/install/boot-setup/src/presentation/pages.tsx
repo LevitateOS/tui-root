@@ -1,5 +1,6 @@
 /** The pages: the boot devices and recsetup's check of them, the services, the review of
  * the exact command, the run, and what was recorded with the commands that finish. */
+import { existsSync } from "node:fs";
 import { Box } from "ink";
 import type { ReactNode } from "react";
 import {
@@ -277,7 +278,13 @@ export function ReviewPage({
 			{heading}
 			<Commands
 				lines={[
-					typedCommand(target, planned, options, session.overrides, target.disk?.key_file ?? null),
+					typedCommand(
+						target,
+						planned,
+						options,
+						session.overrides,
+						target.disk?.key_file && existsSync(target.disk.key_file) ? target.disk.key_file : null,
+					),
 				]}
 			/>
 			{devices.mode === "ab" ? (

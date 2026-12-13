@@ -1,4 +1,5 @@
 /** The screen's state: the target, the services, and the runs so far. */
+import { existsSync } from "node:fs";
 import { useEffect, useRef, useState } from "react";
 import { runCommand, startCommand } from "@levitate/tui-kit";
 import {
@@ -51,10 +52,22 @@ export function useBoot(target: Target | null, overrides: Overrides) {
 		return true;
 	};
 
-	const args = (services: readonly string[]) =>
-		target
-			? requestArgs(target.devices, services, options, overrides, target.disk?.key_file ?? null)
+	// A key file the live session no longer has (rebooted since disk-plan
+	// wiped /run) is dropped instead of emitted: recsetup then refuses an
+	// encrypted A/B install with its own clear "--disk-key required"
+	// message, rather than failing late on a ghost path.
+	const args = (services: readonly string[]) => {
+		const keyFile = target?.disk?.key_file ?? null;
+		return target
+			? requestArgs(
+					target.devices,
+					services,
+					options,
+					overrides,
+					keyFile !== null && existsSync(keyFile) ? keyFile : null,
+				)
 			: [];
+	};
 
 	/** recsetup's plan of the request with `services`: the devices, the root B check, the
 	 * steps, or recsetup's refusal (root B, an unfinished configuration). */

@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+import { existsSync } from "node:fs";
 import manifest from "../package.json";
 import { brandOf, distroOfOsRelease } from "@levitate/docs-content/brand";
 import { brandTheme, readOsRelease, runApp, UsageError } from "@levitate/tui-kit";
@@ -71,7 +72,9 @@ runApp({
 					found.target.earlierServices ?? [],
 					serialOptions(liveCmdline()),
 					overrides,
-					found.target.disk?.key_file ?? null,
+					found.target.disk?.key_file && existsSync(found.target.disk.key_file)
+						? found.target.disk.key_file
+						: null,
 				),
 			);
 			return undefined;
