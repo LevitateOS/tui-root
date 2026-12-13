@@ -1,0 +1,35 @@
+ ◆ EmberOS                                                                                     Guide   Helpers Overview
+
+ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████
+
+
+      Getting Started      ▸     Helpers Overview
+      Package Manager      ▸     Helpers, <masked>
+
+   HELPERS
+▌  ●  Helpers Overview           Functions available in recipe scripts
+      Acquire Helpers            (/docs/recipe-format) with const RECIPE_API = 1; and a
+      Build Helpers              literal NEEDS declaration. Helpers take explicit paths
+      Install Helpers            and return explicit results; paths come from the
+      Filesystem Helpers         arguments of build(src, out) and from the engine
+      Environment Helpers        constants WORK, INPUTS and DEPS.
+      Command Helpers
+      HTTP Helpers               Where Helpers Run
+      Path Helpers               A recipe that starts no program runs on the host, where
+                                 helpers reach only the run's own folders (src, out,
+      Architecture         ▸     WORK, INPUTS) and the hosts in NEEDS.network. Any other
+      Rec Tooling          ▸     recipe runs inside its Ginux domain, under its
+                                 filesystem, task, memory and network limits, where paths
+                                 refer to the domain's filesystem. Commands need their
+                                 binaries in the selected image or in dependency tools.
+                                 Network helpers need an endpoint declared in
+                                 NEEDS.network. Caller endpoint/limit options only narrow
+                                 that authority, including dependencies. Declare all
+                                 imported inputs and returned outputs with their kinds.
+
+
+
+
+
+  q  quit    Tab  switch pane    m  sidebar mode    h/l  prev/next page    [/]  prev/next section
+  j/k  scroll content    space/b  scroll a page                                                           <masked>

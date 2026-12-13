@@ -1,0 +1,35 @@
+ ◆ EmberOS                                                                                      Guide   Command Helpers
+
+ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████ ████████████
+
+
+      Getting Started      ▸     Command Helpers
+      Package Manager      ▸     Helpers, <masked>
+
+   HELPERS
+      Helpers Overview           Functions for running programs and shell commands inside
+      Acquire Helpers            the recipe's domain.
+      Build Helpers
+      Install Helpers            Overview
+      Filesystem Helpers         Commands run inside Ginux and need their binaries in the
+      Environment Helpers        selected image or in dependency tools, whose executables
+▌  ●  Command Helpers            are on PATH. Prefer the exec family: arguments are an
+      HTTP Helpers               array, so nothing is reparsed by a shell. Their output
+      Path Helpers               goes to stderr with the rest of the diagnostics.
+
+      Architecture         ▸     Helper                On nonzero   Returns
+      Rec Tooling          ▸                           exit
+                                 exec_checked(cmd,     Throws       ()
+                                 args[, options])
+                                 exec_output(cmd,      Throws       stdout as a string
+                                 args[, options])
+                                 exec(cmd, args[,      Returns the  exit status (int)
+                                 options])             status
+                                 shell(cmd) /          Throws       ()
+                                 shell_in(dir, cmd)
+
+
+
+
+  q  quit    Tab  switch pane    m  sidebar mode    h/l  prev/next page    [/]  prev/next section
+  j/k  scroll content    space/b  scroll a page                                                           <masked>

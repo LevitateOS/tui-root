@@ -90,10 +90,13 @@ export const PAGES: Record<PageId, { title: string; short: string }> = {
 	done: { title: "Done", short: "Done" },
 };
 
-/** The kernel options the boot entries get: the serial console, when the live system
- * itself runs on one (its kernel command line names ttyS0). */
+/** The kernel options the boot entries get when the live system has a serial console: the
+ * same two consoles as the install medium. Every install medium names ttyS0, so almost
+ * every install gets them. The screen comes last, which makes it /dev/console: with the
+ * serial console alone the installed system's boot messages and its emergency shell would
+ * not show on the screen. */
 export function serialOptions(cmdline: string): string | null {
-	return /(^|\s)console=ttyS0/.test(cmdline) ? "console=ttyS0,115200n8" : null;
+	return /(^|\s)console=ttyS0/.test(cmdline) ? "console=ttyS0,115200n8 console=tty0" : null;
 }
 
 /** recsetup's arguments for the boot request, after `--root T` (without `--json`). */
