@@ -53,9 +53,9 @@ export function useBoot(target: Target | null, overrides: Overrides) {
 	};
 
 	// A key file the live session no longer has (rebooted since disk-plan
-	// wiped /run) is dropped instead of emitted: recsetup then refuses an
-	// encrypted A/B install with its own clear "--disk-key required"
-	// message, rather than failing late on a ghost path.
+	// wiped /run) is dropped instead of emitted: `recab init` then refuses an
+	// encrypted A/B install with its own clear "--disk-key" message, rather
+	// than failing late on a ghost path.
 	const args = (services: readonly string[]) => {
 		const keyFile = target?.disk?.key_file ?? null;
 		return target
