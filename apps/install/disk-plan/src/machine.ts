@@ -13,6 +13,13 @@ import { lastFailure, page, type Method, type PageId, type Run, type Session } f
  * plan; it is checked before anything is written. */
 export const DISK_CHANGED = "E023";
 
+/** Whether the recovery key of an encrypted install has been shown and written down. It is
+ * kept in memory only, never written anywhere. */
+export type RecoveryKey = "none" | "unconfirmed" | "confirmed";
+
+/** What the open "did you write the recovery key down?" question stands in the way of. */
+export type Leaving = { kind: "quit" } | { kind: "event"; event: Event };
+
 export type Machine = {
 	page: PageId;
 	/** The failure view is over the page. */
@@ -29,6 +36,11 @@ export type Machine = {
 	token: { text: string; plan: string | null };
 	apply: Run<ApplyResult>;
 	saved: Saved | null;
+	/** The recovery key is shown once, on the Done page: until the person says they wrote it
+	 * down, no way out of the app or the page is open. */
+	recovery: RecoveryKey;
+	/** The question is open: what the person tried to do, and does once they answer yes. */
+	leaving: Leaving | null;
 	/** The round of recpart reads; `refresh` starts the next. */
 	reads: number;
 };
@@ -47,6 +59,9 @@ export type Event =
 	| { type: "erase"; plan: string | null }
 	| { type: "apply-started"; argv: readonly string[] }
 	| { type: "apply-finished"; run: Run<ApplyResult>; saved: Saved | null }
+	| { type: "ask-leave"; leaving: Leaving }
+	| { type: "key-written" }
+	| { type: "key-again" }
 	| { type: "refresh" }
 	| { type: "notice"; text: string | null };
 
@@ -62,8 +77,28 @@ export function start(mode: InstallMode): Machine {
 		token: { text: "", plan: null },
 		apply: { kind: "idle" },
 		saved: null,
+		recovery: "none",
+		leaving: null,
 		reads: 0,
 	};
+}
+
+/** The recovery key has not been confirmed as written down: quitting, or leaving its page, asks first. */
+export function keyUnconfirmed(machine: Machine): boolean {
+	return machine.recovery === "unconfirmed";
+}
+
+/** Whether this event takes the person off the page that shows the recovery key. */
+function leavesKeyPage(machine: Machine, event: Event): boolean {
+	if (!keyUnconfirmed(machine) || machine.page !== "result-handoff") return false;
+	if (event.type === "toggle-failure")
+		return !machine.failureShown && lastFailure(event.session) !== null;
+	if (event.type !== "next" && event.type !== "back") return false;
+	if (machine.failureShown) return false;
+	const current = page(machine.page);
+	return (
+		(event.type === "next" ? current.next(event.session) : current.back(event.session)) !== null
+	);
 }
 
 /** The text typed on Confirm, if it was typed for `plan`. */
@@ -82,6 +117,8 @@ function go(machine: Machine, id: PageId | null): Machine {
 }
 
 export function step(machine: Machine, event: Event): Machine {
+	if (leavesKeyPage(machine, event))
+		return step(machine, { type: "ask-leave", leaving: { kind: "event", event } });
 	switch (event.type) {
 		case "next": {
 			const current = page(machine.page);
@@ -134,7 +171,30 @@ export function step(machine: Machine, event: Event): Machine {
 			if (machine.apply.kind !== "idle") return machine;
 			return { ...go(machine, "apply-progress"), apply: { kind: "running", argv: event.argv } };
 		case "apply-finished":
-			return { ...machine, apply: event.run, saved: event.saved };
+			return {
+				...machine,
+				apply: event.run,
+				saved: event.saved,
+				recovery:
+					event.run.kind === "ok" && event.run.value.encryption?.recovery_key
+						? "unconfirmed"
+						: "none",
+			};
+		case "ask-leave":
+			// The key is on the Done page; the question takes its place there.
+			return {
+				...machine,
+				leaving: event.leaving,
+				page: "result-handoff",
+				failureShown: false,
+				notice: null,
+			};
+		case "key-written": {
+			const confirmed: Machine = { ...machine, recovery: "confirmed", leaving: null };
+			return machine.leaving?.kind === "event" ? step(confirmed, machine.leaving.event) : confirmed;
+		}
+		case "key-again":
+			return { ...machine, leaving: null, page: "result-handoff", notice: null };
 		case "refresh": {
 			if (machine.apply.kind === "running")
 				return { ...machine, notice: "recpart apply is running; it reads the disk itself" };

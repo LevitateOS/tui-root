@@ -571,5 +571,25 @@
     }
   ],
   "disk_checks_skipped": false,
-  "encryption": null
+  "encryption": {
+    "recovery_key": "cbdefghijklnrtuvvutrnlkjihgfedbcdbcfehgjiknlrtvulnkjrthgvuefdcbi",
+    "key_file": "/run/recpart/disk.key",
+    "devices": [
+      {
+        "role": "root_a",
+        "partition": "/dev/vdz2",
+        "mapper": "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+      },
+      {
+        "role": "root_b",
+        "partition": "/dev/vdz3",
+        "mapper": "/dev/mapper/luks-20501728-714f-4938-9063-62184c5c420b"
+      },
+      {
+        "role": "state",
+        "partition": "/dev/vdz4",
+        "mapper": "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367"
+      }
+    ]
+  }
 }

@@ -48,4 +48,10 @@ Each page is laid out as its mock-up in `docs/tui-design` (`check.py app:disk-pl
   recpart reports the commands only when it ends.
 - Checks: recpart's one verdict and what its dry run says (commands listed, disk checks).
 - Confirm: one sentence of what it costs and the word typed a cell a letter.
-- Done: the bar of the disk it made with where each part is mounted.
+- Done: the bar of the disk it made with where each part is mounted. After an encrypted
+  install it also shows the recovery key, once: it is kept in memory only (never written to
+  disk or a log), is not shown again and cannot be recovered later. While it is unconfirmed,
+  every way out asks first: `q`, Esc and Ctrl-C, and the step keys (`j`/`k`, Enter) that leave
+  the page. The question replaces the key; `y` says it was written down and goes on (or
+  quits, if quitting was asked), `n` (Esc, Ctrl-C) shows the key again. Quitting from any
+  other page after the apply asks the same, then shows the key. A plain install is unchanged.

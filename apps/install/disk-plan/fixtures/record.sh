@@ -56,6 +56,12 @@ done
 printf 'correct horse battery staple' > /tmp/recpart-story-passphrase
 record ab-encrypted vdz ab --encrypt --passphrase-file /tmp/recpart-story-passphrase
 rm -f /tmp/recpart-story-passphrase
+# A real apply also reports the recovery key it made (shown once, on the Done page); a dry
+# run keeps none, so the stand-in's applied document gets a made-up key (64 modhex letters)
+# and the containers the handoff lists. The "recovery key" story reads it.
+jq '.encryption = {recovery_key: "cbdefghijklnrtuvvutrnlkjihgfedbcdbcfehgjiknlrtvulnkjrthgvuefdcbi", key_file: .handoff.key_file, devices: .handoff.devices}' \
+	apply-ab-encrypted.json >apply.tmp
+mv apply.tmp apply-ab-encrypted.json
 jq '.disk_checks_skipped = false | .warnings = ["E001: [preflight] expected target disk and child partitions are not mounted, observed mounted points detected: /run/media/old. remediation: Unmount all target disk partitions before destructive apply."]' \
 	dry-run-ab.json >dry-run-refused.json
 

@@ -116,3 +116,10 @@ export const ENCRYPT_KEYS = [
 	{ action: "accept", keys: ["enter"], label: "next field" },
 	{ action: "erase", keys: ["backspace", "delete"], label: "erase" },
 ] as const satisfies Keymap;
+
+/** Keys while the recovery key's question is open: the key is not shown again and cannot be
+ * recovered later, so every way out (q, Esc, Ctrl-C, the steps) asks first. */
+export const KEY_SAVED_KEYS = [
+	{ action: "written", keys: ["y"], label: "I wrote it down, go on" },
+	{ action: "again", keys: ["n", "escape", "C-c"], hint: "n", label: "no, show the key again" },
+] as const satisfies Keymap;

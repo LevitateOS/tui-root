@@ -12,6 +12,7 @@ import {
 	ENCRYPT_PICK_KEYS,
 	GLOBAL_KEYS,
 	CHOICE_KEYS,
+	KEY_SAVED_KEYS,
 	PICK_KEYS,
 	PARTITION_KEYS,
 	TEXT_KEYS,
@@ -53,6 +54,10 @@ runApp({
 		{
 			title: "Keys (encryption page; other typing goes into the passphrase)",
 			keymap: [...ENCRYPT_KEYS, ...ENCRYPT_PICK_KEYS],
+		},
+		{
+			title: "Keys (recovery key question; q, Esc and Ctrl-C ask it before leaving)",
+			keymap: KEY_SAVED_KEYS,
 		},
 	],
 	run: (args) => (

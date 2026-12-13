@@ -166,6 +166,99 @@
 					]
 				},
 				{
+					"name": "recovery key: leaving asks first",
+					"about": "Encrypted install, to the Done page: the recovery key is shown once. q, Esc and Ctrl-C there (and the step keys) ask whether it was written down instead of leaving; n shows the key again, y goes on.",
+					"env": {
+						"INSTALL_STATE": "/tmp/install-disk-plan-recovery-story/state.json"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Prepare the install disk"
+						},
+						{
+							"keys": "j",
+							"expect": "Which disk?"
+						},
+						{
+							"keys": "j",
+							"expect": "How is the system updated?"
+						},
+						{
+							"keys": "j",
+							"expect": "Encrypt this disk?"
+						},
+						{
+							"keys": "\tcorrect horse battery staple\r",
+							"expect": "(nothing typed yet)▌"
+						},
+						{
+							"keys": "correct horse battery staple\r",
+							"expect": "What happens to the disk?"
+						},
+						{
+							"keys": "\tj",
+							"expect": "The plan"
+						},
+						{
+							"keys": "j",
+							"expect": "The commands"
+						},
+						{
+							"keys": "j",
+							"expect": "✓ recpart would apply to this disk"
+						},
+						{
+							"keys": "j",
+							"expect": "Write to the disk?"
+						},
+						{
+							"keys": "DESTROY",
+							"expect": "unlocked"
+						},
+						{
+							"keys": "\r",
+							"expect": "Apply completed"
+						},
+						{
+							"keys": "j",
+							"expect": "cbdefghi jklnrtuv vutrnlkj ihgfedbc"
+						},
+						{
+							"keys": "q",
+							"expect": "Did you write the recovery key down?"
+						},
+						{
+							"keys": "\\x1b",
+							"expect": "cbdefghi jklnrtuv vutrnlkj ihgfedbc"
+						},
+						{
+							"keys": "\\x03",
+							"expect": "Did you write the recovery key down?"
+						},
+						{
+							"keys": "j",
+							"expect": "Did you write the recovery key down?"
+						},
+						{
+							"keys": "n",
+							"expect": "cbdefghi jklnrtuv vutrnlkj ihgfedbc"
+						},
+						{
+							"keys": "k",
+							"expect": "Did you write the recovery key down?"
+						},
+						{
+							"keys": "y",
+							"expect": "Apply completed"
+						},
+						{
+							"keys": "j",
+							"expect": "You confirmed that you wrote the recovery key down. It is not shown again."
+						}
+					]
+				},
+				{
 					"name": "apply fails",
 					"about": "The same flow where the apply fails part way: the failure page and the step it failed at.",
 					"env": {
@@ -543,7 +636,7 @@
 				},
 				{
 					"name": "real: erase the scenario disk",
-					"about": "The install scenario's --driver ui, with the real recpart on a live system: the disk and mode it installs, every page, DESTROY typed, the apply, and the disk step saved to the install state file. Never replayed against the stand-ins.",
+					"about": "The install scenario's --driver ui, with the real recpart on a live system: the disk and mode it installs, every page, Leave plain chosen instead of the default encryption (the encrypted scenario covers that), DESTROY typed, the apply, and the disk step saved to the install state file. Never replayed against the stand-ins.",
 					"real": true,
 					"args": [
 						"--disk",

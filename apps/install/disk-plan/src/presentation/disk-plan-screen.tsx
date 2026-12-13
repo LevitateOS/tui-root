@@ -49,7 +49,7 @@ import {
 	type EncryptArgs,
 } from "../app/plan-runner";
 import { saveDiskStep } from "../app/install-state";
-import { diskChanged, start, step as advance, tokenFor } from "../machine";
+import { diskChanged, start, step as advance, tokenFor, type RecoveryKey } from "../machine";
 import { toLayout } from "../domain/layout";
 import {
 	canApply,
@@ -73,6 +73,7 @@ import {
 	ENCRYPT_KEYS,
 	ENCRYPT_PICK_KEYS,
 	GLOBAL_KEYS,
+	KEY_SAVED_KEYS,
 	PICK_FIRST,
 	PICK_KEYS,
 	NAV_KEYS,
@@ -148,8 +149,12 @@ export function DiskPlanScreen({
 		method,
 		apply,
 		saved,
+		recovery,
+		leaving,
 		reads,
 	} = machine;
+	// The question about the recovery key is open: nothing else takes keys until it is answered.
+	const asking = leaving !== null;
 	// The one destructive apply of this session, held so it cannot start twice.
 	const applyRun = useRef<RunningCommand | null>(null);
 
@@ -183,7 +188,7 @@ export function DiskPlanScreen({
 
 	const current = page(pageId);
 	const view: PageId = showFailure ? "failure-diagnostics" : pageId;
-	const contentFocus = focus.isContent && current.interactive && !showFailure;
+	const contentFocus = focus.isContent && current.interactive && !showFailure && !asking;
 
 	const inspect = useRecpartRun<InspectResult>(
 		path && reached("disk-use") ? inspectCommand(path) : null,
@@ -283,13 +288,17 @@ export function DiskPlanScreen({
 		GLOBAL_KEYS,
 		{
 			quit: () =>
-				apply.kind === "running" ? setNotice("can't quit while recpart apply is running") : exit(),
+				apply.kind === "running"
+					? setNotice("can't quit while recpart apply is running")
+					: recovery === "unconfirmed"
+						? dispatch({ type: "ask-leave", leaving: { kind: "quit" } })
+						: exit(),
 			focus: () => (current.interactive ? focus.togglePlane() : focus.setPlane("navigation")),
 			failure: () => dispatch({ type: "toggle-failure", session }),
 			refresh: () => dispatch({ type: "refresh" }),
 		},
 		// Escape cancels the editor's question, and typed text goes into it.
-		{ active: !prompting },
+		{ active: !prompting && !asking },
 	);
 	useKeymap(
 		NAV_KEYS,
@@ -297,7 +306,19 @@ export function DiskPlanScreen({
 			page: (key) => (["up", "k", "left", "h"].includes(key) ? back() : next()),
 			open: () => current.interactive && focus.setPlane("content"),
 		},
-		{ active: !contentFocus },
+		{ active: !contentFocus && !asking },
+	);
+	useKeymap(
+		KEY_SAVED_KEYS,
+		{
+			written: () => {
+				// Quitting was what the question stood in the way of: now it goes through.
+				dispatch({ type: "key-written" });
+				if (leaving?.kind === "quit") exit();
+			},
+			again: () => dispatch({ type: "key-again" }),
+		},
+		{ active: asking },
 	);
 	useKeymap(
 		CONTENT_KEYS,
@@ -407,7 +428,9 @@ export function DiskPlanScreen({
 		"preflight-checks": () => <PreflightChecks session={session} />,
 		"destructive-confirm": () => <DestructiveConfirm session={session} />,
 		"apply-progress": () => <ApplyProgress apply={apply} dryRun={dryRun} />,
-		"result-handoff": () => <ResultHandoff apply={apply} saved={saved} />,
+		"result-handoff": () => (
+			<ResultHandoff apply={apply} saved={saved} recovery={recovery} asking={asking} />
+		),
 		"failure-diagnostics": () => <FailureDiagnostics session={session} />,
 	};
 
@@ -415,21 +438,23 @@ export function DiskPlanScreen({
 	const pageHeight = usePageHeight(view);
 	const pageScrolls = pageHeight.height > shell.content.textRows - 2;
 	const keys = [
-		...(pageId === "destructive-confirm"
-			? CONFIRM_KEYS
-			: contentFocus && pageId === "partitions"
-				? // The selected row's actions are on the footer, as the keys that do something now.
-					editor.keys.filter((b) => editor.prompt || EDITOR_FOOTER.has(b.action))
-				: contentFocus && pageId === "encryption" && encrypt
-					? [...ENCRYPT_KEYS, ...ENCRYPT_PICK_KEYS]
-					: contentFocus
-						? [
-								...CONTENT_KEYS,
-								...(pageId === "target-disk" ? DISK_KEYS : []),
-								...(pageId === "system" || pageId === "disk-use" ? PICK_KEYS : []),
-							]
-						: NAV_KEYS),
-		...(prompting
+		...(asking
+			? KEY_SAVED_KEYS
+			: pageId === "destructive-confirm"
+				? CONFIRM_KEYS
+				: contentFocus && pageId === "partitions"
+					? // The selected row's actions are on the footer, as the keys that do something now.
+						editor.keys.filter((b) => editor.prompt || EDITOR_FOOTER.has(b.action))
+					: contentFocus && pageId === "encryption" && encrypt
+						? [...ENCRYPT_KEYS, ...ENCRYPT_PICK_KEYS]
+						: contentFocus
+							? [
+									...CONTENT_KEYS,
+									...(pageId === "target-disk" ? DISK_KEYS : []),
+									...(pageId === "system" || pageId === "disk-use" ? PICK_KEYS : []),
+								]
+							: NAV_KEYS),
+		...(prompting || asking
 			? []
 			: GLOBAL_KEYS.filter((b) => b.action !== "failure" || lastFailure(session) !== null)),
 	];
@@ -484,6 +509,8 @@ export function DiskPlanScreen({
 						session,
 						contentFocus,
 						prompting,
+						recovery,
+						asking,
 					})}
 					content={
 						<Box
@@ -538,12 +565,21 @@ function action({
 	session,
 	contentFocus,
 	prompting,
+	recovery,
+	asking,
 }: {
 	view: PageId;
 	session: Session;
 	contentFocus: boolean;
 	prompting: boolean;
+	recovery: RecoveryKey;
+	asking: boolean;
 }): PageAction | PageNote {
+	if (asking)
+		return {
+			note: "Did you write the recovery key down? y yes, n show the key again.",
+			intent: "warning",
+		};
 	if (prompting) return { note: "Enter accepts, Esc cancels." };
 	if (view === "failure-diagnostics") return { note: "F or k goes back to the apply." };
 	if (view === "destructive-confirm")
@@ -560,6 +596,11 @@ function action({
 				? { note: "recpart is writing; wait for it.", intent: "warning" }
 				: { note: "j goes on, k goes back." };
 		case "result-handoff":
+			if (recovery === "unconfirmed")
+				return {
+					note: "Write the recovery key down: it is not shown again. Leaving asks you to confirm.",
+					intent: "warning",
+				};
 			return { note: "The disk is laid out, not installed. Next: base-system." };
 		default:
 			return { note: "j goes on, k goes back." };

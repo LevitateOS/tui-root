@@ -1,6 +1,7 @@
 import { Box } from "ink";
 import { createContext, useContext, type ReactNode } from "react";
 import {
+	keyFor,
 	Callout,
 	Commands,
 	DiskBar,
@@ -41,7 +42,8 @@ import { describeSignature, known } from "../domain/recpart";
 import { DOCS, type DocsRef } from "../docs";
 import type { Saved } from "../app/install-state";
 import { commands, MODE_NAME } from "@levitate/docs-content/install";
-import { DISK_CHANGED } from "../machine";
+import { DISK_CHANGED, type RecoveryKey } from "../machine";
+import { KEY_SAVED_KEYS } from "./keymap";
 import {
 	afterBar,
 	afterParts,
@@ -779,9 +781,15 @@ export function ApplyProgress({
 export function ResultHandoff({
 	apply,
 	saved,
+	recovery,
+	asking,
 }: {
 	apply: Run<ApplyResult>;
 	saved: Saved | null;
+	/** Whether the recovery key is still to be shown and confirmed, or already was. */
+	recovery: RecoveryKey;
+	/** The question "did you write it down?" is open, in place of the key. */
+	asking: boolean;
 }): ReactNode {
 	if (apply.kind !== "ok")
 		return (
@@ -794,8 +802,8 @@ export function ResultHandoff({
 	const mounted = (entry: PartitionChange) =>
 		handoff.mount_map.find((mount) => mount.device === entry.device)?.path ?? "";
 	const bar = afterBar(summary, disk.size_bytes, mounted);
-	const recovery = apply.value.encryption?.recovery_key ?? null;
-	const shown = recovery?.replace(/(.{8})/g, "$1 ").trim() ?? null;
+	const key = recovery === "unconfirmed" ? (apply.value.encryption?.recovery_key ?? null) : null;
+	const shown = key?.replace(/(.{8})/g, "$1 ").trim() ?? null;
 	return (
 		<Page
 			title="The disk is ready"
@@ -811,7 +819,18 @@ export function ResultHandoff({
 					{`Root ${slot} is mounted for the install; root ${handoff.mode_context.inactive_slot_hint} stays empty until you copy the system onto it.`}
 				</UiText>
 			) : null}
-			{shown ? (
+			{asking ? (
+				<Callout tone="danger" title="Did you write the recovery key down?">
+					<UiText>
+						The key is not shown again and cannot be recovered later. If you lose both it and the
+						passphrase, the data on this disk is gone.
+					</UiText>
+					<UiText bold>
+						{`${keyFor(KEY_SAVED_KEYS, "written")}  yes, I wrote it down and kept it away from the computer`}
+					</UiText>
+					<UiText bold>{`${keyFor(KEY_SAVED_KEYS, "again")}  no, show the key again`}</UiText>
+				</Callout>
+			) : shown ? (
 				<Box flexDirection="column">
 					<BlankRow />
 					<UiText bold>
@@ -821,9 +840,15 @@ export function ResultHandoff({
 					<BlankRow />
 					<UiText intent="warning">
 						Write this recovery key down now and keep it away from the computer. It opens the disk
-						if the passphrase is lost. It is not stored anywhere.
+						if the passphrase is lost. It is not stored anywhere, it is not shown again and it
+						cannot be recovered later. Leaving this page, or quitting, asks you to confirm that you
+						wrote it down.
 					</UiText>
 				</Box>
+			) : recovery === "confirmed" ? (
+				<UiText intent="dimText">
+					You confirmed that you wrote the recovery key down. It is not shown again.
+				</UiText>
 			) : null}
 			{saved?.kind === "ok" ? (
 				<UiText intent="dimText">Saved for the next install steps in {saved.path}.</UiText>
