@@ -211,6 +211,7 @@
 						"/dev/vda3"
 					],
 					"env": {
+						"INSTALL_LOG_DIR": "/tmp/bs-log",
 						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json",
 						"RECSETUP_FIXTURE": "copy-fails"
 					},
@@ -233,6 +234,10 @@
 						{
 							"keys": "",
 							"expect": "No space left on device"
+						},
+						{
+							"keys": "",
+							"expect": "/tmp/bs-log/boot-setup.log"
 						},
 						{
 							"keys": "\\r",
@@ -267,6 +272,35 @@
 						{
 							"keys": "\\r",
 							"expect": "The system is installed"
+						}
+					]
+				},
+				{
+					"name": "Enter while recsetup still checks",
+					"about": "recsetup's check of the devices takes long: Enter goes on to the services and to the review at once, and the review says what it waits for.",
+					"args": [
+						"--target",
+						"/mnt",
+						"--slot-a",
+						"/dev/vda2",
+						"--slot-b",
+						"/dev/vda3"
+					],
+					"env": {
+						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json",
+						"RECSETUP_FIXTURE_PLAN_SECONDS": "30"
+					},
+					"steps": [
+						{
+							"expect": "recsetup is checking the devices"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Which services start at boot?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Waits for recsetup's plan"
 						}
 					]
 				},

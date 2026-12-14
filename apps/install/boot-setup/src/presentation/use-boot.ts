@@ -7,6 +7,7 @@ import {
 	inspectCommand,
 	liveCmdline,
 	planCommand,
+	keepApplyLog,
 	saveBootStep,
 	toApply,
 	toInspect,
@@ -89,12 +90,13 @@ export function useBoot(target: Target | null, overrides: Overrides) {
 			update({
 				inspect: { kind: "running", argv: inspectArgv },
 				plan: { kind: "running", argv: planArgv },
+				planned: earlier,
 			});
-			const [inspected, planned] = await Promise.all([
-				runCommand(inspectArgv),
-				runCommand(planArgv),
+			// Each shows as soon as it is there: services can be ticked while recsetup plans.
+			await Promise.all([
+				runCommand(inspectArgv).then((result) => update({ inspect: toInspect(result) })),
+				runCommand(planArgv).then((result) => update({ plan: toPlan(result) })),
 			]);
-			update({ inspect: toInspect(inspected), plan: toPlan(planned), planned: earlier });
 		});
 
 	const toggle = (name: string) =>
@@ -130,7 +132,8 @@ export function useBoot(target: Target | null, overrides: Overrides) {
 			// Recorded before it runs, unverified: an app started again after a crash or a
 			// failure sends the same request, which recsetup resumes.
 			record(false);
-			const applied = toApply(await startCommand(argv).result);
+			const result = await startCommand(argv).result;
+			const applied = keepApplyLog(result, toApply(result));
 			update({ apply: applied });
 			if (applied.kind !== "ok") return;
 			let verified = true;

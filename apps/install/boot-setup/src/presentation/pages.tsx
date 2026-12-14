@@ -2,15 +2,17 @@
  * the exact command, the run, and what was recorded with the commands that finish. */
 import { existsSync } from "node:fs";
 import { Box } from "ink";
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import {
 	Callout,
 	Commands,
+	ContentWidth,
 	Facts,
 	Heading,
 	Section,
 	StepList,
 	Table,
+	tailLines,
 	UiText,
 	formatBytes,
 	type PageAction,
@@ -29,20 +31,20 @@ import {
 	type Session,
 } from "../domain/boot";
 
-/** The one thing to press on a page, or the quiet line in its place. */
+/** The one thing to press on a page, or the quiet line in its place. What it offers,
+ * Enter does in that state (`enter` in boot-screen.tsx). */
 export function pageAction(session: Session, page: PageId): PageAction | PageNote | undefined {
 	const { target, plan, apply, verify, saved } = session;
 	const press = (label: string): PageAction => ({ label, key: "Enter" });
 	if (!target)
 		return { note: "no boot devices: run disk-plan, or give them as flags", intent: "warning" };
 	if (page === "devices") {
-		if (plan.kind === "ok") return press("Services");
 		if (plan.kind === "failed") return { note: "r asks recsetup again once it is fixed" };
-		return { note: "asking recsetup…", intent: "warning" };
+		return press("Services");
 	}
+	if (page === "services" && plan.kind !== "failed") return press("Review");
 	const waiting = waitsFor(session, page);
 	if (waiting && page !== "run") return { note: `waits for ${waiting}` };
-	if (page === "services") return press("Review");
 	if (page === "review") {
 		if (apply.kind !== "idle") return press("Go to the run");
 		return press(target.devices.mode === "ab" ? "Install and copy root A to root B" : "Install");
@@ -73,12 +75,32 @@ function WhatRan({ failure }: { failure: Failure }): ReactNode {
 /** A run that failed: the tool's message and what to do about it. */
 function FailureCallout({ title, failure }: { title: string; failure: Failure }): ReactNode {
 	const { error } = failure;
+	const width = useContext(ContentWidth) - 4;
+	const { log } = failure;
 	return (
 		<Box flexDirection="column">
 			<Callout tone="danger" title={title}>
 				<UiText>
-					{error ? `${error.message} (${error.code})` : failure.output || "no output"}
+					{tailLines(
+						error ? `${error.message} (${error.code})` : failure.output || "no output",
+						width,
+						12,
+						{ keepFirst: true },
+					)}
 				</UiText>
+				{log?.kind === "ok" ? (
+					<UiText intent="dimText">
+						{tailLines(`Everything it printed: ${log.path}`, width, 3)}
+					</UiText>
+				) : log ? (
+					<UiText intent="warning">
+						{tailLines(
+							`Everything it printed could not be saved to ${log.path}: ${log.message}`,
+							width,
+							3,
+						)}
+					</UiText>
+				) : null}
 				{error?.remediation ? <UiText intent="warning">{error.remediation}</UiText> : null}
 			</Callout>
 			<WhatRan failure={failure} />
@@ -352,6 +374,15 @@ export function RunPage({ session, now }: { session: Session; now: number }): Re
 		<Box flexDirection="column">
 			{heading}
 			<Facts rows={[["Took", formatDuration(apply.ms)]]} />
+			{apply.kind === "failed" ? (
+				<Box flexDirection="column" marginTop={1}>
+					<FailureCallout title="The boot step stopped" failure={apply.failure} />
+					<UiText intent="info">
+						Run again sends the same request: the steps that finished are kept, and a failed copy or
+						boot-entry write is retried.
+					</UiText>
+				</Box>
+			) : null}
 			{result ? (
 				<StepList
 					steps={result.steps.map((step) => ({
@@ -370,15 +401,6 @@ export function RunPage({ session, now }: { session: Session; now: number }): Re
 					<UiText>{warning}</UiText>
 				</Callout>
 			))}
-			{apply.kind === "failed" ? (
-				<Box flexDirection="column" marginTop={1}>
-					<FailureCallout title="The boot step stopped" failure={apply.failure} />
-					<UiText intent="info">
-						Run again sends the same request: the steps that finished are kept, and a failed copy or
-						boot-entry write is retried.
-					</UiText>
-				</Box>
-			) : null}
 			{verify.kind === "running" ? (
 				<UiText intent="warning">recab verify-installation is checking both roots…</UiText>
 			) : verify.kind === "failed" ? (

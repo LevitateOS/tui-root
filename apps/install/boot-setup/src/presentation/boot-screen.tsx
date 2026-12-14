@@ -20,6 +20,7 @@ import {
 	PAGE_IDS,
 	PAGES,
 	pageState,
+	planIsCurrent,
 	waitsFor,
 	type Overrides,
 	type PageId,
@@ -69,27 +70,31 @@ export function BootScreen({
 
 	const serviceList = session.inspect.kind === "ok" ? session.inspect.value.choices.services : [];
 	const busyNotice = () => setNotice("wait for the running step to finish");
-	const samePlan =
-		session.planned.length === session.services.length &&
-		session.planned.every((name) => session.services.includes(name));
+	// Services ticked since the last plan are planned again where the request is shown and
+	// sent, once nothing else runs.
+	const replan =
+		(page === "review" || page === "run") &&
+		!boot.running &&
+		session.apply.kind === "idle" &&
+		!planIsCurrent(session);
+	useEffect(() => {
+		if (replan) boot.plan(session.services);
+	}, [replan]);
 
 	const enter = () => {
 		setNotice(null);
 		if (!target) return setNotice(targetError ?? "no boot devices");
-		if (boot.running) return busyNotice();
 		const waiting = waitsFor(session, page);
+		// Going to the next page starts nothing, so it works while a command runs.
 		if (page === "devices") {
-			if (session.plan.kind === "ok") return go("services");
 			if (session.plan.kind === "failed")
 				return setNotice("recsetup refuses the request; r asks again");
-			return;
+			return go("services");
 		}
-		if (page === "services") {
-			if (session.apply.kind === "idle" && !samePlan) void boot.plan(session.services);
-			return go("review");
-		}
+		if (page === "services") return go("review");
+		if (page === "review" && session.apply.kind !== "idle") return go("run");
+		if (boot.running) return busyNotice();
 		if (page === "review") {
-			if (session.apply.kind !== "idle") return go("run");
 			if (waiting) return setNotice(`waits for ${waiting}`);
 			go("run");
 			return void boot.apply();

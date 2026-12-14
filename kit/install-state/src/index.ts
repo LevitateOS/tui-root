@@ -6,7 +6,7 @@
  * The steps and their results are the install procedure's (`@levitate/docs-content/install`);
  * this file only stores them, and refuses a file whose steps don't have those shapes.
  */
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import {
 	RECORDED_STEPS,
@@ -170,4 +170,76 @@ export function recordStep<S extends RecordedStep>(
 	writeFileSync(tmp, `${JSON.stringify(state, null, "\t")}\n`, { mode: 0o600 });
 	renameSync(tmp, path);
 	return state;
+}
+
+/** Where the apps keep the full output of a failed command; stories point it elsewhere. */
+export const LOG_DIR_ENV = "INSTALL_LOG_DIR";
+export const DEFAULT_LOG_DIR = "/var/log";
+
+/** The log of an app's failed apply: where it is, or why it could not be written. */
+export type LogSaved =
+	| { kind: "ok"; path: string }
+	| { kind: "failed"; path: string; message: string };
+
+/** What a step of a recsetup apply left, as far as the log needs it. */
+type LoggedStep = {
+	index: number;
+	description: string;
+	command: string;
+	status: string;
+	exit_status?: number;
+	stdout?: string;
+	stderr?: string;
+};
+
+/**
+ * The whole output of a finished `recsetup apply --json`: each step with its command,
+ * status, stdout and stderr, then the error that stopped it. Passwords are never in it:
+ * they reach recsetup on stdin, which is not recorded, and the commands carry none.
+ * Without a document (recsetup died first) it holds what the process printed.
+ */
+export function applyLogText(run: {
+	argv: readonly string[];
+	exitCode: number | null;
+	stdout: string;
+	stderr: string;
+	steps: readonly LoggedStep[] | null;
+}): string {
+	const out = [`$ ${run.argv.join(" ")}`, `exit ${run.exitCode ?? "none"}`];
+	if (run.steps) {
+		for (const step of run.steps) {
+			out.push(
+				"",
+				`== ${step.index}. ${step.description} [${step.status}${step.exit_status === undefined ? "" : `, exit ${step.exit_status}`}]`,
+				`$ ${step.command}`,
+			);
+			if (step.stdout?.trim()) out.push("-- stdout", step.stdout.trimEnd());
+			if (step.stderr?.trim()) out.push("-- stderr", step.stderr.trimEnd());
+		}
+		out.push("", "== recsetup stderr", run.stderr.trimEnd());
+	} else {
+		out.push("", "-- stdout", run.stdout.trimEnd(), "", "-- stderr", run.stderr.trimEnd());
+	}
+	return `${out.join("\n")}\n`;
+}
+
+/**
+ * Appends one failed run's output to `<log dir>/<app>.log` (root only: mode 0600) under
+ * a dated heading, so a second try does not erase the first.
+ */
+export function saveLog(
+	app: string,
+	text: string,
+	env: Record<string, string | undefined> = process.env,
+	now = new Date(),
+): LogSaved {
+	const dir = env[LOG_DIR_ENV]?.trim() || DEFAULT_LOG_DIR;
+	const path = `${dir}/${app}.log`;
+	try {
+		mkdirSync(dir, { recursive: true });
+		appendFileSync(path, `##### ${now.toISOString()}\n${text}\n`, { mode: 0o600 });
+		return { kind: "ok", path };
+	} catch (error) {
+		return { kind: "failed", path, message: (error as Error).message };
+	}
 }

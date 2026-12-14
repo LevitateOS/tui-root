@@ -66,15 +66,16 @@ export function BaseScreen({
 		setNotice(null);
 		if (page === "overview")
 			return target ? go(currentPage(session)) : setNotice(waitsFor(session, "check"));
-		if (base.running) return busyNotice();
 		const waiting = waitsFor(session, page);
-		if (page === "check") {
-			if (session.check.kind === "ok") return go("copy");
-			return void base.check();
-		}
+		// Going to the next page starts nothing, so it works while a command runs: the copy is
+		// done once it says so, even while the fstab read that follows it runs.
+		if (page === "check" && target && session.check.kind !== "failed") return go("copy");
+		if (page === "copy" && session.copy.kind === "ok") return go("fstab");
+		if (page === "fstab" && session.write.kind === "ok") return go("done");
+		if (base.running) return busyNotice();
+		if (page === "check") return void base.check();
 		if (page === "copy") {
 			if (waiting) return setNotice(`waits for ${waiting}`);
-			if (session.copy.kind === "ok") return go("fstab");
 			if (session.copy.kind === "failed") {
 				go("check");
 				return void base.check();
@@ -83,7 +84,6 @@ export function BaseScreen({
 		}
 		if (page === "fstab") {
 			if (waiting) return setNotice(`waits for ${waiting}`);
-			if (session.write.kind === "ok") return go("done");
 			if (session.fstab.kind !== "ok") return void base.readFstab();
 			return setNotice(base.write());
 		}

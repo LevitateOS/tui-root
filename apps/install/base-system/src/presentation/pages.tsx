@@ -62,17 +62,17 @@ export function pageAction(
 						: "Done",
 		);
 	}
+	// A copy that finished stays finished while the target is checked again.
+	if (page === "copy" && copy.kind === "ok") return press("Write the fstab");
 	if (waiting) return { note: `waits for ${waiting}` };
 	if (page === "check") {
-		if (check.kind === "ok") return press("Copy the system");
 		if (check.kind === "failed") return { note: "r checks again once it is fixed" };
-		return { note: "checking the target…", intent: "warning" };
+		return press("Copy the system");
 	}
 	if (page === "copy") {
 		if (copy.kind === "idle") return press("Start the copy");
 		if (copy.kind === "running")
 			return { note: "it cannot be stopped half-way", intent: "warning" };
-		if (copy.kind === "ok") return press("Write the fstab");
 		return press("Check the target again");
 	}
 	if (page === "fstab") {
@@ -80,6 +80,7 @@ export function pageAction(
 		if (write.kind === "ok") return press("Go on");
 		if (write.kind === "running") return { note: "writing the fstab…", intent: "warning" };
 		if (fstab.kind === "running") return { note: "reading the mounts…", intent: "warning" };
+		if (check.kind === "running") return { note: "checking the target…", intent: "warning" };
 		if (fstab.kind === "failed") return { note: "r reads the mounts again" };
 		return press("Write the fstab");
 	}

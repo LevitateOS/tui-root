@@ -11,11 +11,12 @@ import {
 	keyFor,
 	SearchField,
 	Section,
+	tailLines,
 	textWidth,
 	truncateLine,
-	truncateLines,
 	UiText,
 	useIntentColor,
+	useTuiViewport,
 	type PathState,
 } from "@levitate/tui-kit";
 import { commands } from "@levitate/docs-content/install";
@@ -75,19 +76,38 @@ function Waiting({ session, page }: { session: Session; page: PageId }): ReactNo
 	);
 }
 
+/** Where the whole output of a failed command was kept, or why it could not be. */
+function LogLine({ log }: { log: Failure["log"] }): ReactNode {
+	const width = useContext(ContentWidth);
+	if (!log) return null;
+	return log.kind === "ok" ? (
+		<UiText intent="dimText">{tailLines(`Everything it printed: ${log.path}`, width, 3)}</UiText>
+	) : (
+		<UiText intent="warning">
+			{tailLines(
+				`Everything it printed could not be saved to ${log.path}: ${log.message}`,
+				width,
+				3,
+			)}
+		</UiText>
+	);
+}
+
 /** A run that failed: recsetup's message and fix, and the command. */
 function FailureCallout({ title, failure }: { title: string; failure: Failure }): ReactNode {
 	const { error } = failure;
+	const width = useContext(ContentWidth);
 	return (
 		<Box flexDirection="column">
 			<Callout tone="danger" title={title}>
 				{error ? (
 					<UiText>
-						{error.message} ({error.code})
+						{tailLines(`${error.message} (${error.code})`, width - 4, 12, { keepFirst: true })}
 					</UiText>
 				) : (
-					<UiText>{truncateLines(failure.output || "no output", 8)}</UiText>
+					<UiText>{tailLines(failure.output || "no output", width - 4, 8)}</UiText>
 				)}
+				<LogLine log={failure.log} />
 				{error?.remediation ? (
 					<UiText intent="warning">What to do: {error.remediation}</UiText>
 				) : null}
@@ -824,6 +844,52 @@ function PlanSheet({
 	return <CommandSheet steps={sheet} width={useContext(ContentWidth)} compact={compact} />;
 }
 
+/**
+ * A failed apply: the end of what the failed command printed comes first, right under
+ * the heading and before the long list of commands, so it is on the screen without
+ * scrolling; the whole output is in the log the page names.
+ */
+function StoppedPage({
+	records,
+	failedAt,
+	text,
+	failure,
+}: {
+	records: readonly StepRecord[];
+	failedAt: number;
+	text: string;
+	failure: Failure;
+}): ReactNode {
+	const width = useContext(ContentWidth);
+	const { rows } = useTuiViewport();
+	const fix = failure.error?.remediation;
+	return (
+		<Box flexDirection="column">
+			<Heading
+				glyph="bang"
+				tone="error"
+				title="The configuration stopped"
+				subtitle={`At command ${failedAt + 1} of ${records.length}.`}
+			/>
+			{text ? (
+				<UiText intent="error">
+					{tailLines(text, width, Math.max(4, Math.min(12, rows - 18)))}
+				</UiText>
+			) : null}
+			<LogLine log={failure.log} />
+			{failedAt > 0 ? (
+				<UiText intent="info">The {countWord(failedAt)} commands before it are done.</UiText>
+			) : null}
+			{fix ? (
+				<UiText intent="warning">{wrapWords(`What to do: ${fix}`, width).join("\n")}</UiText>
+			) : null}
+			<Box marginTop={1}>
+				<PlanSheet steps={records} state={(i) => RECORD_STATE[records[i]!.status]} compact />
+			</Box>
+		</Box>
+	);
+}
+
 export type ReviewView = "answers" | "commands";
 
 export function ReviewPage({
@@ -836,7 +902,6 @@ export function ReviewPage({
 	view: ReviewView;
 }): ReactNode {
 	const { answers, plan, apply, target } = session;
-	const width = useContext(ContentWidth);
 	const heading = (subtitle: string) => (
 		<Heading step={FIELDS.length + 1} title="Is this right?" subtitle={subtitle} />
 	);
@@ -861,27 +926,13 @@ export function ReviewPage({
 				</Box>
 			);
 		}
-		const text = failed.stderr?.trim() || apply.failure.error?.message || "";
-		const fix = apply.failure.error?.remediation;
 		return (
-			<Box flexDirection="column">
-				<Heading
-					glyph="bang"
-					tone="error"
-					title="The configuration stopped"
-					subtitle={`At command ${failedAt + 1} of ${records.length}.`}
-				/>
-				<PlanSheet steps={records} state={(i) => RECORD_STATE[records[i]!.status]} compact />
-				<Box flexDirection="column" marginTop={1}>
-					{text ? <UiText intent="error">{truncateLines(text, 4)}</UiText> : null}
-					{fix ? (
-						<UiText intent="warning">{wrapWords(`What to do: ${fix}`, width).join("\n")}</UiText>
-					) : null}
-					{failedAt > 0 ? (
-						<UiText intent="info">The {countWord(failedAt)} commands before it are done.</UiText>
-					) : null}
-				</Box>
-			</Box>
+			<StoppedPage
+				records={records}
+				failedAt={failedAt}
+				text={failed.stderr?.trim() || apply.failure.error?.message || ""}
+				failure={apply.failure}
+			/>
 		);
 	}
 	const planned = plan.kind === "ok" ? plan.value : null;

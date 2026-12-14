@@ -269,6 +269,10 @@
 							"long": true
 						},
 						{
+							"keys": "",
+							"expect": "  /mnt"
+						},
+						{
 							"keys": "\\r",
 							"expect": "UUID="
 						},

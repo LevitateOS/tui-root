@@ -9,6 +9,7 @@
 #                   not run and --boot-unfinished, which takes the refusal away
 #   copy-fails      the first apply of the app that runs it stops at recab init (E023); the
 #                   same request run again by that app succeeds (a marker keyed by its pid)
+# RECSETUP_FIXTURE_PLAN_SECONDS and RECSETUP_FIXTURE_SECONDS make plan and apply take that long.
 # Keep the JSON in the shape of recsetup's documents (src/domain/recsetup.ts).
 cmd=$1
 [ $# -gt 0 ] && shift
@@ -104,6 +105,7 @@ else
 	check="{\"roots\":[$(facts "$root_device" ROOT ext4)],\"problems\":[],\"candidates\":[],\"passed\":true,\"erase\":false}"
 fi
 if [ "$cmd" = plan ]; then
+	sleep "${RECSETUP_FIXTURE_PLAN_SECONDS:-0}"
 	printf '%s\n' "{\"schema_version\":2,\"target\":$target,\"request\":{},\"steps\":[$steps],\"warnings\":[],\"notes\":[],\"password_users\":[],\"boot_check\":$check$progress}"
 	exit 0
 fi

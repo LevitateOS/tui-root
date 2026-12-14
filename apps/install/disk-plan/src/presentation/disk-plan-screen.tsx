@@ -507,6 +507,7 @@ export function DiskPlanScreen({
 					action={action({
 						view,
 						session,
+						listing: listingState.kind,
 						contentFocus,
 						prompting,
 						recovery,
@@ -560,9 +561,39 @@ const ENTER_VERBS: Partial<Record<PageId, readonly [nav: string, content: string
 	partitions: ["Edit the partitions", "Go on"],
 };
 
+/** What the page waits for while its gate refuses the way on (`page(view).gate`); null when
+ * it can go on. The gate is the one rule: this only words it for the state it is in. */
+function waitsFor(view: PageId, session: Session, listing: string): PageNote | null {
+	const { gate } = page(view);
+	if (!gate || gate.holds(session)) return null;
+	const working = (note: string): PageNote => ({ note, intent: "warning" });
+	const { disk, plan, dryRun } = session;
+	switch (view) {
+		case "target-disk":
+			if (listing === "running") return working("recpart is listing the disks…");
+			return { note: disk ? "Choose another disk." : "No disk to use; R reads them again." };
+		case "partitions":
+			return plan.kind === "running"
+				? working("recpart is checking the layout…")
+				: { note: "Goes on once recpart accepts the layout." };
+		case "plan-preview":
+			return plan.kind === "failed"
+				? { note: "k goes back." }
+				: working("recpart is making the plan…");
+		case "command-preview":
+		case "preflight-checks":
+			return dryRun.kind === "failed" || dryRun.kind === "ok"
+				? { note: "k goes back." }
+				: working("recpart is doing the dry run…");
+		default:
+			return null;
+	}
+}
+
 function action({
 	view,
 	session,
+	listing,
 	contentFocus,
 	prompting,
 	recovery,
@@ -570,6 +601,8 @@ function action({
 }: {
 	view: PageId;
 	session: Session;
+	/** How `recpart list-disks` stands. */
+	listing: string;
 	contentFocus: boolean;
 	prompting: boolean;
 	recovery: RecoveryKey;
@@ -587,6 +620,9 @@ function action({
 			? { label: "Write to the disk", key: "Enter" }
 			: { note: `Type ${CONFIRM_TOKEN} to unlock the write.` };
 	const verbs = ENTER_VERBS[view];
+	// From the path, Enter goes into the page, which always works; in the page it goes on.
+	const waiting = verbs && !contentFocus ? null : waitsFor(view, session, listing);
+	if (waiting) return waiting;
 	if (verbs) return { label: contentFocus ? verbs[1] : verbs[0], key: "Enter" };
 	switch (view) {
 		case "welcome":

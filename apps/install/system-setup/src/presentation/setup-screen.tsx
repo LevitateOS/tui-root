@@ -91,7 +91,9 @@ export function SetupScreen({
 		}
 		if (isField(page)) {
 			const waiting = waitsFor(session, page);
-			return waiting ? setNotice(`waits for ${waiting}`) : setup.open(page);
+			if (waiting) return setNotice(`waits for ${waiting}`);
+			// The answers are being applied: one changed now would not be in what ran.
+			return session.apply.kind === "running" ? busyNotice() : setup.open(page);
 		}
 		if (page === "review") {
 			if (session.apply.kind === "ok") return go("done");
@@ -260,7 +262,8 @@ export function SetupScreen({
 	);
 }
 
-/** The page's one thing to press, or its one quiet line: none while a question is open. */
+/** The page's one thing to press, or its one quiet line: none while a question is open.
+ * What it offers, Enter does in that state (`enter` above). */
 function actionOf(
 	session: Session,
 	page: PageId,
@@ -285,15 +288,17 @@ function actionOf(
 	}
 	if (isField(page)) {
 		if (inspect.kind !== "ok") return undefined;
+		if (apply.kind === "running")
+			return { note: "the configuration is being applied", intent: "warning" };
 		return { label: answered[page] ? "Change the answer" : "Answer the question", key: "Enter" };
 	}
 	if (page === "review") {
 		if (waitsFor(session, "review")) return undefined;
 		if (apply.kind === "running")
 			return { note: `Applying the configuration to ${target.path}…`, intent: "warning" };
-		if (apply.kind === "failed") return { label: "Apply again", key: "Enter" };
 		if (apply.kind === "ok") return { label: "Go on", key: "Enter" };
 		if (plan.kind === "running") return { note: "Working out the commands…", intent: "warning" };
+		if (apply.kind === "failed") return { label: "Apply again", key: "Enter" };
 		if (plan.kind === "ok" && canLogIn(session.answers))
 			return { label: `Apply to ${target.path}`, key: "Enter" };
 		return undefined;

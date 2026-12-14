@@ -1,5 +1,12 @@
 /** The commands the configuration step runs, and the install state file it reads and writes. */
-import { readState, recordStep, statePath, type SetupResult } from "@levitate/install-state";
+import {
+	applyLogText,
+	readState,
+	recordStep,
+	saveLog,
+	statePath,
+	type SetupResult,
+} from "@levitate/install-state";
 import { errorMessage, type CommandResult } from "@levitate/tui-kit";
 import {
 	PLAN_SCHEMA_VERSION,
@@ -157,6 +164,16 @@ export function toApply(result: CommandResult): Apply {
 			readErrorPayload(result.stderr) ?? value?.error ?? null,
 		),
 	};
+}
+
+/** A failed apply with its whole output kept in the app's log, which its page names. */
+export function keepApplyLog(result: CommandResult, apply: Apply): Apply {
+	if (apply.kind !== "failed") return apply;
+	const log = saveLog(
+		"system-setup",
+		applyLogText({ ...result, steps: apply.result?.steps ?? null }),
+	);
+	return { ...apply, failure: { ...apply.failure, log } };
 }
 
 /** Where the system is: `--target`, else the disk step's target. Also the state file's

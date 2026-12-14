@@ -120,7 +120,8 @@ export function currentPage(session: Session): PageId {
 /** What the page waits for, when its step can't start yet. */
 export function waitsFor(session: Session, page: PageId): string | null {
 	if (!session.target) return "a target: finish the disk step first, or start with --target";
-	if (page === "copy" && session.check.kind !== "ok") return "the target to pass its checks";
+	if (page === "copy" && session.check.kind !== "ok")
+		return `the target to pass its checks${session.check.kind === "failed" ? " (see Check)" : ""}`;
 	if (page === "fstab" && session.copy.kind !== "ok") return "the copy to finish";
 	if (page === "done" && session.write.kind !== "ok") return "the fstab to be written";
 	return null;

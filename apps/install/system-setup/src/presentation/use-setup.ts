@@ -11,6 +11,7 @@ import {
 	planCommand,
 	requestOf,
 	saveSetupStep,
+	keepApplyLog,
 	toApply,
 	toInspect,
 	toPlan,
@@ -134,6 +135,10 @@ export function useSetup(target: Target | null) {
 	const [page, setPage] = useState<PageId>("overview");
 	// A ref, not state: two keys handled in one batch must not both start a run.
 	const busy = useRef(false);
+	// Planning and checking an answer only read, so neither waits for the other; the result
+	// of one that was started again, outdated by a new answer, or cancelled is dropped.
+	const planRun = useRef(0);
+	const checkRun = useRef<symbol | null>(null);
 	const update = (change: Partial<Session>) => setSession((s) => ({ ...s, ...change }));
 
 	const guard = (run: () => Promise<void>) => {
@@ -225,6 +230,7 @@ export function useSetup(target: Target | null) {
 			plan: { kind: "idle" },
 			apply: { kind: "idle" },
 		}));
+		planRun.current += 1;
 		// With everything answered (an answer changed from the review), back to the review.
 		const after = allAnswered(next) ? "review" : PAGE_IDS[PAGE_IDS.indexOf(field) + 1]!;
 		setPage(after);
@@ -233,26 +239,39 @@ export function useSetup(target: Target | null) {
 	};
 
 	/** Asks recsetup whether it would take `request` (one answer), by planning it. */
-	const check = (
+	const check = async (
 		request: Request,
 		field: "hostname" | "user",
 		text: string,
 		lead: number,
 		accepted: () => void,
-	) =>
-		target !== null &&
-		guard(async () => {
-			setPrompt((p) => (p?.kind === "text" ? { ...p, checking: true, error: null } : p));
-			const plan = toPlan(await runCommand(planCommand(target.path, request)));
-			if (plan.kind === "ok") return accepted();
-			const refused = plan.kind === "failed" ? plan.failure : null;
-			const message = refused?.error
-				? { message: refused.error.message, fix: refused.error.remediation ?? null }
-				: { message: refused?.output.split("\n")[0] || "recsetup refused it", fix: null };
-			const at = await faultAt(target.path, field, text);
-			const error: Refusal = { ...message, at: at === null ? null : at + lead };
-			setPrompt((p) => (p?.kind === "text" ? { ...p, checking: false, error } : p));
-		});
+	) => {
+		if (!target || checkRun.current) return;
+		const run = Symbol();
+		checkRun.current = run;
+		setPrompt((p) => (p?.kind === "text" ? { ...p, checking: true, error: null } : p));
+		const plan = toPlan(await runCommand(planCommand(target.path, request)));
+		if (checkRun.current !== run) return;
+		if (plan.kind === "ok") {
+			checkRun.current = null;
+			return accepted();
+		}
+		const refused = plan.kind === "failed" ? plan.failure : null;
+		const message = refused?.error
+			? { message: refused.error.message, fix: refused.error.remediation ?? null }
+			: { message: refused?.output.split("\n")[0] || "recsetup refused it", fix: null };
+		const at = await faultAt(target.path, field, text);
+		if (checkRun.current !== run) return;
+		checkRun.current = null;
+		const error: Refusal = { ...message, at: at === null ? null : at + lead };
+		setPrompt((p) => (p?.kind === "text" ? { ...p, checking: false, error } : p));
+	};
+
+	/** Closes the question, and drops recsetup's answer about it when it still comes. */
+	const close = () => {
+		checkRun.current = null;
+		setPrompt(null);
+	};
 
 	const type = (text: string) =>
 		setPrompt((p) => {
@@ -302,7 +321,7 @@ export function useSetup(target: Target | null) {
 	/** Jumps to question `n` (1 to 6) and asks it. */
 	const jump = (n: number) => {
 		const field = FIELDS[n - 1];
-		if (!field || !system) return;
+		if (!field || !system || session.apply.kind === "running") return;
 		setPage(field);
 		open(field);
 	};
@@ -398,13 +417,15 @@ export function useSetup(target: Target | null) {
 		});
 	};
 
-	const fetchPlan = () =>
-		target !== null &&
-		guard(async () => {
-			const argv = planCommand(target.path, requestOf(session.answers));
-			update({ plan: { kind: "running", argv } });
-			update({ plan: toPlan(await runCommand(argv)) });
-		});
+	const fetchPlan = async () => {
+		if (!target) return;
+		planRun.current += 1;
+		const run = planRun.current;
+		const argv = planCommand(target.path, requestOf(session.answers));
+		update({ plan: { kind: "running", argv } });
+		const plan = toPlan(await runCommand(argv));
+		if (planRun.current === run) update({ plan });
+	};
 
 	// The review page shows recsetup's plan for the answers as they stand.
 	const planKey =
@@ -415,18 +436,19 @@ export function useSetup(target: Target | null) {
 			? JSON.stringify(requestOf(session.answers))
 			: null;
 	useEffect(() => {
-		if (planKey) fetchPlan();
+		if (planKey) void fetchPlan();
 	}, [planKey]);
 
 	/** Enter on the review page: asks for the yes; says why not when it can't. */
 	const beginApply = (): string | null => {
-		if (busy.current) return "wait for the running step to finish";
+		if (busy.current || session.plan.kind === "running")
+			return "wait for the running step to finish";
 		const waiting = waitsFor(session, "review");
 		if (waiting) return `waits for ${waiting}`;
 		if (!canLogIn(session.answers))
 			return "nobody could log in: set a root password or create a user first";
 		if (session.plan.kind !== "ok") {
-			fetchPlan();
+			void fetchPlan();
 			return null;
 		}
 		setPrompt({ kind: "apply" });
@@ -441,7 +463,8 @@ export function useSetup(target: Target | null) {
 			const argv = applyCommand(target.path, requestOf(answers));
 			update({ apply: { kind: "running", argv } });
 			// The passwords go to recsetup's stdin, never into its arguments.
-			const apply = toApply(await runCommand(argv, { stdin: passwordLines(answers) }));
+			const result = await runCommand(argv, { stdin: passwordLines(answers) });
+			const apply = keepApplyLog(result, toApply(result));
 			const saved =
 				apply.kind === "ok"
 					? saveSetupStep({ manual: false, hostname: answers.hostname, user: answers.user })
@@ -472,7 +495,7 @@ export function useSetup(target: Target | null) {
 		running,
 		go: (next: PageId) => {
 			setPage(next);
-			setPrompt(null);
+			close();
 		},
 		inspect,
 		open,
@@ -483,7 +506,7 @@ export function useSetup(target: Target | null) {
 		accept,
 		answerAutologin,
 		answerGuest,
-		cancel: () => setPrompt(null),
+		cancel: close,
 		tryIt,
 		jump,
 		families,

@@ -65,7 +65,7 @@ export type { ColorIntent, ThemeColor, TuiTheme } from "./theme/tokens";
 export type { Palette } from "./theme/palette";
 export { errorMessage, textWidth, truncateLine } from "./utils/strings";
 export { formatBytes, formatCount, shortDevice } from "./utils/format";
-export { appendRun, runsText, truncateLines, wrapRuns } from "./utils/runs";
+export { appendRun, runsText, tailLines, truncateLines, wrapRuns } from "./utils/runs";
 export type { RichTextRun } from "./utils/runs";
 export { keyFor, movesBack, useKeymap } from "./runtime/keymap";
 export type { Keymap } from "./runtime/keymap";

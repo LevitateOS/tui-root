@@ -324,6 +324,7 @@
 						"/mnt"
 					],
 					"env": {
+						"INSTALL_LOG_DIR": "/tmp/ss-log",
 						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json",
 						"RECSETUP_FIXTURE": "apply-fails"
 					},
@@ -389,7 +390,11 @@
 						},
 						{
 							"keys": "",
-							"expect": "cannot lock /etc/passwd"
+							"expect": "Error: 1 of 1 steps failed"
+						},
+						{
+							"keys": "",
+							"expect": "/tmp/ss-log/system-setup.log"
 						}
 					]
 				},

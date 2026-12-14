@@ -78,7 +78,7 @@ status=planned
 steps= index=0 failed= failmsg=
 step() { # section description command
 	state=$status
-	stderr="useradd: cannot lock /etc/passwd; try again later.\\n"
+	stderr="recipe: preparing the user database\\nrecipe: lock /etc/passwd: waiting\\nrecipe: lock /etc/passwd: still waiting\\nrecipe: warning: unused NEEDS.network endpoint example.org:443\\nuseradd: cannot lock /etc/passwd; try again later.\\nError: 1 of 1 steps failed: the user step\\n"
 	if [ "$cmd" = apply ] && [ -n "$failed" ]; then
 		state=not_run
 	elif [ "$cmd" = apply ] && [ "$RECSETUP_FIXTURE" = apply-fails ] && [ "$1" = users ]; then

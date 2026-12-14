@@ -4,7 +4,7 @@
  * from them. recsetup owns every rule (the root B check, the rules for an unfinished
  * request); this file owns the order of the pages.
  */
-import type { DiskResult } from "@levitate/install-state";
+import type { DiskResult, LogSaved } from "@levitate/install-state";
 import { commands, shellQuote, type InstallMode } from "@levitate/docs-content/install";
 import type { ApplyResult, ErrorPayload, Inspect, Plan, Verified } from "./recsetup";
 
@@ -42,6 +42,8 @@ export type Failure = {
 	error: ErrorPayload | null;
 	/** What it printed, when there is no error document. */
 	output: string;
+	/** Where its whole output was kept, once a failed apply has saved it. */
+	log?: LogSaved;
 };
 
 export type Run<T> =
@@ -184,12 +186,20 @@ export function pageState(session: Session, page: PageId): PageState {
 	}
 }
 
+/** Whether recsetup's plan is of the services as they are ticked now. */
+export function planIsCurrent({ planned, services }: Session): boolean {
+	return planned.length === services.length && planned.every((name) => services.includes(name));
+}
+
 /** What the page waits for, when it can't go on yet. */
 export function waitsFor(session: Session, page: PageId): string | null {
 	if (!session.target) return "the boot devices: run disk-plan, or give them as flags";
 	if (page === "devices") return null;
 	if (session.plan.kind === "running") return "recsetup's plan";
 	if (session.plan.kind !== "ok") return "recsetup to accept the boot request (see Devices)";
+	// A service ticked since is in no plan yet: the pages that send the request wait for one.
+	if ((page === "review" || page === "run") && session.apply.kind === "idle")
+		if (!planIsCurrent(session)) return "recsetup's plan";
 	if (page === "done" && !session.saved) return "the boot loader to be installed";
 	return null;
 }

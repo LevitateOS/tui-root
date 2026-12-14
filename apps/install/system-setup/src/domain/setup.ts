@@ -4,7 +4,7 @@
  * read from them. recsetup owns every rule (what a valid hostname is, what a step
  * runs); this file owns the order of the questions.
  */
-import type { DiskResult } from "@levitate/install-state";
+import type { DiskResult, LogSaved } from "@levitate/install-state";
 import { bootArgs, commands, DEVICE_PLACEHOLDERS } from "@levitate/docs-content/install";
 import type { ApplyResult, Choices, ErrorPayload, Inspect, Plan } from "./recsetup";
 
@@ -22,6 +22,8 @@ export type Failure = {
 	error: ErrorPayload | null;
 	/** What it printed, when there is no error document. */
 	output: string;
+	/** Where its whole output was kept, once a failed apply has saved it. */
+	log?: LogSaved;
 };
 
 export type Run<T> =
