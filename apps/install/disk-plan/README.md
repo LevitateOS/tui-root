@@ -38,7 +38,7 @@ Each page is laid out as its mock-up in `docs/tui-design` (`check.py app:disk-pl
   listed dimmed with "installer medium (in use, cannot be the target)" and the page does
   not move on while it is chosen. `disk-plan --all` lists every disk (`list-disks --all`)
   and lets the medium be chosen; `recpart apply` still refuses a disk in use.
-- System: A/B and Mutable as the roots each leaves, one sentence each (two roots, or one with no recab).
+- System: A/B and Mutable as the roots each leaves, one sentence each (two roots, or one root with no A/B; recab is in the base of both but runs its A/B parts only on A/B).
 - Disk use: the disk now, then each answer as the disk it leaves (erasing: the template's
   plan; keeping: what is there, with the free space).
 - Partitions: the bar with the selected stretch marked, the table with the selected row as
