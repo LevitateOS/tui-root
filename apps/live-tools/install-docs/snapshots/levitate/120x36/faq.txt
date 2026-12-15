@@ -1,6 +1,6 @@
  ◆ LevitateOS                                                                                  Guide   Architecture FAQ
 
- ██████████████████████ ██████████████████████ ██████████████████████ ██████████████████████ ██████████████████████
+ ██████████████████ ██████████████████ ██████████████████ ██████████████████ ██████████████████ ██████████████████
 
 
       Getting Started      ▸     Architecture FAQ
@@ -13,9 +13,9 @@
       A/B Roots
       Variants                   Core Philosophy
       EmberOS                    Q
-                                   What is LevitateOS and why does it exist?
-      Rec Tooling          ▸     A
-                                   LevitateOS is an independent operating system for
+      AcornOCI                     What is LevitateOS and why does it exist?
+                                 A
+      Rec Tooling          ▸       LevitateOS is an independent operating system for
                                    daily use, competing directly with Arch Linux. It
                                    borrows Arch's philosophy (you maintain your own
                                    packages on a minimal base). Its userland (glibc,

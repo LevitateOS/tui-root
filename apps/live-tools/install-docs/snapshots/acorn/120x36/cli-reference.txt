@@ -1,6 +1,6 @@
  ◆ AcornOS                                                                                        Guide   CLI Reference
 
- ██████████████████████████████████████████████████████████ ██████████████████████████████████████████████████████████
+ ██████████████████████████████████████ ██████████████████████████████████████ ██████████████████████████████████████
 
 
       Getting Started      ▸     CLI Reference
@@ -8,25 +8,25 @@
    PACKAGE MANAGER
 ▌  ●  CLI Reference
       Recipe Format              The Recipe CLI uses one engine for OS-building recipes
-                                 and user-managed software. It runs each recipe on the
-      Helpers              ▸     host when it starts no program and in an isolated Ginux
-      Architecture         ▸     domain otherwise (the Recipe page explains which),
-      Rec Tooling          ▸     publishes their named outputs, and activates a declared
-                                 package output unless --no-activate is selected. See
-                                 Post-Installation (/docs/post-installation) for the
-                                 ripgrep workflow and the Recipe README
+      How Recipe keeps a bu…     and user-managed software. It runs each recipe on the
+                                 host when it starts no program and in an isolated Ginux
+      Helpers              ▸     domain otherwise (How Recipe keeps a build contained
+      Architecture         ▸     (/docs/how-recipe-keeps-a-build-contained) explains
+      Rec Tooling          ▸     which), publishes their named outputs, and activates a
+                                 declared package output unless --no-activate is
+                                 selected. See Post-Installation
+                                 (/docs/post-installation) for the ripgrep workflow and
+                                 the Recipe README
                                  (https://github.com/LevitateOS/recipe/blob/master/README
                                  .md) for runtime setup on a development host.
 
                                  Commands
-                                 Command                  Behavior
-                                 recipe download RECIPE   The download step only: fetch
-                                                          the sources and pins into the
-                                                          download store.
-                                 recipe build RECIPE      Download what is missing, then
-                                                          build. Does not install.
-                                 recipe install RECIPE    Run every missing step,
-                                                          publish outputs and activate a
+                                 Command                    Behavior
+                                 recipe download RECIPE     The download step only:
+                                                            fetch the sources and pins
+                                                            into the download store.
+                                 recipe build RECIPE        Download what is missing,
+                                                            then build. Does not
 
 
 

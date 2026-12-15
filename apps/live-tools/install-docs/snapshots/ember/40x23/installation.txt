@@ -14,7 +14,7 @@
     Open Boot & Finish        Enter
 
 
- 1/7    q  quit    Tab  switch pane
+ 1/8    q  quit    Tab  switch pane
   m  sidebar mode
   j/k  next/prev action
   Enter  open link / copy    c/y  copy
