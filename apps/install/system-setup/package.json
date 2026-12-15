@@ -656,7 +656,8 @@
 						{
 							"keys": "y",
 							"expect": "The system is configured",
-							"long": true
+							"long": true,
+							"fail_on": "The configuration stopped"
 						}
 					]
 				}
