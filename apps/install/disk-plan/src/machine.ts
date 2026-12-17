@@ -31,6 +31,9 @@ export type Machine = {
 	/** The typed passphrase, twice; `at` is the field typing fills. */
 	pass: { first: string; second: string; at: 1 | 2 };
 	method: Method;
+	/** The size of each A/B root as typed on the Disk use page, in GiB; null while untouched
+	 * (recpart's default applies). */
+	rootSize: string | null;
 	/** What is typed on Confirm, and the plan document it confirms: it counts only for
 	 * that plan, so a changed plan has to be confirmed again. */
 	token: { text: string; plan: string | null };
@@ -55,6 +58,8 @@ export type Event =
 	| { type: "pass-erase" }
 	| { type: "pass-focus"; at: 1 | 2 }
 	| { type: "method"; method: Method }
+	| { type: "root-type"; text: string }
+	| { type: "root-erase" }
 	| { type: "type"; text: string; plan: string | null }
 	| { type: "erase"; plan: string | null }
 	| { type: "apply-started"; argv: readonly string[] }
@@ -74,6 +79,7 @@ export function start(mode: InstallMode): Machine {
 		encrypt: true,
 		pass: { first: "", second: "", at: 1 },
 		method: "erase",
+		rootSize: null,
 		token: { text: "", plan: null },
 		apply: { kind: "idle" },
 		saved: null,
@@ -112,6 +118,19 @@ export function diskChanged(apply: Run<ApplyResult>): boolean {
 	return apply.kind === "failed" && apply.error?.code === DISK_CHANGED;
 }
 
+/** The session as the keys saw it, with the choices this machine holds now: a key pressed
+ * right after a choice reaches the handler of the render before it, and must still go by
+ * what was chosen. */
+function current(machine: Machine, session: Session): Session {
+	return {
+		...session,
+		mode: machine.mode,
+		method: machine.method,
+		encrypt: machine.encrypt,
+		rootSize: machine.rootSize,
+	};
+}
+
 function go(machine: Machine, id: PageId | null): Machine {
 	return id === null ? machine : { ...machine, page: id, notice: null };
 }
@@ -121,15 +140,16 @@ export function step(machine: Machine, event: Event): Machine {
 		return step(machine, { type: "ask-leave", leaving: { kind: "event", event } });
 	switch (event.type) {
 		case "next": {
-			const current = page(machine.page);
-			if (current.gate && !current.gate.holds(event.session))
-				return { ...machine, notice: `to continue, ${current.gate.rule}` };
-			return go(machine, current.next(event.session));
+			const now = page(machine.page);
+			const session = current(machine, event.session);
+			if (now.gate && !now.gate.holds(session))
+				return { ...machine, notice: `to continue, ${now.gate.rule}` };
+			return go(machine, now.next(session));
 		}
 		case "back":
 			return machine.failureShown
 				? { ...machine, failureShown: false }
-				: go(machine, page(machine.page).back(event.session));
+				: go(machine, page(machine.page).back(current(machine, event.session)));
 		case "toggle-failure":
 			return lastFailure(event.session)
 				? { ...machine, failureShown: !machine.failureShown }
@@ -154,6 +174,14 @@ export function step(machine: Machine, event: Event): Machine {
 			return { ...machine, pass: { ...machine.pass, at: event.at } };
 		case "method":
 			return { ...machine, method: event.method };
+		case "root-type": {
+			// Digits and one point: a size in GiB. The first typed character replaces the
+			// default that was shown.
+			const typed = [...event.text].filter((c) => /[0-9.]/.test(c)).join("");
+			return { ...machine, rootSize: (machine.rootSize ?? "") + typed };
+		}
+		case "root-erase":
+			return { ...machine, rootSize: (machine.rootSize ?? "").slice(0, -1) };
 		case "type": {
 			const typed = machine.token.plan === event.plan ? machine.token.text : "";
 			return {

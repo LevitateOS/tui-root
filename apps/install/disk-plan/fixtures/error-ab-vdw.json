@@ -2,7 +2,7 @@
   "schema_version": 1,
   "code": "E003",
   "component": "plan",
-  "expectation": "disk must have at least 46080MB for mode ab",
+  "expectation": "disk must have at least 25602MB for the layout (ESP 1024MB, two roots of 8192MB, state at least 8192MB)",
   "observed": "disk has 16384MB",
-  "remediation": "Choose a larger disk or adjust partition policy defaults."
+  "remediation": "Choose a disk of at least 25602MB: two roots of at least 8192MB, 8192MB for state and the ESP."
 }

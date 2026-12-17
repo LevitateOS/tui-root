@@ -12,8 +12,8 @@
     "mode": "ab",
     "efi_size_mb": 1024,
     "root_size_mb": null,
-    "root_a_size_mb": 20480,
-    "root_b_size_mb": 20480,
+    "root_a_size_mb": 12288,
+    "root_b_size_mb": 12288,
     "state_size_mb": 23550
   },
   "disk": {
@@ -38,7 +38,7 @@
       "filesystem": "ext4",
       "label": "ROOT_A",
       "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
-      "size_mb": 20480,
+      "size_mb": 12288,
       "mountpoint": "/"
     },
     {
@@ -47,7 +47,7 @@
       "filesystem": "ext4",
       "label": "ROOT_B",
       "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
-      "size_mb": 20480,
+      "size_mb": 12288,
       "mountpoint": "none"
     },
     {
@@ -60,7 +60,7 @@
       "mountpoint": "/var"
     }
   ],
-  "sfdisk_script": "label: gpt\nunit: sectors\nsector-size: 512\n\n/dev/vdz1 : start=2048, size=2097152, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name=\"EFI\"\n/dev/vdz2 : start=2099200, size=41943040, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=\"ROOT_A\"\n/dev/vdz3 : start=44042240, size=41943040, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=\"ROOT_B\"\n/dev/vdz4 : start=85985280, size=48230400, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=\"STATE\"\n",
+  "sfdisk_script": "label: gpt\nunit: sectors\nsector-size: 512\n\n/dev/vdz1 : start=2048, size=2097152, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name=\"EFI\"\n/dev/vdz2 : start=2099200, size=25165824, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=\"ROOT_A\"\n/dev/vdz3 : start=44042240, size=25165824, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=\"ROOT_B\"\n/dev/vdz4 : start=85985280, size=48230400, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=\"STATE\"\n",
   "manual_layout": {
     "new_table": true,
     "table_id": null,
@@ -76,7 +76,7 @@
       },
       {
         "action": "create",
-        "size_mb": 20480,
+        "size_mb": 12288,
         "start_mb": 1025,
         "filesystem": null,
         "label": null,
@@ -85,7 +85,7 @@
       },
       {
         "action": "create",
-        "size_mb": 20480,
+        "size_mb": 12288,
         "start_mb": 21505,
         "filesystem": null,
         "label": null,
@@ -129,7 +129,7 @@
       "before": null,
       "after": {
         "start_bytes": 1074790400,
-        "size_bytes": 21474836480,
+        "size_bytes": 12884901888,
         "filesystem": "ext4",
         "fs_label": "ROOT_A"
       },
@@ -145,7 +145,7 @@
       "before": null,
       "after": {
         "start_bytes": 22549626880,
-        "size_bytes": 21474836480,
+        "size_bytes": 12884901888,
         "filesystem": "ext4",
         "fs_label": "ROOT_B"
       },

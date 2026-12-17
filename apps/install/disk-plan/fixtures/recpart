@@ -7,6 +7,7 @@
 # nearly full ext4 partition, /dev/vdw a partition off 4 KiB alignment, /dev/vdv a running
 # system on XFS whose partitions can't shrink.
 # A template plan answers plan-<mode>.json on vdz, plan-<mode>-<disk>.json elsewhere;
+# --root-a-size-mb N (the erase method's typed size) adds -root<N> to the key: plan-ab-root10240.json.
 # --layout FILE answers by FILE's name (layouts/<name>.json), or by the recorded layout
 # with the same content (the editor names its files by hash): plan-<name>.json, or
 # error-<name>.json on stderr with its code as the exit status when recpart refuses it.
@@ -22,6 +23,7 @@ dir=$(dirname "$0")
 mode=ab
 disk=vdz
 layout=
+root=
 dry=0
 encrypt=0
 prev=
@@ -29,6 +31,7 @@ for arg in "$@"; do
 	case "$prev" in
 	--mode) mode=$arg ;;
 	--disk) disk=${arg##*/} ;;
+	--root-a-size-mb) root=$arg ;;
 	--layout)
 		layout=$(basename "$arg" .json)
 		layout_file=$arg
@@ -59,6 +62,7 @@ elif [ "$disk" = vdz ]; then
 else
 	key=$mode-$disk
 fi
+[ -n "$root" ] && key="$key-root$root"
 [ "$encrypt" = 1 ] && key="$key-encrypted"
 
 # answer <kind>: the recorded <kind>-<key>.json, or the recorded refusal.

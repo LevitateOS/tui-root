@@ -117,6 +117,15 @@ export const ENCRYPT_KEYS = [
 	{ action: "erase", keys: ["backspace", "delete"], label: "erase" },
 ] as const satisfies Keymap;
 
+/** Keys on the Disk use page while it takes the root size (erase, A/B): digits and a point
+ * are typed, Enter goes on. The arrows still choose; h/j/k/l and the rest are not keys here,
+ * as on the encryption page. */
+export const SIZE_KEYS = [
+	{ action: "accept", keys: ["enter"], label: "go on" },
+	{ action: "erase", keys: ["backspace", "delete"], label: "erase" },
+	{ action: "focus", keys: ["tab", "S-tab"], hint: "Tab", label: "steps" },
+] as const satisfies Keymap;
+
 /** Keys while the recovery key's question is open: the key is not shown again and cannot be
  * recovered later, so every way out (q, Esc, Ctrl-C, the steps) asks first. */
 export const KEY_SAVED_KEYS = [

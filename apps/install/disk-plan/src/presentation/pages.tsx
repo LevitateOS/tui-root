@@ -39,6 +39,7 @@ import {
 	type Session,
 } from "../flow";
 import { describeSignature, known } from "../domain/recpart";
+import { gib, gibText, stateLeftMb, type RootChoice } from "../domain/rootsize";
 import { DOCS, type DocsRef } from "../docs";
 import type { Saved } from "../app/install-state";
 import { commands, MODE_NAME } from "@levitate/docs-content/install";
@@ -423,6 +424,10 @@ export function DiskUse({
 	inspect,
 	erasePlan,
 	methods,
+	root,
+	rootText,
+	diskMb,
+	typing,
 }: {
 	method: Method;
 	mode: InstallMode;
@@ -430,6 +435,14 @@ export function DiskUse({
 	/** The mode's template planned over the whole disk: what erasing leaves. */
 	erasePlan: Run<PartitionPlan>;
 	methods: readonly [Method, Method];
+	/** The size of each A/B root under what is typed; null when there is no size to choose
+	 * (keeping, or a mode without A/B roots). */
+	root: RootChoice | null;
+	/** What is typed (GiB); null while untouched. */
+	rootText: string | null;
+	diskMb: number | null;
+	/** The size field has the keys: it shows its cursor. */
+	typing: boolean;
 }): ReactNode {
 	const parts = inspect.kind === "ok" ? inspect.value.partitions : null;
 	const signatures = inspect.kind === "ok" ? (inspect.value.signatures ?? []) : [];
@@ -499,11 +512,62 @@ export function DiskUse({
 						) : (
 							<UiText intent="dimText">{`The ${MODE_NAME[mode]} partitions take all of it.`}</UiText>
 						)}
+						{root ? (
+							<RootSizeField
+								root={root}
+								text={rootText}
+								diskMb={diskMb}
+								typing={typing}
+								chosen={method === m}
+							/>
+						) : null}
 						<BlankRow />
 					</Box>
 				),
 			)}
 		</Page>
+	);
+}
+
+/** The size of each A/B root: typed like the passphrase fields, with what is left for /var
+ * under it as the value changes. */
+function RootSizeField({
+	root,
+	text,
+	diskMb,
+	typing,
+	chosen,
+}: {
+	root: RootChoice;
+	text: string | null;
+	diskMb: number | null;
+	typing: boolean;
+	chosen: boolean;
+}): ReactNode {
+	const left = diskMb !== null && root.shownMb !== null ? stateLeftMb(diskMb, root.shownMb) : null;
+	const shown =
+		text === null || text === "" ? (root.shownMb === null ? "" : gibText(root.shownMb)) : text;
+	const note = text === null || text === "" ? " (the default)" : "";
+	// One line while idle (nothing more than before to read); the explanation and the
+	// refusal appear once the field is being typed in.
+	return (
+		<Box flexDirection="column">
+			<Facts
+				rows={[
+					[
+						"Each root",
+						`${shown}${typing && chosen ? "▌" : ""} GiB${note}, ${left === null ? "" : left < 0 ? "none" : gib(left)} left for /var`,
+					],
+				]}
+			/>
+			{root.problem ? (
+				<UiText intent="warning">{root.problem}</UiText>
+			) : typing ? (
+				<UiText intent="dimText">
+					{"Both roots are the same size. Type a size in GiB; the rest of the disk is /var."}
+				</UiText>
+			) : null}
+		</Box>
 	);
 }
 

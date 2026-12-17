@@ -1,0 +1,220 @@
+{
+  "schema_version": 3,
+  "mode": "mutable",
+  "layout_request": {
+    "efi_size_mb": null,
+    "root_size_mb": null,
+    "root_a_size_mb": null,
+    "root_b_size_mb": null,
+    "state_size_mb": null
+  },
+  "resolved_layout": {
+    "mode": "mutable",
+    "efi_size_mb": 1024,
+    "root_size_mb": null,
+    "root_a_size_mb": null,
+    "root_b_size_mb": null,
+    "state_size_mb": null
+  },
+  "disk": {
+    "path": "/dev/vdt",
+    "size_bytes": 40000000000,
+    "logical_sector_bytes": 512,
+    "physical_sector_bytes": 512
+  },
+  "dry_run": true,
+  "steps": [
+    {
+      "phase": "partition",
+      "command": "wipefs -a /dev/vdt",
+      "program": "wipefs",
+      "args": [
+        "-a",
+        "/dev/vdt"
+      ],
+      "status": null,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": true
+    },
+    {
+      "phase": "partition",
+      "command": "sfdisk /dev/vdt",
+      "program": "sfdisk",
+      "args": [
+        "/dev/vdt"
+      ],
+      "status": null,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": true
+    },
+    {
+      "phase": "partition",
+      "command": "udevadm settle --timeout=10",
+      "program": "udevadm",
+      "args": [
+        "settle",
+        "--timeout=10"
+      ],
+      "status": null,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": true
+    },
+    {
+      "phase": "partition",
+      "command": "verify-partitions",
+      "program": "verify-partitions",
+      "args": [],
+      "status": null,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": true
+    },
+    {
+      "phase": "format",
+      "command": "mkfs.vfat -F 32 -n EFI /dev/vdt1",
+      "program": "mkfs.vfat",
+      "args": [
+        "-F",
+        "32",
+        "-n",
+        "EFI",
+        "/dev/vdt1"
+      ],
+      "status": null,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": true
+    },
+    {
+      "phase": "format",
+      "command": "mkfs.ext4 -F -L ROOT /dev/vdt2",
+      "program": "mkfs.ext4",
+      "args": [
+        "-F",
+        "-L",
+        "ROOT",
+        "/dev/vdt2"
+      ],
+      "status": null,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": true
+    },
+    {
+      "phase": "mount",
+      "command": "mount /dev/vdt2 /mnt",
+      "program": "mount",
+      "args": [
+        "/dev/vdt2",
+        "/mnt"
+      ],
+      "status": null,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": true
+    },
+    {
+      "phase": "mount",
+      "command": "mount -o umask=0077 /dev/vdt1 /mnt/boot",
+      "program": "mount",
+      "args": [
+        "-o",
+        "umask=0077",
+        "/dev/vdt1",
+        "/mnt/boot"
+      ],
+      "status": null,
+      "stdout": null,
+      "stderr": null,
+      "dry_run": true
+    }
+  ],
+  "partition_map": [
+    {
+      "index": 1,
+      "name": "efi",
+      "filesystem": "vfat",
+      "label": "EFI",
+      "gpt_type": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+      "size_mb": 1024,
+      "mountpoint": "/boot"
+    },
+    {
+      "index": 2,
+      "name": "root",
+      "filesystem": "ext4",
+      "label": "ROOT",
+      "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+      "size_mb": null,
+      "mountpoint": "/"
+    }
+  ],
+  "formatted_devices": [
+    "/dev/vdt1",
+    "/dev/vdt2"
+  ],
+  "handoff": {
+    "schema_version": 3,
+    "mode": "mutable",
+    "install_target": "/mnt",
+    "mount_map": [
+      {
+        "path": "/mnt",
+        "device": "/dev/vdt2"
+      },
+      {
+        "path": "/mnt/boot",
+        "device": "/dev/vdt1"
+      }
+    ],
+    "mode_context": {
+      "install_target_slot": null,
+      "inactive_slot_hint": null,
+      "slot_a_device": null,
+      "slot_b_device": null
+    },
+    "swaps": [],
+    "devices": [],
+    "key_file": null
+  },
+  "warnings": [],
+  "summary": [
+    {
+      "number": 1,
+      "device": "/dev/vdt1",
+      "change": "created",
+      "before": null,
+      "after": {
+        "start_bytes": 1048576,
+        "size_bytes": 1073741824,
+        "filesystem": "vfat",
+        "fs_label": "EFI"
+      },
+      "role": "efi",
+      "mountpoint": "/boot",
+      "encrypted": false,
+      "part_uuid": null
+    },
+    {
+      "number": 2,
+      "device": "/dev/vdt2",
+      "change": "created",
+      "before": null,
+      "after": {
+        "start_bytes": 1074790400,
+        "size_bytes": 38924189696,
+        "filesystem": "ext4",
+        "fs_label": "ROOT"
+      },
+      "role": "root",
+      "mountpoint": "/",
+      "encrypted": false,
+      "part_uuid": null
+    }
+  ],
+  "disk_checks_skipped": true,
+  "encryption": null
+}

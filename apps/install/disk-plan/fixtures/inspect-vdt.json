@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "disk": {
+    "path": "/dev/vdt",
+    "size_bytes": 40000000000,
+    "logical_sector_bytes": 512,
+    "physical_sector_bytes": 512,
+    "model": "Fixture 40 GB SSD",
+    "vendor": "unknown",
+    "serial": "FIXTURE0040",
+    "transport": "virtio",
+    "rotational": false,
+    "removable": false,
+    "read_only": false,
+    "install_medium": false
+  },
+  "table": "none",
+  "table_id": null,
+  "usable_start_bytes": 17408,
+  "usable_end_bytes": 39999983104,
+  "partitions": [],
+  "free": [
+    {
+      "start_bytes": 1048576,
+      "size_bytes": 39997931520
+    }
+  ],
+  "signatures": []
+}

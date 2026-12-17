@@ -12,13 +12,14 @@ recpart() { ${RECPART:-cargo run -q -p recpart --} "$@"; }
 # The fixture disks: vdz empty (the template stories' disk), vdy Windows with its EFI
 # partition, vdx one nearly full ext4 partition, vdw a partition off 4 KiB alignment, vdv
 # a running Fedora-style system (XFS root mounted at /, XFS /boot, swap): nothing shrinks,
-# vdu a bare LUKS container (no partition table).
-for disk in vdu vdv vdw vdx vdy vdz; do
+# vdu a bare LUKS container (no partition table), vdt an empty 40 GB disk (37.3 GiB: the
+# default root size shrinks to fit it).
+for disk in vdt vdu vdv vdw vdx vdy vdz; do
 	recpart inspect --disk "/dev/$disk" --inventory "inspect-$disk.json" --json >inspect.tmp
 	mv inspect.tmp "inspect-$disk.json"
 done
 jq -s '{schema_version: 2, disks: [.[0].disk]}' inspect-vdz.json >list-disks.json
-jq -s '{schema_version: 2, disks: [.[].disk]}' inspect-vdu.json inspect-vdv.json inspect-vdw.json inspect-vdx.json inspect-vdy.json inspect-vdz.json >list-disks-all.json
+jq -s '{schema_version: 2, disks: [.[].disk]}' inspect-vdu.json inspect-vdv.json inspect-vdw.json inspect-vdx.json inspect-vdy.json inspect-vdz.json inspect-vdt.json >list-disks-all.json
 # The installer medium (a USB stick the live system runs from) and, with --all, a loop
 # device: no real recpart lists these on the recording machine, so they are added here.
 jq '.disks += [{"path":"/dev/sdm","size_bytes":16008609792,"logical_sector_bytes":512,"physical_sector_bytes":512,"model":"Fixture USB Stick","vendor":"unknown","serial":"FIXTURE0099","transport":"usb","rotational":false,"removable":true,"read_only":false,"install_medium":true}]' \
@@ -47,10 +48,14 @@ record() {
 # The templates: on vdz under the names the template stories use, plan-<mode>-<disk> elsewhere.
 for mode in ab mutable; do
 	record "$mode" vdz "$mode"
-	for disk in vdu vdw vdx vdy; do
+	for disk in vdt vdu vdw vdx vdy; do
 		record "$mode-$disk" "$disk" "$mode"
 	done
 done
+# A typed root size (the erase method's size field): 10 GiB on the 64 GiB disk, and the
+# 40 GB disk at 9 GiB (more than its default, which shrinks to fit).
+record ab-root10240 vdz ab --root-a-size-mb 10240 --root-b-size-mb 10240
+record ab-vdt-root9216 vdt ab --root-a-size-mb 9216 --root-b-size-mb 9216
 # An encrypted template install (the "encrypted plan" story): a dummy
 # passphrase on a file; plan and dry-run validate it but keep nothing.
 printf 'correct horse battery staple' > /tmp/recpart-story-passphrase

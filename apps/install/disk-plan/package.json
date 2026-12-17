@@ -148,7 +148,7 @@
 							"expect": "What happens to the disk?"
 						},
 						{
-							"keys": "\tj",
+							"keys": "\r",
 							"expect": "The plan"
 						},
 						{
@@ -162,6 +162,147 @@
 						{
 							"keys": "",
 							"expect": "cryptsetup luksFormat"
+						}
+					]
+				},
+				{
+					"name": "root size: the default, then a typed size",
+					"about": "The Disk use page on the empty 64 GiB disk: each A/B root shows its default (12 GiB) and what is left for /var; typing 10 changes both, Enter plans two 10 GiB roots (recpart --root-a-size-mb 10240).",
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Prepare the install disk"
+						},
+						{
+							"keys": "j",
+							"expect": "Which disk?"
+						},
+						{
+							"keys": "j",
+							"expect": "How is the system updated?"
+						},
+						{
+							"keys": "j",
+							"expect": "Encrypt this disk?"
+						},
+						{
+							"keys": "\t\\x1b[B\tj",
+							"expect": "12 GiB (the default)"
+						},
+						{
+							"keys": "",
+							"expect": "39 GiB left for /var"
+						},
+						{
+							"keys": "\t",
+							"expect": "12▌ GiB"
+						},
+						{
+							"keys": "10",
+							"expect": "10▌ GiB"
+						},
+						{
+							"keys": "",
+							"expect": "43 GiB left for /var"
+						},
+						{
+							"keys": "\r",
+							"expect": "The plan"
+						},
+						{
+							"keys": "",
+							"expect": "10 GiB"
+						}
+					]
+				},
+				{
+					"name": "root size: one that does not fit",
+					"about": "On the 64 GiB disk a root of 30 GiB leaves too little for /var: the page says what each root can be at most, and Enter stays on the page; under 8 GiB says what a root needs.",
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Prepare the install disk"
+						},
+						{
+							"keys": "j",
+							"expect": "Which disk?"
+						},
+						{
+							"keys": "j",
+							"expect": "How is the system updated?"
+						},
+						{
+							"keys": "j",
+							"expect": "Encrypt this disk?"
+						},
+						{
+							"keys": "\t\\x1b[B\tj",
+							"expect": "12 GiB (the default)"
+						},
+						{
+							"keys": "\t",
+							"expect": "12▌ GiB"
+						},
+						{
+							"keys": "30",
+							"expect": "can be at most 27.5 GiB"
+						},
+						{
+							"keys": "\r",
+							"expect": "to continue, each root's size fits the disk"
+						},
+						{
+							"keys": "\\x7f\\x7f6",
+							"expect": "A root needs at least 8 GiB"
+						},
+						{
+							"keys": "\\x7f\\x7f",
+							"expect": "left for /var"
+						},
+						{
+							"keys": "\r",
+							"expect": "The plan"
+						}
+					]
+				},
+				{
+					"name": "root size: a 40 GB disk",
+					"about": "A 40 GB (37.3 GiB) disk is not refused in A/B mode: the default roots are 12 GiB and leave 12.3 GiB for /var; 20 GiB roots are refused with what fits (14.1 GiB each).",
+					"args": [
+						"--disk",
+						"/dev/vdt"
+					],
+					"env": {
+						"RECPART_FIXTURE_DISKS": "all"
+					},
+					"steps": [
+						{
+							"keys": "jj",
+							"expect": "How is the system updated?"
+						},
+						{
+							"keys": "j",
+							"expect": "Encrypt this disk?"
+						},
+						{
+							"keys": "\t\\x1b[B\tj",
+							"expect": "12.3 GiB left for /var"
+						},
+						{
+							"keys": "\t",
+							"expect": "12▌ GiB (the default)"
+						},
+						{
+							"keys": "20",
+							"expect": "can be at most 14.1 GiB"
+						},
+						{
+							"keys": "\\x7f\\x7f9",
+							"expect": "18.3 GiB left for /var"
+						},
+						{
+							"keys": "\r",
+							"expect": "The plan"
 						}
 					]
 				},
@@ -197,7 +338,7 @@
 							"expect": "What happens to the disk?"
 						},
 						{
-							"keys": "\tj",
+							"keys": "\r",
 							"expect": "The plan"
 						},
 						{

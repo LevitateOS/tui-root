@@ -5,7 +5,13 @@ import { formatBytes } from "@levitate/tui-kit";
  * mode's partitions. Sizes mirror recpart's policy (tools/recpart/src/policy.rs); recpart's
  * plan still decides whether a layout is valid.
  */
-import type { InspectResult, InstallMode, PartitionInfo, Role } from "../generated/recpart";
+import {
+	SIZE_POLICY,
+	type InspectResult,
+	type InstallMode,
+	type PartitionInfo,
+	type Role,
+} from "../generated/recpart";
 import {
 	MIB,
 	project,
@@ -17,14 +23,14 @@ import {
 } from "./layout";
 import { shortDevice } from "@levitate/tui-kit";
 
-const GIB_MB = 1024;
-/** recpart's default A/B root slot, and the smallest it accepts. */
-const AB_ROOT_MB = 20 * GIB_MB;
-const MIN_AB_ROOT_MB = 8 * GIB_MB;
-const MIN_STATE_MB = 4 * GIB_MB;
-const MIN_MUTABLE_ROOT_MB = 8 * GIB_MB;
+/** recpart's default A/B root slot, and the smallest it accepts and the least state takes
+ * (its size policy, generated from `policy.rs`). */
+const AB_ROOT_MB = SIZE_POLICY.defaultAbRootMb;
+const MIN_AB_ROOT_MB = SIZE_POLICY.minAbRootMb;
+const MIN_STATE_MB = SIZE_POLICY.minAbStateMb;
+const MIN_MUTABLE_ROOT_MB = SIZE_POLICY.minMutableRootMb;
 /** A new EFI partition: recpart's default size. */
-const NEW_EFI_MB = 1024;
+const NEW_EFI_MB = SIZE_POLICY.defaultEfiMb;
 /** Room the mode's kernels and the boot loader take on the EFI partition. */
 function efiFilesMb(mode: InstallMode): number {
 	return (mode === "ab" ? 2 : 1) * 128 + 8;

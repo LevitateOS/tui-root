@@ -9,6 +9,7 @@ import {
 	type PartitionPlan,
 } from "./generated/recpart";
 import { keyFor } from "@levitate/tui-kit";
+import { chooseRoot } from "./domain/rootsize";
 import { CONFIRM_KEYS } from "./presentation/keymap";
 
 /** A disk recpart listed, or a `--disk` it did not list (kept so the choice never silently moves). */
@@ -53,6 +54,8 @@ export type Session = {
 	/** The typed passphrase, twice; null when encryption is off. */
 	passphrase: { first: string; second: string } | null;
 	method: Method;
+	/** The size of each A/B root as typed (GiB), for the erase method; null: recpart's default. */
+	rootSize: string | null;
 	/** `recpart inspect` of the disk: what is on it, and the editor's starting point. */
 	inspect: Run<InspectResult>;
 	/** The editor's layout (edit only). */
@@ -67,6 +70,24 @@ export type Session = {
 	 * still refuses it while it is mounted). */
 	all: boolean;
 };
+
+/** The disk's size in MiB as recpart counts it, from the list or the inspection; null until known. */
+export function diskSizeMb(session: Pick<Session, "disk" | "inspect">): number | null {
+	const bytes =
+		session.disk?.kind === "listed"
+			? session.disk.disk.size_bytes
+			: session.inspect.kind === "ok"
+				? session.inspect.value.disk.size_bytes
+				: null;
+	return bytes === null ? null : Math.floor(bytes / (1024 * 1024));
+}
+
+/** What each A/B root comes to under the typed size: erasing in A/B mode only. */
+export function rootChoice(session: Session) {
+	return session.method === "erase" && session.mode === "ab"
+		? chooseRoot(session.rootSize, diskSizeMb(session))
+		: null;
+}
 
 /** Dry-run warnings are what a real apply would refuse (see the generated `ApplyResult.warnings`). */
 export function refusals(session: Session): readonly string[] {
@@ -186,6 +207,10 @@ export const PAGES: readonly Page[] = [
 		title: "Disk use",
 		phase: "Choose",
 		interactive: true,
+		gate: {
+			rule: "each root's size fits the disk (see the size above)",
+			holds: (s) => rootChoice(s)?.problem == null,
+		},
 		next: (s) => (s.method === "edit" ? "partitions" : "plan-preview"),
 		back: () => "encryption",
 	},

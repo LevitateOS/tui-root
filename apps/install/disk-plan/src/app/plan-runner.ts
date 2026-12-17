@@ -89,6 +89,7 @@ export function planCommand(
 	mode: InstallMode,
 	layout: string | null,
 	encrypt: EncryptArgs,
+	rootMb: number | null = null,
 ): string[] {
 	const file =
 		encrypt.encrypt && encrypt.passphrase !== null
@@ -102,6 +103,7 @@ export function planCommand(
 		"--mode",
 		mode,
 		...layoutArgs(layout),
+		...rootArgs(rootMb),
 		...(encrypt.encrypt ? ["--encrypt"] : []),
 		...(file ? ["--passphrase-file", file] : []),
 		"--json",
@@ -118,6 +120,7 @@ export function applyCommand(
 	expected: string | null,
 	dryRun: boolean,
 	encrypt: EncryptArgs,
+	rootMb: number | null = null,
 ): string[] {
 	const file =
 		encrypt.encrypt && encrypt.passphrase !== null
@@ -131,12 +134,21 @@ export function applyCommand(
 		"--mode",
 		mode,
 		...layoutArgs(layout),
+		...rootArgs(rootMb),
 		...(expected ? ["--expect", expected] : []),
 		...(encrypt.encrypt ? ["--encrypt"] : []),
 		...(file ? ["--passphrase-file", file] : []),
 		"--json",
 		...(dryRun ? ["--dry-run"] : ["--confirm", CONFIRM_TOKEN]),
 	];
+}
+
+/** The size of each A/B root, when the person chose one: both slots, as root B is a copy of root A.
+ * Without it recpart takes its default for the disk. */
+function rootArgs(rootMb: number | null): string[] {
+	return rootMb === null
+		? []
+		: ["--root-a-size-mb", String(rootMb), "--root-b-size-mb", String(rootMb)];
 }
 
 function layoutArgs(layout: string | null): string[] {

@@ -12,8 +12,8 @@
     "mode": "ab",
     "efi_size_mb": 1024,
     "root_size_mb": null,
-    "root_a_size_mb": 20480,
-    "root_b_size_mb": 20480,
+    "root_a_size_mb": 12288,
+    "root_b_size_mb": 12288,
     "state_size_mb": null
   },
   "disk": {
@@ -90,7 +90,7 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --label LUKS_ROOT_A --key-file /run/recpart/passphrase /dev/vdz2",
+      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 --label LUKS_ROOT_A --key-file /run/recpart/passphrase /dev/vdz2",
       "program": "cryptsetup",
       "args": [
         "luksFormat",
@@ -103,6 +103,12 @@
         "512",
         "--pbkdf",
         "argon2id",
+        "--pbkdf-memory",
+        "1048576",
+        "--pbkdf-parallel",
+        "4",
+        "--iter-time",
+        "2000",
         "--label",
         "LUKS_ROOT_A",
         "--key-file",
@@ -116,12 +122,18 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase /dev/vdz2 /run/recpart/recovery",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 /dev/vdz2 /run/recpart/recovery",
       "program": "cryptsetup",
       "args": [
         "luksAddKey",
         "--key-file",
         "/run/recpart/passphrase",
+        "--pbkdf-memory",
+        "1048576",
+        "--pbkdf-parallel",
+        "4",
+        "--iter-time",
+        "2000",
         "/dev/vdz2",
         "/run/recpart/recovery"
       ],
@@ -152,7 +164,7 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz2 luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37",
+      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz2 luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7",
       "program": "cryptsetup",
       "args": [
         "open",
@@ -161,7 +173,7 @@
         "--key-file",
         "/run/recpart/passphrase",
         "/dev/vdz2",
-        "luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+        "luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7"
       ],
       "status": 0,
       "stdout": null,
@@ -170,13 +182,13 @@
     },
     {
       "phase": "format",
-      "command": "mkfs.ext4 -F -L ROOT_A /dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37",
+      "command": "mkfs.ext4 -F -L ROOT_A /dev/mapper/luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7",
       "program": "mkfs.ext4",
       "args": [
         "-F",
         "-L",
         "ROOT_A",
-        "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+        "/dev/mapper/luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7"
       ],
       "status": 0,
       "stdout": null,
@@ -185,7 +197,7 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --label LUKS_ROOT_B --key-file /run/recpart/passphrase /dev/vdz3",
+      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 --label LUKS_ROOT_B --key-file /run/recpart/passphrase /dev/vdz3",
       "program": "cryptsetup",
       "args": [
         "luksFormat",
@@ -198,6 +210,12 @@
         "512",
         "--pbkdf",
         "argon2id",
+        "--pbkdf-memory",
+        "1048576",
+        "--pbkdf-parallel",
+        "4",
+        "--iter-time",
+        "2000",
         "--label",
         "LUKS_ROOT_B",
         "--key-file",
@@ -211,12 +229,18 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase /dev/vdz3 /run/recpart/recovery",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 /dev/vdz3 /run/recpart/recovery",
       "program": "cryptsetup",
       "args": [
         "luksAddKey",
         "--key-file",
         "/run/recpart/passphrase",
+        "--pbkdf-memory",
+        "1048576",
+        "--pbkdf-parallel",
+        "4",
+        "--iter-time",
+        "2000",
         "/dev/vdz3",
         "/run/recpart/recovery"
       ],
@@ -247,7 +271,7 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz3 luks-20501728-714f-4938-9063-62184c5c420b",
+      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz3 luks-9bb09939-4e68-43ce-a9bb-d0b9857b8234",
       "program": "cryptsetup",
       "args": [
         "open",
@@ -256,7 +280,7 @@
         "--key-file",
         "/run/recpart/passphrase",
         "/dev/vdz3",
-        "luks-20501728-714f-4938-9063-62184c5c420b"
+        "luks-9bb09939-4e68-43ce-a9bb-d0b9857b8234"
       ],
       "status": 0,
       "stdout": null,
@@ -265,13 +289,13 @@
     },
     {
       "phase": "format",
-      "command": "mkfs.ext4 -F -L ROOT_B /dev/mapper/luks-20501728-714f-4938-9063-62184c5c420b",
+      "command": "mkfs.ext4 -F -L ROOT_B /dev/mapper/luks-9bb09939-4e68-43ce-a9bb-d0b9857b8234",
       "program": "mkfs.ext4",
       "args": [
         "-F",
         "-L",
         "ROOT_B",
-        "/dev/mapper/luks-20501728-714f-4938-9063-62184c5c420b"
+        "/dev/mapper/luks-9bb09939-4e68-43ce-a9bb-d0b9857b8234"
       ],
       "status": 0,
       "stdout": null,
@@ -280,7 +304,7 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --label LUKS_STATE --key-file /run/recpart/passphrase /dev/vdz4",
+      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 --label LUKS_STATE --key-file /run/recpart/passphrase /dev/vdz4",
       "program": "cryptsetup",
       "args": [
         "luksFormat",
@@ -293,6 +317,12 @@
         "512",
         "--pbkdf",
         "argon2id",
+        "--pbkdf-memory",
+        "1048576",
+        "--pbkdf-parallel",
+        "4",
+        "--iter-time",
+        "2000",
         "--label",
         "LUKS_STATE",
         "--key-file",
@@ -306,12 +336,18 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase /dev/vdz4 /run/recpart/recovery",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 /dev/vdz4 /run/recpart/recovery",
       "program": "cryptsetup",
       "args": [
         "luksAddKey",
         "--key-file",
         "/run/recpart/passphrase",
+        "--pbkdf-memory",
+        "1048576",
+        "--pbkdf-parallel",
+        "4",
+        "--iter-time",
+        "2000",
         "/dev/vdz4",
         "/run/recpart/recovery"
       ],
@@ -342,7 +378,7 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz4 luks-705da28d-416d-4055-a634-c54b9d341367",
+      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz4 luks-d813666f-279d-4719-bcaa-068ce00e3ab7",
       "program": "cryptsetup",
       "args": [
         "open",
@@ -351,7 +387,7 @@
         "--key-file",
         "/run/recpart/passphrase",
         "/dev/vdz4",
-        "luks-705da28d-416d-4055-a634-c54b9d341367"
+        "luks-d813666f-279d-4719-bcaa-068ce00e3ab7"
       ],
       "status": 0,
       "stdout": null,
@@ -360,13 +396,13 @@
     },
     {
       "phase": "format",
-      "command": "mkfs.ext4 -F -L STATE /dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367",
+      "command": "mkfs.ext4 -F -L STATE /dev/mapper/luks-d813666f-279d-4719-bcaa-068ce00e3ab7",
       "program": "mkfs.ext4",
       "args": [
         "-F",
         "-L",
         "STATE",
-        "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367"
+        "/dev/mapper/luks-d813666f-279d-4719-bcaa-068ce00e3ab7"
       ],
       "status": 0,
       "stdout": null,
@@ -375,10 +411,10 @@
     },
     {
       "phase": "mount",
-      "command": "mount /dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37 /mnt",
+      "command": "mount /dev/mapper/luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7 /mnt",
       "program": "mount",
       "args": [
-        "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37",
+        "/dev/mapper/luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7",
         "/mnt"
       ],
       "status": 0,
@@ -403,10 +439,10 @@
     },
     {
       "phase": "mount",
-      "command": "mount /dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367 /mnt/var",
+      "command": "mount /dev/mapper/luks-d813666f-279d-4719-bcaa-068ce00e3ab7 /mnt/var",
       "program": "mount",
       "args": [
-        "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367",
+        "/dev/mapper/luks-d813666f-279d-4719-bcaa-068ce00e3ab7",
         "/mnt/var"
       ],
       "status": 0,
@@ -431,7 +467,7 @@
       "filesystem": "ext4",
       "label": "ROOT_A",
       "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
-      "size_mb": 20480,
+      "size_mb": 12288,
       "mountpoint": "/"
     },
     {
@@ -440,7 +476,7 @@
       "filesystem": "ext4",
       "label": "ROOT_B",
       "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
-      "size_mb": 20480,
+      "size_mb": 12288,
       "mountpoint": "none"
     },
     {
@@ -455,9 +491,9 @@
   ],
   "formatted_devices": [
     "/dev/vdz1",
-    "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37",
-    "/dev/mapper/luks-20501728-714f-4938-9063-62184c5c420b",
-    "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367"
+    "/dev/mapper/luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7",
+    "/dev/mapper/luks-9bb09939-4e68-43ce-a9bb-d0b9857b8234",
+    "/dev/mapper/luks-d813666f-279d-4719-bcaa-068ce00e3ab7"
   ],
   "handoff": {
     "schema_version": 3,
@@ -466,7 +502,7 @@
     "mount_map": [
       {
         "path": "/mnt",
-        "device": "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+        "device": "/dev/mapper/luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7"
       },
       {
         "path": "/mnt/boot",
@@ -474,7 +510,7 @@
       },
       {
         "path": "/mnt/var",
-        "device": "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367"
+        "device": "/dev/mapper/luks-d813666f-279d-4719-bcaa-068ce00e3ab7"
       }
     ],
     "mode_context": {
@@ -488,17 +524,17 @@
       {
         "role": "root_a",
         "partition": "/dev/vdz2",
-        "mapper": "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+        "mapper": "/dev/mapper/luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7"
       },
       {
         "role": "root_b",
         "partition": "/dev/vdz3",
-        "mapper": "/dev/mapper/luks-20501728-714f-4938-9063-62184c5c420b"
+        "mapper": "/dev/mapper/luks-9bb09939-4e68-43ce-a9bb-d0b9857b8234"
       },
       {
         "role": "state",
         "partition": "/dev/vdz4",
-        "mapper": "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367"
+        "mapper": "/dev/mapper/luks-d813666f-279d-4719-bcaa-068ce00e3ab7"
       }
     ],
     "key_file": "/run/recpart/disk.key"
@@ -528,14 +564,14 @@
       "before": null,
       "after": {
         "start_bytes": 1074790400,
-        "size_bytes": 21474836480,
+        "size_bytes": 12884901888,
         "filesystem": "ext4",
         "fs_label": "ROOT_A"
       },
       "role": "root_a",
       "mountpoint": "/",
       "encrypted": true,
-      "part_uuid": "814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+      "part_uuid": "0d30222c-bf3d-405e-b097-2a9e81cf22e7"
     },
     {
       "number": 3,
@@ -543,15 +579,15 @@
       "change": "created",
       "before": null,
       "after": {
-        "start_bytes": 22549626880,
-        "size_bytes": 21474836480,
+        "start_bytes": 13959692288,
+        "size_bytes": 12884901888,
         "filesystem": "ext4",
         "fs_label": "ROOT_B"
       },
       "role": "root_b",
       "mountpoint": null,
       "encrypted": true,
-      "part_uuid": "20501728-714f-4938-9063-62184c5c420b"
+      "part_uuid": "9bb09939-4e68-43ce-a9bb-d0b9857b8234"
     },
     {
       "number": 4,
@@ -559,15 +595,15 @@
       "change": "created",
       "before": null,
       "after": {
-        "start_bytes": 44024463360,
-        "size_bytes": 24693964800,
+        "start_bytes": 26844594176,
+        "size_bytes": 41873833984,
         "filesystem": "ext4",
         "fs_label": "STATE"
       },
       "role": "state",
       "mountpoint": "/var",
       "encrypted": true,
-      "part_uuid": "705da28d-416d-4055-a634-c54b9d341367"
+      "part_uuid": "d813666f-279d-4719-bcaa-068ce00e3ab7"
     }
   ],
   "disk_checks_skipped": false,
@@ -578,17 +614,17 @@
       {
         "role": "root_a",
         "partition": "/dev/vdz2",
-        "mapper": "/dev/mapper/luks-814a8fa1-24cb-4f27-913a-e9ffcb23df37"
+        "mapper": "/dev/mapper/luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7"
       },
       {
         "role": "root_b",
         "partition": "/dev/vdz3",
-        "mapper": "/dev/mapper/luks-20501728-714f-4938-9063-62184c5c420b"
+        "mapper": "/dev/mapper/luks-9bb09939-4e68-43ce-a9bb-d0b9857b8234"
       },
       {
         "role": "state",
         "partition": "/dev/vdz4",
-        "mapper": "/dev/mapper/luks-705da28d-416d-4055-a634-c54b9d341367"
+        "mapper": "/dev/mapper/luks-d813666f-279d-4719-bcaa-068ce00e3ab7"
       }
     ]
   }

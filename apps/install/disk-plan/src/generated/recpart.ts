@@ -208,15 +208,17 @@ export type LayoutRequest = {
 	 */
 	root_size_mb: number | null;
 	/**
-	 * A/B root A partition size in MiB (ab mode only)
+	 * A/B root A partition size in MiB (ab mode only). Omit for the default: 12 GiB,
+	 * less on a disk too small for it, never under 8 GiB. Root B takes the same size.
 	 */
 	root_a_size_mb: number | null;
 	/**
-	 * A/B root B partition size in MiB (ab mode only)
+	 * A/B root B partition size in MiB (ab mode only); root B is a copy of root A, so
+	 * it is always root A's size
 	 */
 	root_b_size_mb: number | null;
 	/**
-	 * A/B state partition size in MiB (ab mode only). Omit to use remaining space.
+	 * A/B state partition size in MiB (ab mode only), at least 8 GiB. Omit to use remaining space.
 	 */
 	state_size_mb: number | null;
 };
@@ -506,15 +508,18 @@ export const TEMPLATE_ROLES = {
 
 /** recpart's size policy, in MiB. */
 export const SIZE_POLICY = {
-	defaultAbRootMb: 20480,
+	abInstalledMb: 6000,
+	abRootStepMb: 256,
+	defaultAbRootMb: 12288,
 	defaultEfiMb: 1024,
 	efiBootFilesMb: { ab: 264, mutable: 136 },
 	minAbRootMb: 8192,
-	minAbStateMb: 4096,
-	minDiskMb: { ab: 46082, mutable: 9218 },
+	minAbStateMb: 8192,
+	minDiskMb: { ab: 25602, mutable: 9218 },
 	minMutableRootMb: 8192,
 	minNewEfiMb: 260,
 	minSwapMb: 64,
+	tableRoomMb: 2,
 } as const;
 
 /** The GPT type GUID of an EFI system partition. */

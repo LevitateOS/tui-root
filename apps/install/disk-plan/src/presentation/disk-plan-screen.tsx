@@ -51,14 +51,17 @@ import {
 import { saveDiskStep } from "../app/install-state";
 import { diskChanged, start, step as advance, tokenFor, type RecoveryKey } from "../machine";
 import { toLayout } from "../domain/layout";
+import { chooseRoot, gib } from "../domain/rootsize";
 import {
 	canApply,
 	diskPath,
+	diskSizeMb,
 	lastFailure,
 	METHODS,
 	page,
 	position,
 	refusals,
+	rootChoice,
 	shownPages,
 	stepState,
 	type DiskChoice,
@@ -73,6 +76,7 @@ import {
 	ENCRYPT_KEYS,
 	ENCRYPT_PICK_KEYS,
 	GLOBAL_KEYS,
+	SIZE_KEYS,
 	KEY_SAVED_KEYS,
 	PICK_FIRST,
 	PICK_KEYS,
@@ -147,6 +151,7 @@ export function DiskPlanScreen({
 		encrypt,
 		pass,
 		method,
+		rootSize,
 		apply,
 		saved,
 		recovery,
@@ -209,13 +214,21 @@ export function DiskPlanScreen({
 		encrypt,
 		passphrase: encrypt ? pass.first : null,
 	};
+	// The erase method's one size, for both A/B roots: what is typed, as recpart is told it.
+	const root =
+		method === "erase" && mode === "ab"
+			? chooseRoot(rootSize, diskSizeMb({ disk, inspect }))
+			: null;
+	const rootMb = root && root.problem === null ? root.mb : null;
 	const manualLayout = method === "edit" && inspected ? toLayout(inspected, editor.edits) : null;
 	const layoutJson = manualLayout ? JSON.stringify(manualLayout) : null;
 	const layoutFile = useMemo(() => (manualLayout ? writeLayout(manualLayout) : null), [layoutJson]);
 	// The mode's template over the whole disk: what erasing leaves, shown beside the
 	// choice and, when erasing, the plan itself.
 	const templatePlan = useRecpartRun<PartitionPlan>(
-		path && reached("disk-use") ? planCommand(path, mode, null, encryptArgs) : null,
+		path && reached("disk-use") && !root?.problem
+			? planCommand(path, mode, null, encryptArgs, rootMb)
+			: null,
 		PLAN_SCHEMA_VERSION,
 		reads,
 	);
@@ -234,7 +247,7 @@ export function DiskPlanScreen({
 	);
 	const dryRun = useRecpartRun<ApplyResult>(
 		path && reached("command-preview") && plan.kind === "ok"
-			? applyCommand(path, mode, layoutFile, planFile, true, encryptArgs)
+			? applyCommand(path, mode, layoutFile, planFile, true, encryptArgs, rootMb)
 			: null,
 		APPLY_SCHEMA_VERSION,
 		reads,
@@ -245,6 +258,7 @@ export function DiskPlanScreen({
 		encrypt,
 		passphrase: encrypt ? { first: pass.first, second: pass.second } : null,
 		method,
+		rootSize,
 		inspect,
 		layout: manualLayout,
 		plan,
@@ -254,9 +268,13 @@ export function DiskPlanScreen({
 		token: tokenFor(machine, planFile),
 		all,
 	};
+	// The size field takes typed digits, like the passphrase fields: only on the Disk use page,
+	// and only while erasing in A/B mode (the one case that has a size to type).
+	const sizing = contentFocus && pageId === "disk-use" && root !== null;
 	const prompting =
 		(editor.prompt !== null && pageId === "partitions") ||
-		(contentFocus && pageId === "encryption" && encrypt);
+		(contentFocus && pageId === "encryption" && encrypt) ||
+		sizing;
 	useEffect(() => {
 		if (focus.isContent && !current.interactive) focus.setPlane("navigation");
 	}, [pageId]);
@@ -266,7 +284,7 @@ export function DiskPlanScreen({
 	const back = () => dispatch({ type: "back", session });
 	const startApply = () => {
 		if (!canApply(session) || applyRun.current || !path) return;
-		const argv = applyCommand(path, mode, layoutFile, planFile, false, encryptArgs);
+		const argv = applyCommand(path, mode, layoutFile, planFile, false, encryptArgs, rootMb);
 		const running = startCommand(argv);
 		applyRun.current = running;
 		dispatch({ type: "apply-started", argv });
@@ -328,7 +346,8 @@ export function DiskPlanScreen({
 				contentFocus &&
 				pageId !== "destructive-confirm" &&
 				pageId !== "partitions" &&
-				pageId !== "encryption",
+				pageId !== "encryption" &&
+				!sizing,
 		},
 	);
 	useKeymap(
@@ -343,6 +362,18 @@ export function DiskPlanScreen({
 		{
 			active: contentFocus && pageId === "encryption" && encrypt,
 			onText: (text) => dispatch({ type: "pass-type", text }),
+		},
+	);
+	useKeymap(
+		SIZE_KEYS,
+		{
+			accept: next,
+			erase: () => dispatch({ type: "root-erase" }),
+			focus: () => focus.togglePlane(),
+		},
+		{
+			active: sizing,
+			onText: (text) => dispatch({ type: "root-type", text }),
 		},
 	);
 	useKeymap(
@@ -418,6 +449,10 @@ export function DiskPlanScreen({
 				inspect={inspect}
 				erasePlan={templatePlan}
 				methods={METHODS as readonly [Method, Method]}
+				root={root}
+				rootText={rootSize}
+				diskMb={diskSizeMb({ disk, inspect })}
+				typing={sizing}
 			/>
 		),
 		partitions: () => (
@@ -447,13 +482,15 @@ export function DiskPlanScreen({
 						editor.keys.filter((b) => editor.prompt || EDITOR_FOOTER.has(b.action))
 					: contentFocus && pageId === "encryption" && encrypt
 						? [...ENCRYPT_KEYS, ...ENCRYPT_PICK_KEYS]
-						: contentFocus
-							? [
-									...CONTENT_KEYS,
-									...(pageId === "target-disk" ? DISK_KEYS : []),
-									...(pageId === "system" || pageId === "disk-use" ? PICK_KEYS : []),
-								]
-							: NAV_KEYS),
+						: sizing
+							? [...SIZE_KEYS, ...ENCRYPT_PICK_KEYS]
+							: contentFocus
+								? [
+										...CONTENT_KEYS,
+										...(pageId === "target-disk" ? DISK_KEYS : []),
+										...(pageId === "system" || pageId === "disk-use" ? PICK_KEYS : []),
+									]
+								: NAV_KEYS),
 		...(prompting || asking
 			? []
 			: GLOBAL_KEYS.filter((b) => b.action !== "failure" || lastFailure(session) !== null)),
@@ -510,6 +547,7 @@ export function DiskPlanScreen({
 						listing: listingState.kind,
 						contentFocus,
 						prompting,
+						sizing,
 						recovery,
 						asking,
 					})}
@@ -596,6 +634,7 @@ function action({
 	listing,
 	contentFocus,
 	prompting,
+	sizing,
 	recovery,
 	asking,
 }: {
@@ -605,6 +644,8 @@ function action({
 	listing: string;
 	contentFocus: boolean;
 	prompting: boolean;
+	/** The Disk use page takes the root size. */
+	sizing: boolean;
 	recovery: RecoveryKey;
 	asking: boolean;
 }): PageAction | PageNote {
@@ -613,6 +654,7 @@ function action({
 			note: "Did you write the recovery key down? y yes, n show the key again.",
 			intent: "warning",
 		};
+	if (sizing) return { label: "Go on", key: "Enter" };
 	if (prompting) return { note: "Enter accepts, Esc cancels." };
 	if (view === "failure-diagnostics") return { note: "F or k goes back to the apply." };
 	if (view === "destructive-confirm")
@@ -654,7 +696,11 @@ function pathValue(id: PageId, session: Session): string {
 		case "encryption":
 			return session.encrypt ? "encrypted" : "plain";
 		case "disk-use":
-			return session.method === "erase" ? "erase all" : "keep some";
+			return session.method === "erase"
+				? rootChoice(session)?.mb != null
+					? `erase, ${gib(rootChoice(session)!.mb!)} roots`
+					: "erase all"
+				: "keep some";
 		case "partitions":
 			return session.layout?.new_table
 				? "new table"

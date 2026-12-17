@@ -13,7 +13,7 @@
 		},
 		{
 			"action": "create",
-			"size_mb": 20480,
+			"size_mb": 12288,
 			"start_mb": 1025,
 			"filesystem": null,
 			"label": null,
@@ -22,7 +22,7 @@
 		},
 		{
 			"action": "create",
-			"size_mb": 20480,
+			"size_mb": 12288,
 			"start_mb": 21505,
 			"filesystem": null,
 			"label": null,

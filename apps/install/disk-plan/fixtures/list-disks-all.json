@@ -84,6 +84,20 @@
       "removable": false,
       "read_only": false,
       "install_medium": false
+    },
+    {
+      "path": "/dev/vdt",
+      "size_bytes": 40000000000,
+      "logical_sector_bytes": 512,
+      "physical_sector_bytes": 512,
+      "model": "Fixture 40 GB SSD",
+      "vendor": "unknown",
+      "serial": "FIXTURE0040",
+      "transport": "virtio",
+      "rotational": false,
+      "removable": false,
+      "read_only": false,
+      "install_medium": false
     }
   ]
 }

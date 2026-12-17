@@ -41,6 +41,10 @@ Each page is laid out as its mock-up in `docs/tui-design` (`check.py app:disk-pl
 - System: A/B and Mutable as the roots each leaves, one sentence each (two roots, or one root with no A/B; recab is in the base of both but runs its A/B parts only on A/B).
 - Disk use: the disk now, then each answer as the disk it leaves (erasing: the template's
   plan; keeping: what is there, with the free space).
+  Erasing in A/B mode has one field, the size of each root (both slots, in GiB): it shows
+  recpart's default (`SIZE_POLICY`, shrunk to fit a small disk) and what is left for `/var`
+  as it is typed, and says what fits when it does not; Enter goes on with the default. The
+  typed size reaches recpart as `--root-a-size-mb`/`--root-b-size-mb`.
 - Partitions: the bar with the selected stretch marked, the table with the selected row as
   a bar, what the layout still needs beside it; the row's actions are the footer's keys.
 - Plan and Confirm: the disk now over the disk after; Plan then lists only what changes.
