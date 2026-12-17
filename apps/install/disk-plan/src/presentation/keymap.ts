@@ -115,7 +115,7 @@ export const CONFIRM_KEYS = [
  * goes back from the second field to the first. Changing the first empties the second. */
 export const ENCRYPT_KEYS = [
 	{ action: "accept", keys: ["enter"], label: "next field" },
-	{ action: "erase", keys: ["backspace", "delete"], label: "erase" },
+	{ action: "erase", keys: ["backspace", "delete"], hint: "Bksp", label: "erase" },
 	{ action: "first", keys: ["S-tab", "escape"], hint: "S-Tab", label: "back" },
 ] as const satisfies Keymap;
 

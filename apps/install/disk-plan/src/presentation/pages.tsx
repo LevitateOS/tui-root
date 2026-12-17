@@ -1,6 +1,7 @@
 import { Box } from "ink";
 import { createContext, useContext, type ReactNode } from "react";
 import {
+	ContentWidth,
 	keyFor,
 	Callout,
 	Commands,
@@ -323,8 +324,8 @@ export function SystemChoice({
 }
 
 /** Masked, so shoulders see nothing: dots for typed characters. */
-function masked(secret: string): string {
-	return secret ? "•".repeat(Math.min(secret.length, 64)) : "(nothing typed yet)";
+function masked(secret: string, room: number): string {
+	return secret ? "•".repeat(Math.min(secret.length, room)) : "(nothing typed yet)";
 }
 
 /** Whether the typed passphrase can go on: long enough and twice the same. */
@@ -333,12 +334,11 @@ export function passphraseProblem(pass: {
 	second: string;
 	at: 1 | 2;
 }): string | null {
-	if (pass.first.length < 8)
-		return "Use at least 8 characters; a sentence of four or five words is easier to type at boot.";
+	if (pass.first.length < 8) return "Use at least 8 characters.";
 	if (pass.first !== pass.second)
 		return pass.at === 2
-			? `The two passphrases differ; press ${keyFor(ENCRYPT_KEYS, "first")} to go back to the first one, or erase this one and type it again.`
-			: "The two passphrases differ; when this one is right, press Enter and type it again.";
+			? `The two differ; ${keyFor(ENCRYPT_KEYS, "first")} goes back.`
+			: "The two differ; Enter, then retype.";
 	return null;
 }
 
@@ -350,41 +350,59 @@ export function EncryptChoice({
 	pass: { first: string; second: string; at: 1 | 2 };
 }): ReactNode {
 	const problem = encrypt ? passphraseProblem(pass) : null;
+	// The dots stay on the row of their label: "Type it again", two spaces and the cursor come first.
+	const width = useContext(ContentWidth);
+	const room = Math.max(8, Math.min(64, width - 17));
+	// On a narrow pane the two answers share a row, so the fields and the problem fit.
+	const narrow = encrypt && width < 50;
 	return (
 		<Page
 			title="Encrypt this disk?"
 			subtitle="A lost or stolen computer that is switched off keeps its data only when encrypted."
 		>
 			<Box flexDirection="column">
-				<ChoiceTitle
-					chosen={encrypt}
-					title="Encrypt"
-					cost="One passphrase at every start"
-					tone="success"
-				/>
-				<UiText intent="dimText">
-					{
-						"Root A, root B and /var each become a locked container (LUKS2). At boot you type one passphrase; a recovery key, shown once at the end, opens the disk if the passphrase is lost."
-					}
-				</UiText>
-				<BlankRow />
-				<ChoiceTitle
-					chosen={!encrypt}
-					title="Leave plain"
-					cost="Anyone holding the disk reads it"
-					tone="warning"
-				/>
-				<BlankRow />
+				{narrow ? (
+					<UiText>● Encrypt ○ Leave plain</UiText>
+				) : (
+					<>
+						<ChoiceTitle
+							chosen={encrypt}
+							title="Encrypt"
+							cost="One passphrase at every start"
+							tone="success"
+						/>
+						{encrypt ? null : (
+							<UiText intent="dimText">
+								{
+									"Root A, root B and /var each become a locked container (LUKS2). At boot you type one passphrase; a recovery key, shown once at the end, opens the disk if the passphrase is lost."
+								}
+							</UiText>
+						)}
+						{encrypt ? null : <BlankRow />}
+						<ChoiceTitle
+							chosen={!encrypt}
+							title="Leave plain"
+							cost="Anyone holding the disk reads it"
+							tone="warning"
+						/>
+						{encrypt ? null : <BlankRow />}
+					</>
+				)}
 			</Box>
 			{encrypt ? (
 				<Box flexDirection="column">
 					<Facts
 						rows={[
-							["Passphrase", masked(pass.first)],
-							["Type it again", pass.at === 2 ? `${masked(pass.second)}▌` : masked(pass.second)],
+							[
+								"Passphrase",
+								pass.at === 1 ? `${masked(pass.first, room)}▌` : masked(pass.first, room),
+							],
+							[
+								"Type it again",
+								pass.at === 2 ? `${masked(pass.second, room)}▌` : masked(pass.second, room),
+							],
 						]}
 					/>
-					<BlankRow />
 					{problem ? (
 						<UiText intent="warning">{problem}</UiText>
 					) : (
@@ -393,8 +411,7 @@ export function EncryptChoice({
 						</UiText>
 					)}
 					<UiText intent="dimText">
-						The passphrase is typed, never shown; if both it and the recovery key are lost, the data
-						is gone.
+						Without the passphrase and the recovery key (shown once at the end), the data is gone.
 					</UiText>
 				</Box>
 			) : (

@@ -184,12 +184,12 @@
 						},
 						{
 							"keys": "correct horse battery staple\r",
-							"expect": "The two passphrases differ; press S-Tab",
+							"expect": "The two differ; S-Tab goes back.",
 							"no_file_holds": "correct horse battery staple"
 						},
 						{
 							"keys": "\\x1b[Z",
-							"expect": "when this one is right, press Enter and type it"
+							"expect": "The two differ; Enter, then retype."
 						},
 						{
 							"keys": "\\x7f\\x7fle\r",
