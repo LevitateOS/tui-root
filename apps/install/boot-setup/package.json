@@ -296,10 +296,12 @@
 						},
 						{
 							"keys": "\\r",
+							"while_running": true,
 							"expect": "Which services start at boot?"
 						},
 						{
 							"keys": "\\r",
+							"while_running": true,
 							"expect": "Waits for recsetup's plan"
 						}
 					]

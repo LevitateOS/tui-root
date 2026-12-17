@@ -1,3 +1,5 @@
+import { useEffect, useLayoutEffect, useState } from "react";
+
 /**
  * Tells a test driver when the app has dealt with everything typed so far.
  *
@@ -9,30 +11,56 @@
  * the page before.
  */
 const ENABLED = process.env.LEVITATE_TUI_IDLE === "1";
-/** The quiet that counts as idle. */
+/** The quiet after which to ask React whether it is done. Longer than Ink's render
+ * throttle (33 ms), so a frame still due is written before the mark. */
 const QUIET_MS = 100;
-/** Then one more wait, longer than Ink's render throttle (33 ms): a frame still due is
- * written first, and work that wakes up meanwhile (a render, a command's result) ends
- * the idle. Timers run in the order they fall due, so a loaded machine only delays it.
- * (React work is seen at its commit: the Profiler in `runApp`.) */
-const SETTLE_MS = 50;
 
 let keys = 0;
 let commands = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let rounds = 0;
+/** The round React was asked in; null once something was typed or drawn since. */
+let asked: number | null = null;
+let ask: ((round: number) => void) | undefined;
 
 function activity(): void {
 	if (!ENABLED) return;
-	if (timer) clearTimeout(timer);
-	timer = setTimeout(check, QUIET_MS);
+	asked = null;
+	clearTimeout(timer);
+	timer = setTimeout(() => {
+		if (!ask) return; // Between two screens; the next one starts its own wait.
+		asked = ++rounds;
+		ask(asked);
+	}, QUIET_MS);
 }
 
-function check(): void {
-	timer = setTimeout(() => {
-		timer = undefined;
+/**
+ * Asks React whether it is done. Quiet alone does not say so: a state change waits in
+ * React's queue until its turn, and when the app was held up (a file written to a busy
+ * disk) the timer is overdue and runs first. So the mark waits for an update of this
+ * component, queued behind every change made before it and committed with or after them.
+ * If the screen changed in that commit, `noteRender` has ended the quiet and it starts
+ * again; the answer to a round asked before that does not count. Sits beside the screen,
+ * outside its Profiler, and draws nothing.
+ */
+function Probe(): null {
+	const [round, setRound] = useState(0);
+	useLayoutEffect(() => {
+		ask = setRound;
+		return () => {
+			ask = undefined;
+		};
+	}, []);
+	useEffect(() => {
+		if (round !== asked) return;
+		asked = null;
 		process.stdout.write(`\x1b]7771;${keys};${commands}\x07`);
-	}, SETTLE_MS);
+	}, [round]);
+	return null;
 }
+
+/** The probe, when a driver asked for marks. */
+export const IdleProbe = ENABLED ? Probe : () => null;
 
 /** A keypress arrived. */
 export function noteKey(): void {
@@ -40,7 +68,7 @@ export function noteKey(): void {
 	activity();
 }
 
-/** React committed, or Ink drew a frame. */
+/** React committed a change of the screen. */
 export function noteRender(): void {
 	activity();
 }
@@ -54,7 +82,7 @@ export function noteCommand(): () => void {
 	};
 }
 
-/** Prints the first mark, once the first screen is up. */
+/** Starts the wait for the first mark, once the first screen is up. */
 export function noteStart(): void {
 	activity();
 }

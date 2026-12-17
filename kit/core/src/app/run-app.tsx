@@ -1,7 +1,7 @@
 import { render } from "ink";
 import { Component, Profiler, type ReactElement, type ReactNode } from "react";
 import { AppProvider } from "./app-provider";
-import { noteRender, noteStart } from "../runtime/idle";
+import { IdleProbe, noteRender, noteStart } from "../runtime/idle";
 import { KeyboardProvider, keymapHelp, type Keymap } from "../runtime/keymap";
 import { detectColorRuntime } from "../theme/colors";
 import type { TuiTheme } from "../theme/tokens";
@@ -164,10 +164,11 @@ export function runApp(spec: AppSpec, argv: readonly string[] = process.argv.sli
 					<Profiler id="idle" onRender={noteRender}>
 						<KeyboardProvider>{screen}</KeyboardProvider>
 					</Profiler>
+					<IdleProbe />
 				</RecordCrash>
 			</AppProvider>,
 			// KeyboardProvider handles Ctrl-C, so a screen's quit binding can refuse it.
-			{ exitOnCtrlC: false, onRender: noteRender },
+			{ exitOnCtrlC: false },
 		);
 		noteStart();
 		exitScreen = () => instance.unmount();
