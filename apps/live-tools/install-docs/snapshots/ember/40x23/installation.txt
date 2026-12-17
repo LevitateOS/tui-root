@@ -7,9 +7,9 @@
     ▄▀    Getting Started, page 2 of
   ▄█▄▄▄   10
 
-  Step-by-step guide to installing
-  EmberOS from the live environment.
-
+  You install EmberOS once, with a
+  guide beside the terminal. After
+  that, your AI can look after it.
 
     Open Boot & Finish        Enter
 

@@ -13,20 +13,20 @@
       A/B Roots
       Variants                   Core Philosophy
       EmberOS                    Q
-      AcornOCI                     What is LevitateOS and why does it exist?
+      AcornOCI                     What is LevitateOS, and why does it exist?
                                  A
-      Rec Tooling          ▸       LevitateOS is an independent operating system for
-                                   daily use, competing directly with Arch Linux. It
-                                   borrows Arch's philosophy (you maintain your own
-                                   packages on a minimal base). Its userland (glibc,
-                                   systemd, coreutils, OpenSSH and the rest of a minimal
-                                   base) is built from Fedora 45 RPM packages instead of
-                                   being compiled, and it keeps two root filesystems, A
-                                   and B: the booted one is locked and changes are made
-                                   in the other.
-                                   Dimension   Arch Linux          LevitateOS
-                                   Target      Power users         Same
-                                   User        seeking control
+      Rec Tooling          ▸       It's a Linux desktop built for your AI to run. We
+                                   didn't want to wait for maintainers to package new
+                                   versions, so we made Recipe, and then an operating
+                                   system around it. Once an AI had administrator rights
+                                   on our computers, we wanted a way back from its
+                                   mistakes. That became Recab, with its two copies of
+                                   the system.
+                                   LevitateOS is an independent operating system for
+                                   daily use. Its userland (glibc, systemd, coreutils,
+                                   OpenSSH and the rest of a minimal base) is built from
+                                   Fedora 45 RPM packages instead of being compiled, and
+                                   it keeps two root filesystems, A and B: the booted one
 
 
 

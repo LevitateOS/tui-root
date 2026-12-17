@@ -61,11 +61,11 @@
 					"steps": [
 						{
 							"keys": "l",
-							"expect": "Step-by-step guide to installing"
+							"expect": "You install LevitateOS once, with a guide beside the"
 						},
 						{
 							"keys": "h",
-							"expect": "Get the LevitateOS live ISO"
+							"expect": "Put LevitateOS on a USB drive"
 						}
 					]
 				},
@@ -96,7 +96,7 @@
 					"steps": [
 						{
 							"keys": "l",
-							"expect": "Step-by-step guide to installing AcornOS"
+							"expect": "You install AcornOS once, with a guide beside the"
 						}
 					]
 				},

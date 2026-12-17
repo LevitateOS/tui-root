@@ -7,12 +7,14 @@
                                  Package Manager, <masked>
    PACKAGE MANAGER
 ▌  ●  CLI Reference
-      Recipe Format              The Recipe CLI uses one engine for OS-building recipes
-      How Recipe keeps a bu…     and user-managed software. It runs each recipe on the
-                                 host when it starts no program and in an isolated Ginux
-      Helpers              ▸     domain otherwise (How Recipe keeps a build contained
-      Architecture         ▸     (/docs/how-recipe-keeps-a-build-contained) explains
-      Rec Tooling          ▸     which), publishes their named outputs, and activates a
+      Recipe Format              These are the commands you and your AI use to install,
+      How Recipe keeps a bu…     update and remove software. The Recipe CLI uses one
+                                 engine for OS-building recipes and user-managed
+      Helpers              ▸     software. It runs each recipe on the host when it starts
+      Architecture         ▸     no program and in an isolated Ginux domain otherwise
+      Rec Tooling          ▸     (How Recipe keeps a build contained
+                                 (/docs/how-recipe-keeps-a-build-contained) explains
+                                 which), publishes their named outputs, and activates a
                                  declared package output unless --no-activate is
                                  selected. See Post-Installation
                                  (/docs/post-installation) for the ripgrep workflow and
@@ -25,8 +27,6 @@
                                  recipe download RECIPE     The download step only:
                                                             fetch the sources and pins
                                                             into the download store.
-                                 recipe build RECIPE        Download what is missing,
-                                                            then build. Does not
 
 
 
