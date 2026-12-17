@@ -44,7 +44,7 @@ import { DOCS, type DocsRef } from "../docs";
 import type { Saved } from "../app/install-state";
 import { commands, MODE_NAME } from "@levitate/docs-content/install";
 import { DISK_CHANGED, type RecoveryKey } from "../machine";
-import { KEY_SAVED_KEYS } from "./keymap";
+import { ENCRYPT_KEYS, KEY_SAVED_KEYS } from "./keymap";
 import {
 	afterBar,
 	afterParts,
@@ -328,10 +328,17 @@ function masked(secret: string): string {
 }
 
 /** Whether the typed passphrase can go on: long enough and twice the same. */
-export function passphraseProblem(pass: { first: string; second: string }): string | null {
+export function passphraseProblem(pass: {
+	first: string;
+	second: string;
+	at: 1 | 2;
+}): string | null {
 	if (pass.first.length < 8)
 		return "Use at least 8 characters; a sentence of four or five words is easier to type at boot.";
-	if (pass.first !== pass.second) return "The two passphrases differ; type the same one twice.";
+	if (pass.first !== pass.second)
+		return pass.at === 2
+			? `The two passphrases differ; press ${keyFor(ENCRYPT_KEYS, "first")} to go back to the first one, or erase this one and type it again.`
+			: "The two passphrases differ; when this one is right, press Enter and type it again.";
 	return null;
 }
 

@@ -166,6 +166,43 @@
 					]
 				},
 				{
+					"name": "passphrase: correct a mistyped first field",
+					"about": "Encryption on: the first passphrase is mistyped and a different one typed again; the page says the two differ and names Shift-Tab; Shift-Tab goes back to the first field, changing it empties the second, both are typed again and the next page opens. The passphrase is in no file meanwhile.",
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Prepare the install disk"
+						},
+						{
+							"keys": "jjj",
+							"expect": "Encrypt this disk?"
+						},
+						{
+							"keys": "\tcorrect horse battery stapel\r",
+							"expect": "(nothing typed yet)▌",
+							"no_file_holds": "correct horse battery stapel"
+						},
+						{
+							"keys": "correct horse battery staple\r",
+							"expect": "The two passphrases differ; press S-Tab",
+							"no_file_holds": "correct horse battery staple"
+						},
+						{
+							"keys": "\\x1b[Z",
+							"expect": "when this one is right, press Enter and type it"
+						},
+						{
+							"keys": "\\x7f\\x7fle\r",
+							"expect": "(nothing typed yet)▌"
+						},
+						{
+							"keys": "correct horse battery staple\r",
+							"expect": "What happens to the disk?",
+							"no_file_holds": "correct horse battery staple"
+						}
+					]
+				},
+				{
 					"name": "root size: the default, then a typed size",
 					"about": "The Disk use page on the empty 64 GiB disk: each A/B root shows its default (12 GiB) and what is left for /var; typing 10 changes both, Enter plans two 10 GiB roots (recpart --root-a-size-mb 10240).",
 					"steps": [

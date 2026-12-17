@@ -160,14 +160,19 @@ export function step(machine: Machine, event: Event): Machine {
 			return { ...machine, encrypt: event.on };
 		case "pass-type": {
 			const pass = { ...machine.pass };
-			if (pass.at === 1) pass.first += event.text;
-			else pass.second += event.text;
+			if (pass.at === 1) {
+				pass.first += event.text;
+				// The second was typed for the old first.
+				pass.second = "";
+			} else pass.second += event.text;
 			return { ...machine, pass };
 		}
 		case "pass-erase": {
 			const pass = { ...machine.pass };
-			if (pass.at === 1) pass.first = pass.first.slice(0, -1);
-			else pass.second = pass.second.slice(0, -1);
+			if (pass.at === 1) {
+				pass.first = pass.first.slice(0, -1);
+				pass.second = "";
+			} else pass.second = pass.second.slice(0, -1);
 			return { ...machine, pass };
 		}
 		case "pass-focus":

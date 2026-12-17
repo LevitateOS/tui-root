@@ -353,6 +353,7 @@ export function DiskPlanScreen({
 				else next();
 			},
 			erase: () => dispatch({ type: "pass-erase" }),
+			first: () => dispatch({ type: "pass-focus", at: 1 }),
 		},
 		{
 			active: contentFocus && pageId === "encryption" && encrypt,
@@ -476,7 +477,12 @@ export function DiskPlanScreen({
 					? // The selected row's actions are on the footer, as the keys that do something now.
 						editor.keys.filter((b) => editor.prompt || EDITOR_FOOTER.has(b.action))
 					: contentFocus && pageId === "encryption" && encrypt
-						? [...ENCRYPT_KEYS, ...ENCRYPT_PICK_KEYS]
+						? [
+								...ENCRYPT_KEYS.filter((b) => b.action !== "first" || pass.at === 2).map((b) =>
+									b.action === "accept" && pass.at === 2 ? { ...b, label: "go on" } : b,
+								),
+								...ENCRYPT_PICK_KEYS,
+							]
 						: sizing
 							? [...SIZE_KEYS, ...ENCRYPT_PICK_KEYS]
 							: contentFocus
