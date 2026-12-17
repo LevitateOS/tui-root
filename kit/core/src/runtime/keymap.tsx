@@ -7,6 +7,7 @@ import {
 	type PropsWithChildren,
 	type ReactNode,
 } from "react";
+import { noteKey } from "./idle";
 
 /**
  * One name per keypress, exactly as typed: `q`, `G` (not `g`), `C-c` (never `c`),
@@ -93,6 +94,7 @@ export function KeyboardProvider({ children }: PropsWithChildren): ReactNode {
 	const { exit } = useApp();
 
 	useInput((input, key) => {
+		noteKey();
 		const name = keyName(input, key);
 		const run = (scope: Scope): boolean => {
 			if (name === undefined) return false;

@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { noteCommand } from "../runtime/idle";
 import { errorMessage } from "../utils/strings";
 
 export type CommandResult = {
@@ -70,6 +71,8 @@ export function startCommand(
 			new Response(proc.stderr).text(),
 			proc.exited,
 		]).then(([stdout, stderr, exitCode]) => done(exitCode, stdout, stderr));
+		const ended = noteCommand();
+		result.then(ended, ended);
 		return { result, kill: () => proc.kill() };
 	} catch (error) {
 		return { result: Promise.resolve(done(null, "", errorMessage(error))), kill: () => {} };
