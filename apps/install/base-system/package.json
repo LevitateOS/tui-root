@@ -44,7 +44,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-base-system-story/state.json"
+						"INSTALL_STATE": "{tmp}/state.json"
 					},
 					"steps": [
 						{
@@ -96,7 +96,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-base-system-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECSTRAP_FIXTURE_PACE": "1"
 					},
 					"steps": [
@@ -122,7 +122,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-base-system-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECSTRAP_FIXTURE": "not-empty"
 					},
 					"steps": [
@@ -144,7 +144,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-base-system-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECSTRAP_FIXTURE": "copy-fails"
 					},
 					"steps": [
@@ -174,7 +174,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-base-system-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECFSTAB_FIXTURE": "conflict"
 					},
 					"steps": [
@@ -212,7 +212,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-base-system-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECFSTAB_FIXTURE": "no-esp"
 					},
 					"steps": [
@@ -238,7 +238,7 @@
 					"name": "no target",
 					"about": "Started before the disk step and without --target: the overview says where the target comes from, and nothing runs.",
 					"env": {
-						"INSTALL_STATE": "/tmp/install-base-system-story/none.json"
+						"INSTALL_STATE": "{tmp}/none.json"
 					},
 					"steps": [
 						{

@@ -48,7 +48,7 @@
 						"/dev/vda3"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"BOOT_SETUP_CMDLINE": "fixtures/cmdline-serial"
 					},
 					"steps": [
@@ -137,7 +137,7 @@
 					"name": "no disk step",
 					"about": "Started before the disk step and without device flags: it says where the devices come from, and nothing runs.",
 					"env": {
-						"INSTALL_STATE": "/tmp/install-boot-setup-story/none.json"
+						"INSTALL_STATE": "{tmp}/none.json"
 					},
 					"steps": [
 						{
@@ -161,7 +161,7 @@
 						"/dev/nvme0n1p3"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECSETUP_FIXTURE": "slot-b-refused"
 					},
 					"steps": [
@@ -211,8 +211,8 @@
 						"/dev/vda3"
 					],
 					"env": {
-						"INSTALL_LOG_DIR": "/tmp/bs-log",
-						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json",
+						"INSTALL_LOG_DIR": "{tmp}/log",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECSETUP_FIXTURE": "copy-fails"
 					},
 					"steps": [
@@ -237,7 +237,7 @@
 						},
 						{
 							"keys": "",
-							"expect": "/tmp/bs-log/boot-setup.log"
+							"expect": "{tmp}/log/boot-setup.log"
 						},
 						{
 							"keys": "\\r",
@@ -255,7 +255,7 @@
 						"/dev/vda2"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json"
+						"INSTALL_STATE": "{tmp}/state.json"
 					},
 					"steps": [
 						{
@@ -287,7 +287,7 @@
 						"/dev/vda3"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-boot-setup-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECSETUP_FIXTURE_PLAN_SECONDS": "30"
 					},
 					"steps": [

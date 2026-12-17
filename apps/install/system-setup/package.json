@@ -43,7 +43,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"OS_RELEASE": "fixtures/os-release-levitate"
 					},
 					"steps": [
@@ -148,7 +148,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json"
+						"INSTALL_STATE": "{tmp}/state.json"
 					},
 					"steps": [
 						{
@@ -188,7 +188,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json"
+						"INSTALL_STATE": "{tmp}/state.json"
 					},
 					"steps": [
 						{
@@ -232,7 +232,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json"
+						"INSTALL_STATE": "{tmp}/state.json"
 					},
 					"steps": [
 						{
@@ -276,7 +276,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json"
+						"INSTALL_STATE": "{tmp}/state.json"
 					},
 					"steps": [
 						{
@@ -324,8 +324,8 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_LOG_DIR": "/tmp/ss-log",
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json",
+						"INSTALL_LOG_DIR": "{tmp}/log",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECSETUP_FIXTURE": "apply-fails"
 					},
 					"steps": [
@@ -394,7 +394,7 @@
 						},
 						{
 							"keys": "",
-							"expect": "/tmp/ss-log/system-setup.log"
+							"expect": "{tmp}/log/system-setup.log"
 						}
 					]
 				},
@@ -406,7 +406,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"LOADKEYS_FIXTURE": "fails"
 					},
 					"steps": [
@@ -439,7 +439,7 @@
 						"fixtures/target"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json"
+						"INSTALL_STATE": "{tmp}/state.json"
 					},
 					"steps": [
 						{
@@ -479,7 +479,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECSETUP_FIXTURE": "no-system"
 					},
 					"steps": [
@@ -496,7 +496,7 @@
 					"name": "no target",
 					"about": "Started before the disk step and without --target: the overview says where the target comes from, and nothing runs.",
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/none.json"
+						"INSTALL_STATE": "{tmp}/none.json"
 					},
 					"steps": [
 						{
@@ -512,7 +512,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"OS_RELEASE": "fixtures/os-release-acorn"
 					},
 					"steps": [
@@ -533,7 +533,7 @@
 						"/mnt"
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-system-setup-story/state.json",
+						"INSTALL_STATE": "{tmp}/state.json",
 						"RECSETUP_FLAVOUR": "desktop"
 					},
 					"steps": [

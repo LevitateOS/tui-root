@@ -112,11 +112,11 @@
 						},
 						{
 							"keys": "",
-							"expect": "Saved for the next install steps in /tmp/install-disk-plan-story/state.json."
+							"expect": "Saved for the next install steps in {tmp}/state.json."
 						}
 					],
 					"env": {
-						"INSTALL_STATE": "/tmp/install-disk-plan-story/state.json"
+						"INSTALL_STATE": "{tmp}/state.json"
 					}
 				},
 				{
@@ -310,7 +310,7 @@
 					"name": "recovery key: leaving asks first",
 					"about": "Encrypted install, to the Done page: the recovery key is shown once. q, Esc and Ctrl-C there (and the step keys) ask whether it was written down instead of leaving; n shows the key again, y goes on.",
 					"env": {
-						"INSTALL_STATE": "/tmp/install-disk-plan-recovery-story/state.json"
+						"INSTALL_STATE": "{tmp}/state.json"
 					},
 					"steps": [
 						{

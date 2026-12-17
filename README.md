@@ -11,7 +11,7 @@ There is no menu in front of the shell. Each live console starts the install scr
 - **Apps:** root workspace members under `tools/tui/apps/`. Each declares itself once in its `package.json`: the `bin` entry gives its name and entry file, `description` is its one-line summary, and a `levitate` block lists the Rust tools it runs and its `inspect` arguments, stand-ins and stories. Each app's README says what it is for.
 - **Kit:** `tools/tui/kit/core` (generic runtime, components, theme), and `tools/tui/kit/install-state` (the state file the install apps share).
 - **Commands:** `cargo xtask tui list` lists the apps; `cargo xtask tui --help`, `cargo xtask inspect --help` and `cargo xtask check --help` are the reference for running, rendering and checking them.
-- **Stand-ins and stories:** headless runs use the stand-ins named by an app's `levitate.inspect.path` (`fixtures/`) instead of real tools; a story is a named state declared in `levitate.inspect.stories`.
+- **Stand-ins and stories:** headless runs use the stand-ins named by an app's `levitate.inspect.path` (`fixtures/`) instead of real tools; a story is a named state declared in `levitate.inspect.stories`. Each run of a story has a new folder of its own, also its `TMPDIR`: write `{tmp}` for it, never a fixed path under `/tmp`.
 - **JavaScript workspace:** every package is a member of the root workspace (`package.json`, `bun.lock`); lint and format use the root `.oxlintrc.json` and `.oxfmtrc.json`.
 
 ## Licence
