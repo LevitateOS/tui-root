@@ -308,7 +308,7 @@
 				},
 				{
 					"name": "recovery key: leaving asks first",
-					"about": "Encrypted install, to the Done page: the recovery key is shown once. q, Esc and Ctrl-C there (and the step keys) ask whether it was written down instead of leaving; n shows the key again, y goes on.",
+					"about": "Encrypted install, to the Done page: the recovery key is shown once. q, Esc and Ctrl-C there (and the step keys) ask whether it was written down instead of leaving; n shows the key again, y goes on. The passphrase is in no file once the dry run has ended, nor after the apply, however often the screen is drawn.",
 					"env": {
 						"INSTALL_STATE": "{tmp}/state.json"
 					},
@@ -347,7 +347,8 @@
 						},
 						{
 							"keys": "j",
-							"expect": "✓ recpart would apply to this disk"
+							"expect": "✓ recpart would apply to this disk",
+							"no_file_holds": "correct horse battery staple"
 						},
 						{
 							"keys": "j",
@@ -359,11 +360,13 @@
 						},
 						{
 							"keys": "\r",
-							"expect": "Apply completed"
+							"expect": "Apply completed",
+							"no_file_holds": "correct horse battery staple"
 						},
 						{
 							"keys": "j",
-							"expect": "cbdefghi jklnrtuv vutrnlkj ihgfedbc"
+							"expect": "cbdefghi jklnrtuv vutrnlkj ihgfedbc",
+							"no_file_holds": "correct horse battery staple"
 						},
 						{
 							"keys": "q",
@@ -391,11 +394,13 @@
 						},
 						{
 							"keys": "y",
-							"expect": "Apply completed"
+							"expect": "Apply completed",
+							"no_file_holds": "correct horse battery staple"
 						},
 						{
 							"keys": "j",
-							"expect": "You confirmed that you wrote the recovery key down. It is not shown again."
+							"expect": "You confirmed that you wrote the recovery key down. It is not shown again.",
+							"no_file_holds": "correct horse battery staple"
 						}
 					]
 				},
@@ -510,6 +515,56 @@
 						{
 							"keys": "",
 							"expect": "·   ·   ·   ·   ·   ·   ·    locked"
+						}
+					]
+				},
+				{
+					"name": "passphrase: in no file after a refused apply",
+					"about": "Encrypted install whose apply recpart refuses (E023), then read again up to the next apply: every command finds the passphrase in its file (the stand-in checks it), and after each the file is gone, also when the pages are drawn again or the disks read again.",
+					"env": {
+						"INSTALL_STATE": "{tmp}/state.json",
+						"RECPART_FIXTURE_APPLY": "changed"
+					},
+					"steps": [
+						{
+							"keys": "jjj\tcorrect horse battery staple\\rcorrect horse battery staple\\r",
+							"expect": "What happens to the disk?",
+							"no_file_holds": "correct horse battery staple"
+						},
+						{
+							"keys": "\\rjjj",
+							"expect": "Write to the disk?",
+							"no_file_holds": "correct horse battery staple"
+						},
+						{
+							"keys": "DESTROY\\r",
+							"expect": "Apply failed",
+							"no_file_holds": "correct horse battery staple"
+						},
+						{
+							"keys": "j",
+							"expect": "Nothing was written: the disk changed since you reviewed it",
+							"no_file_holds": "correct horse battery staple"
+						},
+						{
+							"keys": "k",
+							"expect": "The apply stopped",
+							"no_file_holds": "correct horse battery staple"
+						},
+						{
+							"keys": "R",
+							"expect": "Which disk?",
+							"no_file_holds": "correct horse battery staple"
+						},
+						{
+							"keys": "jjjjjjj",
+							"expect": "Write to the disk?",
+							"no_file_holds": "correct horse battery staple"
+						},
+						{
+							"keys": "DESTROY\\r",
+							"expect": "Apply failed",
+							"no_file_holds": "correct horse battery staple"
 						}
 					]
 				},

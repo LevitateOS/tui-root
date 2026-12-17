@@ -70,7 +70,7 @@ export type { RichTextRun } from "./utils/runs";
 export { keyFor, movesBack, useKeymap } from "./runtime/keymap";
 export type { Keymap } from "./runtime/keymap";
 export { runApp, UsageError } from "./app/run-app";
-export { runDir } from "./app/run-dir";
+export { atEnd, runDir } from "./app/run-dir";
 export type { Args } from "./app/run-app";
 export {
 	describeTerminalRun,

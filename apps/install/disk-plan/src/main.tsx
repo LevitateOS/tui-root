@@ -3,6 +3,7 @@ import manifest from "../package.json";
 import { brandOf, distroOfOsRelease } from "@levitate/docs-content/brand";
 import { brandTheme, readOsRelease, runApp } from "@levitate/tui-kit";
 import { DEFAULT_INSTALL_MODE, INSTALL_MODES, type InstallMode } from "./generated/recpart";
+import { removePassphraseFile } from "./app/passphrase-file";
 import { DiskPlanScreen } from "./presentation/disk-plan-screen";
 import {
 	CONFIRM_KEYS,
@@ -60,11 +61,15 @@ runApp({
 			keymap: KEY_SAVED_KEYS,
 		},
 	],
-	run: (args) => (
-		<DiskPlanScreen
-			disk={typeof args.disk === "string" ? args.disk : ""}
-			mode={(args.mode as InstallMode | undefined) ?? DEFAULT_INSTALL_MODE}
-			all={args.all === true}
-		/>
-	),
+	run: (args) => {
+		// What a killed run left.
+		removePassphraseFile();
+		return (
+			<DiskPlanScreen
+				disk={typeof args.disk === "string" ? args.disk : ""}
+				mode={(args.mode as InstallMode | undefined) ?? DEFAULT_INSTALL_MODE}
+				all={args.all === true}
+			/>
+		);
+	},
 });

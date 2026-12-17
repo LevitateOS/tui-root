@@ -9,7 +9,6 @@ import {
 	PAGE_SCROLL_KEYS,
 	shortDevice,
 	StepPath,
-	startCommand,
 	textStatusSegment,
 	useAsyncTask,
 	useFocusPlane,
@@ -41,13 +40,12 @@ import {
 	inspectCommand,
 	listDisks,
 	planCommand,
-	removePassphraseFile,
 	resolveDiskPath,
 	toRun,
 	writeDocument,
 	writeLayout,
-	type EncryptArgs,
 } from "../app/plan-runner";
+import { startRecpart } from "../app/passphrase-file";
 import { saveDiskStep } from "../app/install-state";
 import { diskChanged, start, step as advance, tokenFor, type RecoveryKey } from "../machine";
 import { toLayout } from "../domain/layout";
@@ -208,12 +206,8 @@ export function DiskPlanScreen({
 		next: () => next(),
 		back: () => back(),
 	});
-	// The encryption arguments every plan, dry run and apply carries: the
-	// typed passphrase reaches recpart only through its file.
-	const encryptArgs: EncryptArgs = {
-		encrypt,
-		passphrase: encrypt ? pass.first : null,
-	};
+	// What the file every plan, dry run and apply reads holds while it runs.
+	const passphrase = encrypt ? pass.first : null;
 	// The erase method's one size, for both A/B roots: what is typed, as recpart is told it.
 	const root =
 		method === "erase" && mode === "ab"
@@ -227,17 +221,19 @@ export function DiskPlanScreen({
 	// choice and, when erasing, the plan itself.
 	const templatePlan = useRecpartRun<PartitionPlan>(
 		path && reached("disk-use") && !root?.problem
-			? planCommand(path, mode, null, encryptArgs, rootMb)
+			? planCommand(path, mode, null, encrypt, rootMb)
 			: null,
 		PLAN_SCHEMA_VERSION,
 		reads,
+		passphrase,
 	);
 	const editedPlan = useRecpartRun<PartitionPlan>(
 		path && method === "edit" && reached("partitions") && layoutFile
-			? planCommand(path, mode, layoutFile, encryptArgs)
+			? planCommand(path, mode, layoutFile, encrypt)
 			: null,
 		PLAN_SCHEMA_VERSION,
 		reads,
+		passphrase,
 	);
 	const plan = method === "edit" ? editedPlan : templatePlan;
 	// The plan as reviewed: apply must find the disk giving exactly this plan.
@@ -247,10 +243,11 @@ export function DiskPlanScreen({
 	);
 	const dryRun = useRecpartRun<ApplyResult>(
 		path && reached("command-preview") && plan.kind === "ok"
-			? applyCommand(path, mode, layoutFile, planFile, true, encryptArgs, rootMb)
+			? applyCommand(path, mode, layoutFile, planFile, true, encrypt, rootMb)
 			: null,
 		APPLY_SCHEMA_VERSION,
 		reads,
+		passphrase,
 	);
 	const session: Session = {
 		disk,
@@ -284,14 +281,12 @@ export function DiskPlanScreen({
 	const back = () => dispatch({ type: "back", session });
 	const startApply = () => {
 		if (!canApply(session) || applyRun.current || !path) return;
-		const argv = applyCommand(path, mode, layoutFile, planFile, false, encryptArgs, rootMb);
-		const running = startCommand(argv);
+		const argv = applyCommand(path, mode, layoutFile, planFile, false, encrypt, rootMb);
+		const running = startRecpart(argv, passphrase);
 		applyRun.current = running;
 		dispatch({ type: "apply-started", argv });
 		void running.result.then((result) => {
 			const applied = toRun<ApplyResult>(result, APPLY_SCHEMA_VERSION);
-			// The passphrase file goes as soon as apply returns, success or failure.
-			removePassphraseFile();
 			// A refused apply wrote nothing; after reading again, another may start.
 			if (diskChanged(applied)) applyRun.current = null;
 			dispatch({

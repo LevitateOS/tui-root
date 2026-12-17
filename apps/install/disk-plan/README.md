@@ -10,6 +10,8 @@ the handoff. You type `disk-plan` in the live terminal; it is an alternative to 
   branch after the apply, and how the rail marks each step.
 - `src/app/plan-runner.ts`: the recpart command lines and reading recpart's documents
   (with the generated `readRecpartOutput`).
+- `src/app/passphrase-file.ts`: the typed passphrase's file, there only while a recpart
+  command that reads it runs, and what starts such a command.
 - `src/presentation/use-recpart.ts`: runs recpart for a page; `pages.tsx`: one component
   per page, each opening with the kit's `Heading` (the step's number, or a tick or warning
   where the page says how it ended); `pictures.tsx`: the parts the kit does not carry (the

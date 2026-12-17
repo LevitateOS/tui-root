@@ -26,12 +26,14 @@ layout=
 root=
 dry=0
 encrypt=0
+passphrase_file=
 prev=
 for arg in "$@"; do
 	case "$prev" in
 	--mode) mode=$arg ;;
 	--disk) disk=${arg##*/} ;;
 	--root-a-size-mb) root=$arg ;;
+	--passphrase-file) passphrase_file=$arg ;;
 	--layout)
 		layout=$(basename "$arg" .json)
 		layout_file=$arg
@@ -41,6 +43,20 @@ for arg in "$@"; do
 	[ "$arg" = --encrypt ] && encrypt=1
 	prev=$arg
 done
+if [ -n "$passphrase_file" ]; then
+	# As the real one it needs the file, and the passphrase may be nowhere else.
+	passphrase=$(cat "$passphrase_file") || exit 24
+	[ "$(stat -c %a "$passphrase_file")" = 600 ] || {
+		echo "fixture recpart: others can read $passphrase_file" >&2
+		exit 24
+	}
+	case "$* $(env)" in
+	*"$passphrase"*)
+		echo "fixture recpart: the passphrase is in the arguments or the environment" >&2
+		exit 24
+		;;
+	esac
+fi
 if [ -n "$layout" ]; then
 	key=$layout
 	[ "$encrypt" = 1 ] && key="$key-encrypted"
