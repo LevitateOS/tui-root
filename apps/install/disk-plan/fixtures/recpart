@@ -27,6 +27,7 @@ root=
 dry=0
 encrypt=0
 passphrase_file=
+has_inventory=0
 prev=
 for arg in "$@"; do
 	case "$prev" in
@@ -41,6 +42,9 @@ for arg in "$@"; do
 	esac
 	[ "$arg" = --dry-run ] && dry=1
 	[ "$arg" = --encrypt ] && encrypt=1
+	case "$arg" in
+	--inventory | --inventory=*) has_inventory=1 ;;
+	esac
 	prev=$arg
 done
 if [ -n "$passphrase_file" ]; then
@@ -70,7 +74,8 @@ if [ -n "$layout" ]; then
 		done
 		live=${RECPART_FIXTURE_LIVE:-${LEVITATE_REAL_TOOLS:+$LEVITATE_REAL_TOOLS/recpart}}
 		if [ "$key" = "$layout" ] && [ -n "$live" ] && [ "$1" != apply -o "$dry" = 1 ]; then
-			exec "$live" "$@" --inventory "$dir/inspect-$disk.json"
+			[ "$has_inventory" = 1 ] || set -- "$@" --inventory "$dir/inspect-$disk.json"
+			exec "$live" "$@"
 		fi
 	fi
 elif [ "$disk" = vdz ]; then
