@@ -31,6 +31,7 @@ export function planCommand(
 	layout: string | null,
 	encrypt: boolean,
 	rootMb: number | null = null,
+	inventory: string | null = null,
 ): string[] {
 	return [
 		"recpart",
@@ -40,6 +41,7 @@ export function planCommand(
 		"--mode",
 		mode,
 		...layoutArgs(layout),
+		...(inventory ? ["--inventory", inventory] : []),
 		...rootArgs(rootMb),
 		...encryptArgs(encrypt),
 		"--json",
@@ -57,6 +59,7 @@ export function applyCommand(
 	dryRun: boolean,
 	encrypt: boolean,
 	rootMb: number | null = null,
+	inventory: string | null = null,
 ): string[] {
 	return [
 		"recpart",
@@ -66,6 +69,7 @@ export function applyCommand(
 		"--mode",
 		mode,
 		...layoutArgs(layout),
+		...(dryRun && inventory ? ["--inventory", inventory] : []),
 		...rootArgs(rootMb),
 		...(expected ? ["--expect", expected] : []),
 		...encryptArgs(encrypt),
@@ -101,7 +105,7 @@ export function writeLayout(layout: ManualLayout): string {
 
 /** Writes `value` as JSON to this run's temporary directory (removed when it ends), named by
  * its content, and returns the path: an explicit layout, or the plan apply must match. */
-export function writeDocument(kind: "layout" | "plan", value: unknown): string {
+export function writeDocument(kind: "layout" | "plan" | "inventory", value: unknown): string {
 	const text = `${JSON.stringify(value, null, "\t")}\n`;
 	const path = join(runDir("disk-plan"), `${kind}-${Bun.hash(text).toString(16)}.json`);
 	writeFileSync(path, text);

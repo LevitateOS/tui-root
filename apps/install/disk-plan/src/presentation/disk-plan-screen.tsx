@@ -217,11 +217,15 @@ export function DiskPlanScreen({
 	const manualLayout = method === "edit" && inspected ? toLayout(inspected, editor.edits) : null;
 	const layoutJson = manualLayout ? JSON.stringify(manualLayout) : null;
 	const layoutFile = useMemo(() => (manualLayout ? writeLayout(manualLayout) : null), [layoutJson]);
+	const inventoryFile = useMemo(
+		() => (inspected ? writeDocument("inventory", inspected) : null),
+		[inspected],
+	);
 	// The mode's template over the whole disk: what erasing leaves, shown beside the
 	// choice and, when erasing, the plan itself.
 	const templatePlan = useRecpartRun<PartitionPlan>(
 		path && reached("disk-use") && !root?.problem
-			? planCommand(path, mode, null, encrypt, rootMb)
+			? planCommand(path, mode, null, encrypt, rootMb, inventoryFile)
 			: null,
 		PLAN_SCHEMA_VERSION,
 		reads,
@@ -229,7 +233,7 @@ export function DiskPlanScreen({
 	);
 	const editedPlan = useRecpartRun<PartitionPlan>(
 		path && method === "edit" && reached("partitions") && layoutFile
-			? planCommand(path, mode, layoutFile, encrypt)
+			? planCommand(path, mode, layoutFile, encrypt, null, inventoryFile)
 			: null,
 		PLAN_SCHEMA_VERSION,
 		reads,
@@ -243,7 +247,7 @@ export function DiskPlanScreen({
 	);
 	const dryRun = useRecpartRun<ApplyResult>(
 		path && reached("command-preview") && plan.kind === "ok"
-			? applyCommand(path, mode, layoutFile, planFile, true, encrypt, rootMb)
+			? applyCommand(path, mode, layoutFile, planFile, true, encrypt, rootMb, inventoryFile)
 			: null,
 		APPLY_SCHEMA_VERSION,
 		reads,

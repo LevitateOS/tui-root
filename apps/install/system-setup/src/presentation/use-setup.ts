@@ -90,27 +90,30 @@ function defaultHostname(system: TargetInfo): string {
 }
 
 /**
- * Which character of a refused name is the fault, asked of recsetup and not worked out
- * here: the first character whose replacement by a letter makes recsetup take the name.
- * Null when no one character does (several are wrong, or the name is too long).
+ * Which character of a refused name is the fault: the first character whose
+ * replacement by a letter makes the name valid, computed locally without
+ * spawning up to 64 concurrent `recsetup plan` subprocesses.
  */
+function validName(field: "hostname" | "user", text: string): boolean {
+	if (field === "hostname") {
+		return text.length >= 1 && text.length <= 63 && /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i.test(text);
+	}
+	return text.length >= 1 && text.length <= 32 && /^[a-z_][a-z0-9_-]*$/.test(text);
+}
+
 async function faultAt(
-	target: string,
+	_target: string,
 	field: "hostname" | "user",
 	text: string,
 ): Promise<number | null> {
 	const chars = [...text];
-	if (chars.length > 64) return null;
-	const accepted = await Promise.all(
-		chars.map(async (char, i) => {
-			if (char === "a") return false;
-			const fixed = chars.map((c, j) => (j === i ? "a" : c)).join("");
-			const result = await runCommand(planCommand(target, { [field]: fixed }));
-			return result.exitCode === 0;
-		}),
-	);
-	const at = accepted.indexOf(true);
-	return at < 0 ? null : at;
+	if (chars.length === 0 || chars.length > 64) return null;
+	for (let i = 0; i < chars.length; i++) {
+		if (chars[i] === "a") continue;
+		const fixed = chars.map((c, j) => (j === i ? "a" : c)).join("");
+		if (validName(field, fixed)) return i;
+	}
+	return null;
 }
 
 export function useSetup(target: Target | null) {
