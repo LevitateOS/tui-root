@@ -345,7 +345,7 @@ export function DiskPlanScreen({
 				contentFocus &&
 				pageId !== "destructive-confirm" &&
 				pageId !== "partitions" &&
-				pageId !== "encryption" &&
+				!(pageId === "encryption" && encrypt) &&
 				!sizing,
 		},
 	);
@@ -493,7 +493,9 @@ export function DiskPlanScreen({
 								? [
 										...CONTENT_KEYS,
 										...(pageId === "target-disk" ? DISK_KEYS : []),
-										...(pageId === "system" || pageId === "disk-use" ? PICK_KEYS : []),
+										...(pageId === "system" || pageId === "disk-use" || pageId === "encryption"
+											? PICK_KEYS
+											: []),
 									]
 								: NAV_KEYS),
 		...(prompting || asking
