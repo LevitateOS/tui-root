@@ -4,6 +4,7 @@ import {
 	AppShell,
 	ContentWidth,
 	fitFooter,
+	HEADING_ROWS,
 	keymapStatusSegments,
 	PAGE_SCROLL_KEYS,
 	StepPath,
@@ -173,7 +174,11 @@ export function BootScreen({
 		page === "devices" ? (
 			<DevicesPage session={session} targetError={targetError} />
 		) : page === "services" ? (
-			<ServicesPage session={session} selected={service} />
+			<ServicesPage
+				session={session}
+				selected={service}
+				rows={Math.max(2, layout.content.textRows - HEADING_ROWS)}
+			/>
 		) : page === "review" ? (
 			<ReviewPage session={session} options={boot.options} />
 		) : page === "run" ? (
