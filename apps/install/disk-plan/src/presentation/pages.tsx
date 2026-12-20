@@ -9,7 +9,7 @@ import {
 	Facts,
 	formatBytes,
 	Heading,
-	ProgressBar,
+	RunningNow,
 	RunSheet,
 	Section,
 	shortDevice,
@@ -855,7 +855,7 @@ export function ApplyProgress({
 	}
 	return (
 		<Page title="Writing the disk" subtitle="Do not turn the machine off.">
-			<ProgressBar fraction={null} />
+			{apply.kind === "running" ? <RunningNow argv={apply.argv} /> : null}
 			<BlankRow />
 			{dryRun.kind === "ok" ? (
 				<RunSheet steps={sheetSteps(dryRun.value.steps, () => "waiting")} />

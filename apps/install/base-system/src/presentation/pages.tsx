@@ -13,6 +13,7 @@ import {
 	FromTo,
 	Heading,
 	ProgressBar,
+	RunningNow,
 	Section,
 	Table,
 	truncateLine,
@@ -245,7 +246,11 @@ export function CheckPage({ session }: { session: Session }): ReactNode {
 		return (
 			<Box flexDirection="column">
 				{heading}
-				<UiText intent="warning">Checking {target.path}…</UiText>
+				{check.kind === "running" ? (
+					<RunningNow argv={check.argv} note={`Checking ${target.path}…`} />
+				) : (
+					<UiText intent="warning">Checking {target.path}…</UiText>
+				)}
 			</Box>
 		);
 	}
@@ -341,16 +346,17 @@ export function CopyPage({ session, now }: { session: Session; now: number }): R
 					/>
 				</Box>
 				<Box marginTop={1}>
-					<ProgressBar fraction={fraction} />
-				</Box>
-				<Box marginTop={1}>
-					<UiText intent="dimText">
-						{!copy.start
-							? "Mounting the system image and counting its files…"
-							: copy.verifying
-								? "Checking the copied system…"
-								: "Copying…"}
-					</UiText>
+					<RunningNow
+						argv={copy.argv}
+						fraction={fraction}
+						note={
+							!copy.start
+								? "Mounting the system image and counting its files…"
+								: copy.verifying
+									? "Checking the copied system…"
+									: "Copying…"
+						}
+					/>
 				</Box>
 			</Box>
 		);
@@ -490,7 +496,7 @@ export function FstabPage({
 		return (
 			<Box flexDirection="column">
 				{heading}
-				<UiText intent="warning">Reading the mounts under {target?.path}…</UiText>
+				<RunningNow argv={fstab.argv} note={`Reading the mounts under ${target?.path}…`} />
 			</Box>
 		);
 	if (fstab.kind === "failed")

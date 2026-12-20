@@ -280,18 +280,30 @@ export type Column = {
 
 /** A table with a dim header; cells are cut to fit the pane. With `selected` (an index
  * into `rows`), the rows move a column right and the selected one is drawn as a bar in
- * the selection colours across the table's width; `tones` colours rows by intent. */
+ * the selection colours across the table's width; `tones` colours rows by intent.
+ * With `maxRows` (the header included), a longer table shows the rows around `selected`,
+ * so the selected row never leaves the pane. */
 export function Table({
 	columns,
 	rows,
 	selected,
 	tones,
+	maxRows,
 }: {
 	columns: readonly Column[];
 	rows: ReadonlyArray<ReadonlyArray<string>>;
 	selected?: number;
 	tones?: ReadonlyArray<ColorIntent | null>;
+	maxRows?: number;
 }): ReactNode {
+	const fit = maxRows === undefined ? rows.length : Math.max(1, maxRows - 1);
+	const first =
+		rows.length <= fit
+			? 0
+			: Math.min(
+					Math.max(0, (selected ?? 0) - Math.floor(fit / 2)),
+					Math.max(0, rows.length - fit),
+				);
 	const marker = selected === undefined ? 0 : 1;
 	const full = useContext(ContentWidth);
 	const width = full - marker;
@@ -326,7 +338,8 @@ export function Table({
 				{" ".repeat(marker)}
 				{line(columns.map((column) => column.title))}
 			</Text>
-			{rows.map((row, r) => {
+			{rows.slice(first, first + fit).map((row, i) => {
+				const r = first + i;
 				const isSelected = r === selected;
 				const text = line(row);
 				return (
@@ -366,6 +379,32 @@ export function Commands({
 		grid.put(row, 4, part, "highlight");
 	});
 	return <CellRows grid={grid} />;
+}
+
+/** The "please wait" of a command that is running: a bar (`fraction` null: it cannot tell
+ * how far), and what is running right now as a command block. Every install app shows its
+ * running command this way, so they look alike. `note` sits quietly under it. */
+export function RunningNow({
+	argv,
+	fraction = null,
+	note,
+}: {
+	argv: readonly string[];
+	fraction?: number | null;
+	note?: string;
+}): ReactNode {
+	return (
+		<Box flexDirection="column">
+			<ProgressBar fraction={fraction} />
+			<Box marginTop={1} flexDirection="column">
+				<UiText intent="warning" bold>
+					Running now:
+				</UiText>
+				<Commands lines={[argv.join(" ")]} />
+			</Box>
+			{note ? <UiText intent="dimText">{note}</UiText> : null}
+		</Box>
+	);
 }
 
 export type StepStatus = "planned" | "running" | "ok" | "failed";

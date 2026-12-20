@@ -9,6 +9,7 @@ import {
 	ContentWidth,
 	Facts,
 	Heading,
+	RunningNow,
 	Section,
 	StepList,
 	Table,
@@ -218,9 +219,12 @@ export function DevicesPage({
 export function ServicesPage({
 	session,
 	selected,
+	rows,
 }: {
 	session: Session;
 	selected: number;
+	/** The rows the page may use under its heading: the list scrolls to keep its selection. */
+	rows: number;
 }): ReactNode {
 	const { inspect, services } = session;
 	const heading = (
@@ -255,6 +259,7 @@ export function ServicesPage({
 				<Table
 					columns={[{ title: "" }, { title: "Service" }, { title: "Starts", optional: true }]}
 					selected={selected}
+					maxRows={rows}
 					rows={list.map((s) => [
 						enabled.includes(s.name) || services.includes(s.name) ? "[x]" : "[ ]",
 						s.name,
@@ -363,10 +368,13 @@ export function RunPage({ session, now }: { session: Session; now: number }): Re
 		return (
 			<Box flexDirection="column">
 				{heading}
-				<Facts rows={[["Elapsed", formatDuration(now - apply.startedAt)]]} />
-				<UiText intent="dimText">
-					The copy of root A takes some minutes; recsetup reports its steps when it ends.
-				</UiText>
+				<RunningNow
+					argv={apply.argv}
+					note="The copy of root A takes some minutes; recsetup reports its steps when it ends."
+				/>
+				<Box marginTop={1}>
+					<Facts rows={[["Elapsed", formatDuration(now - apply.startedAt)]]} />
+				</Box>
 			</Box>
 		);
 	const result = apply.kind === "ok" ? apply.value : apply.result;
@@ -402,7 +410,7 @@ export function RunPage({ session, now }: { session: Session; now: number }): Re
 				</Callout>
 			))}
 			{verify.kind === "running" ? (
-				<UiText intent="warning">recab verify-installation is checking both roots…</UiText>
+				<RunningNow argv={verify.argv} note="recab is checking both roots…" />
 			) : verify.kind === "failed" ? (
 				<FailureCallout
 					title="recab says the installation is not complete"

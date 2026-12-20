@@ -18,6 +18,7 @@ export {
 	Heading,
 	Panel,
 	ProgressBar,
+	RunningNow,
 	SearchField,
 	Section,
 	StepList,

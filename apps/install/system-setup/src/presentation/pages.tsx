@@ -9,6 +9,7 @@ import {
 	Field,
 	Heading,
 	keyFor,
+	RunningNow,
 	SearchField,
 	Section,
 	tailLines,
@@ -986,12 +987,21 @@ export function ReviewPage({
 			) : null}
 			{plan.kind === "failed" ? (
 				<FailureCallout title="recsetup refuses these answers" failure={plan.failure} />
-			) : view === "commands" || apply.kind === "running" ? (
-				planned ? (
-					<PlanSheet
-						steps={planned.steps}
-						state={() => (apply.kind === "running" ? "running" : "waiting")}
+			) : apply.kind === "running" ? (
+				<Box flexDirection="column">
+					<RunningNow
+						argv={apply.argv}
+						note="recsetup reports each step when it ends; the list below is what it runs."
 					/>
+					{planned ? (
+						<Box marginTop={1}>
+							<PlanSheet steps={planned.steps} state={() => "running"} />
+						</Box>
+					) : null}
+				</Box>
+			) : view === "commands" ? (
+				planned ? (
+					<PlanSheet steps={planned.steps} state={() => "waiting"} />
 				) : (
 					<UiText intent="warning">Working out the commands…</UiText>
 				)
