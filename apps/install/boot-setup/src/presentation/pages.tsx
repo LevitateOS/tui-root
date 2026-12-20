@@ -345,7 +345,7 @@ export function ReviewPage({
 }
 
 export function RunPage({ session, now }: { session: Session; now: number }): ReactNode {
-	const { apply, verify, target } = session;
+	const { apply, verify, target, plan } = session;
 	const heading = (
 		<Heading
 			step={4}
@@ -364,19 +364,29 @@ export function RunPage({ session, now }: { session: Session; now: number }): Re
 				<UiText intent="dimText">Not started. Review the command first; Enter starts it.</UiText>
 			</Box>
 		);
-	if (apply.kind === "running")
+	if (apply.kind === "running") {
+		const current =
+			apply.step && plan.kind === "ok"
+				? plan.value.steps.find((step) => step.index === apply.step!.index)
+				: null;
 		return (
 			<Box flexDirection="column">
 				{heading}
 				<RunningNow
-					argv={apply.argv}
-					note="The copy of root A takes some minutes; recsetup reports its steps when it ends."
+					argv={current ? [current.command] : apply.argv}
+					fraction={apply.step ? (apply.step.index - 1) / apply.step.total : null}
+					note={
+						apply.step
+							? `Step ${apply.step.index} of ${apply.step.total}: ${apply.step.description}`
+							: "The copy of root A takes some minutes; recsetup names each step as it begins."
+					}
 				/>
 				<Box marginTop={1}>
 					<Facts rows={[["Elapsed", formatDuration(now - apply.startedAt)]]} />
 				</Box>
 			</Box>
 		);
+	}
 	const result = apply.kind === "ok" ? apply.value : apply.result;
 	return (
 		<Box flexDirection="column">

@@ -63,7 +63,7 @@ facts() { # device label filesystem
 	printf '{"device":"%s","partuuid":"00000000-0000-4000-8000-00000000000%s","disk":"/dev/vda","size_bytes":21474836480,"gpt_type":"0fc63daf-8483-4772-8e79-3d69d8477de4","filesystem":%s,"label":"%s","probed":true}' "$1" "${1#/dev/vda}" "$fs" "$2"
 }
 r=$root
-steps= index=0
+steps= index=0 descriptions= failed_desc=
 status=planned
 [ "$cmd" = apply ] && status=done
 failing=
@@ -87,6 +87,9 @@ step() { # section description command [is-init]
 		state=failed failed=1
 		extra=",\"exit_status\":1,\"stderr\":\"recab: copying root A to root B failed: No space left on device; run the same recab init again\\n\""
 	fi
+	descriptions="$descriptions$2
+"
+	[ "$state" = failed ] && failed_desc=$2
 	steps="$steps${steps:+,}{\"index\":$index,\"section\":\"$1\",\"description\":\"$2\",\"command\":\"$3\",\"status\":\"$state\"$extra}"
 }
 step machine_id "Initialize this machine's identity" "recchroot $r -- /usr/libexec/recipe-system-setup machine-id"
@@ -109,6 +112,14 @@ if [ "$cmd" = plan ]; then
 	printf '%s\n' "{\"schema_version\":2,\"target\":$target,\"request\":{},\"steps\":[$steps],\"warnings\":[],\"notes\":[],\"password_users\":[],\"boot_check\":$check$progress}"
 	exit 0
 fi
+# apply announces each step it runs on stderr, as recsetup does (also with --json).
+n=0
+printf '%s\n' "$descriptions" | while IFS= read -r d; do
+	[ -z "$d" ] && continue
+	n=$((n + 1))
+	printf 'recsetup: step %s/%s: %s ...\n' "$n" "$index" "$d" >&2
+	[ -n "$failed" ] && [ "$d" = "$failed_desc" ] && break
+done
 sleep "${RECSETUP_FIXTURE_SECONDS:-0}"
 if [ -n "$failed" ]; then
 	printf '%s\n' "{\"schema_version\":1,\"dry_run\":false,\"target\":$target,\"steps\":[$steps],\"warnings\":[],\"notes\":[],\"error\":{\"schema_version\":1,\"code\":\"E023\",\"message\":\"recab failed: copying root A to root B failed: No space left on device\",\"remediation\":\"fix the cause shown in the step's output, then run the plan again; completed steps are reused from installation progress\"}}"

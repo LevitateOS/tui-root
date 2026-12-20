@@ -4,7 +4,7 @@
  * from them. recsetup owns every rule (the root B check, the rules for an unfinished
  * request); this file owns the order of the pages.
  */
-import type { DiskResult, LogSaved } from "@levitate/install-state";
+import type { DiskResult, LogSaved, StepProgress } from "@levitate/install-state";
 import { commands, shellQuote, type InstallMode } from "@levitate/docs-content/install";
 import type { ApplyResult, ErrorPayload, Inspect, Plan, Verified } from "./recsetup";
 
@@ -55,7 +55,7 @@ export type Run<T> =
 /** `recsetup apply`: its result lists the steps even when one failed. */
 export type Apply =
 	| { kind: "idle" }
-	| { kind: "running"; argv: readonly string[]; startedAt: number }
+	| { kind: "running"; argv: readonly string[]; startedAt: number; step: StepProgress | null }
 	| { kind: "ok"; argv: readonly string[]; value: ApplyResult; ms: number }
 	| { kind: "failed"; result: ApplyResult | null; failure: Failure; ms: number };
 

@@ -1,6 +1,7 @@
 /** The screen's state: the system, the answers, the question being asked, and the runs. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { distroByOsId } from "@levitate/docs-content/distros";
+import { parseStepLine } from "@levitate/install-state";
 import { runCommand } from "@levitate/tui-kit";
 import {
 	applyCommand,
@@ -464,9 +465,19 @@ export function useSetup(target: Target | null) {
 			setPrompt(null);
 			const { answers } = session;
 			const argv = applyCommand(target.path, requestOf(answers));
-			update({ apply: { kind: "running", argv } });
-			// The passwords go to recsetup's stdin, never into its arguments.
-			const result = await runCommand(argv, { stdin: passwordLines(answers) });
+			update({ apply: { kind: "running", argv, step: null } });
+			// The passwords go to recsetup's stdin, never into its arguments. recsetup says
+			// on stderr which step it starts.
+			const result = await runCommand(argv, {
+				stdin: passwordLines(answers),
+				onErrLine: (line) => {
+					const step = parseStepLine(line);
+					if (step)
+						setSession((s) =>
+							s.apply.kind === "running" ? { ...s, apply: { ...s.apply, step } } : s,
+						);
+				},
+			});
 			const apply = keepApplyLog(result, toApply(result));
 			const saved =
 				apply.kind === "ok"

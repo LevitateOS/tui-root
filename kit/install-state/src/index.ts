@@ -192,6 +192,16 @@ type LoggedStep = {
 	stderr?: string;
 };
 
+/** The step `recsetup apply` says it is starting: its stderr line
+ * `recsetup: step I/N: DESCRIPTION ...`, printed in every output mode. */
+export type StepProgress = { index: number; total: number; description: string };
+
+/** The step a line of apply's stderr announces; null for any other line. */
+export function parseStepLine(line: string): StepProgress | null {
+	const m = /^recsetup: step (\d+)\/(\d+): (.*?) \.\.\.$/.exec(line.trimEnd());
+	return m ? { index: Number(m[1]), total: Number(m[2]), description: m[3]! } : null;
+}
+
 /**
  * The whole output of a finished `recsetup apply --json`: each step with its command,
  * status, stdout and stderr, then the error that stopped it. Passwords are never in it:

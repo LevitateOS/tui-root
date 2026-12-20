@@ -20,6 +20,9 @@ export type CommandOptions = {
 	/** Called with each line of stdout as it arrives (without the newline); the whole
 	 * stdout is still in the result. */
 	onLine?: (line: string) => void;
+	/** Called with each line of stderr as it arrives (without the newline), for a program
+	 * that reports its progress there; the whole stderr is still in the result. */
+	onErrLine?: (line: string) => void;
 	/** Text for the program's stdin, which is then closed; without it stdin is empty.
 	 * For what must not be an argument, such as passwords. */
 	stdin?: string;
@@ -65,10 +68,10 @@ export function startCommand(
 			stdout: "pipe",
 			stderr: "pipe",
 		});
-		const { onLine } = options;
+		const { onLine, onErrLine } = options;
 		const result = Promise.all([
 			onLine ? readLines(proc.stdout, onLine) : new Response(proc.stdout).text(),
-			new Response(proc.stderr).text(),
+			onErrLine ? readLines(proc.stderr, onErrLine) : new Response(proc.stderr).text(),
 			proc.exited,
 		]).then(([stdout, stderr, exitCode]) => done(exitCode, stdout, stderr));
 		const ended = noteCommand();

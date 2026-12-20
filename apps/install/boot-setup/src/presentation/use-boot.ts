@@ -1,6 +1,7 @@
 /** The screen's state: the target, the services, and the runs so far. */
 import { existsSync } from "node:fs";
 import { useEffect, useRef, useState } from "react";
+import { parseStepLine } from "@levitate/install-state";
 import { runCommand, startCommand } from "@levitate/tui-kit";
 import {
 	applyCommand,
@@ -115,7 +116,7 @@ export function useBoot(target: Target | null, overrides: Overrides) {
 			const argv = applyCommand(target.path, args(session.planned));
 			setNow(Date.now());
 			update({
-				apply: { kind: "running", argv, startedAt: Date.now() },
+				apply: { kind: "running", argv, startedAt: Date.now(), step: null },
 				verify: { kind: "idle" },
 				saved: null,
 			});
@@ -132,7 +133,15 @@ export function useBoot(target: Target | null, overrides: Overrides) {
 			// Recorded before it runs, unverified: an app started again after a crash or a
 			// failure sends the same request, which recsetup resumes.
 			record(false);
-			const result = await startCommand(argv).result;
+			const result = await startCommand(argv, {
+				onErrLine: (line) => {
+					const step = parseStepLine(line);
+					if (step)
+						setSession((s) =>
+							s.apply.kind === "running" ? { ...s, apply: { ...s.apply, step } } : s,
+						);
+				},
+			}).result;
 			const applied = keepApplyLog(result, toApply(result));
 			update({ apply: applied });
 			if (applied.kind !== "ok") return;

@@ -75,7 +75,7 @@ case "$user" in *[!a-z0-9_-]* | [0-9-]*) fail E030 30 "'$user' is not a valid us
 
 status=planned
 [ "$cmd" = apply ] && status=done
-steps= index=0 failed= failmsg=
+steps= index=1 failed= failmsg= descriptions= failed_desc=
 step() { # section description command
 	state=$status
 	stderr="recipe: preparing the user database\\nrecipe: lock /etc/passwd: waiting\\nrecipe: lock /etc/passwd: still waiting\\nrecipe: warning: unused NEEDS.network endpoint example.org:443\\nuseradd: cannot lock /etc/passwd; try again later.\\nError: 1 of 1 steps failed: the user step\\n"
@@ -92,6 +92,9 @@ step() { # section description command
 	[ "$cmd" = apply ] && extra=",\"status\":\"$state\""
 	[ "$state" = done ] && extra="$extra,\"exit_status\":0,\"stdout\":\"\",\"stderr\":\"\""
 	[ "$state" = failed ] && extra="$extra,\"exit_status\":9,\"stdout\":\"\",\"stderr\":\"$stderr\""
+	descriptions="$descriptions$2
+"
+	[ "$state" = failed ] && failed_desc=$2
 	steps="$steps${steps:+,}{\"index\":$index,\"section\":\"$1\",\"description\":\"$2\",\"command\":\"$3\"$extra}"
 	index=$((index + 1))
 }
@@ -125,6 +128,14 @@ if [ "$cmd" = plan ]; then
 	exit 0
 fi
 [ -n "$stdin" ] && cat >/dev/null
+# apply announces each step it runs on stderr, as recsetup does (also with --json).
+total=$((index - 1)) n=0
+printf '%s\n' "$descriptions" | while IFS= read -r d; do
+	[ -z "$d" ] && continue
+	n=$((n + 1))
+	printf 'recsetup: step %s/%s: %s ...\n' "$n" "$total" "$d" >&2
+	[ -n "$failed" ] && [ "$d" = "$failed_desc" ] && break
+done
 if [ -n "$failed" ]; then
 	printf '%s\n' "{\"schema_version\":1,\"dry_run\":false,\"target\":$target,\"steps\":[$steps],\"warnings\":[],\"error\":{\"schema_version\":1,\"code\":\"E022\",\"message\":\"$failmsg\"}}"
 	fail E022 22 "$failmsg" "fix what the step's output says, then apply again"

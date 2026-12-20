@@ -827,6 +827,13 @@ const RECORD_STATE: Record<StepRecord["status"], PathState> = {
 	not_run: "waiting",
 };
 
+/** A step's state while apply runs: before the one it announced is done, after it waits;
+ * before any announcement, all show as running. */
+function stepState(index: number, running: number | undefined): PathState {
+	if (running === undefined) return "running";
+	return index < running ? "done" : index === running ? "running" : "waiting";
+}
+
 /** The plan's commands as a sheet, every one with the state given for its step. */
 function PlanSheet({
 	steps,
@@ -947,6 +954,10 @@ export function ReviewPage({
 					? `Applying to ${target?.path}.${session.inspect.kind === "ok" && session.inspect.value.target.default_set.length > 0 ? " The first step installs the default software through Recipe and takes some minutes." : ""}`
 					: "Nothing has changed yet.";
 	const asking = prompt?.kind === "apply";
+	const runningStep =
+		apply.kind === "running" && apply.step && planned
+			? (planned.steps.find((step) => step.index === apply.step!.index) ?? null)
+			: null;
 	return (
 		<Box flexDirection="column">
 			{heading(subtitle)}
@@ -990,12 +1001,17 @@ export function ReviewPage({
 			) : apply.kind === "running" ? (
 				<Box flexDirection="column">
 					<RunningNow
-						argv={apply.argv}
-						note="recsetup reports each step when it ends; the list below is what it runs."
+						argv={runningStep ? [runningStep.command] : apply.argv}
+						fraction={apply.step ? (apply.step.index - 1) / apply.step.total : null}
+						note={
+							apply.step
+								? `Step ${apply.step.index} of ${apply.step.total}: ${apply.step.description}`
+								: "Starting; recsetup names each step as it begins."
+						}
 					/>
 					{planned ? (
 						<Box marginTop={1}>
-							<PlanSheet steps={planned.steps} state={() => "running"} />
+							<PlanSheet steps={planned.steps} state={(i) => stepState(i + 1, apply.step?.index)} />
 						</Box>
 					) : null}
 				</Box>
