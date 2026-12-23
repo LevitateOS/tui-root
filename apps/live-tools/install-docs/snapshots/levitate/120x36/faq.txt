@@ -20,13 +20,13 @@
                                    versions, so we made Recipe, and then an operating
                                    system around it. Once an AI had administrator rights
                                    on our computers, we wanted a way back from its
-                                   mistakes. That became Recab, with its two copies of
-                                   the system.
+                                   mistakes. That became Recab: the system has two root
+                                   partitions, the AI changes the one that isn't running,
+                                   and you can go back to the one you came from.
                                    LevitateOS is an independent operating system for
                                    daily use. Its userland (glibc, systemd, coreutils,
                                    OpenSSH and the rest of a minimal base) is built from
                                    Fedora 45 RPM packages instead of being compiled, and
-                                   it keeps two root filesystems, A and B: the booted one
 
 
 
