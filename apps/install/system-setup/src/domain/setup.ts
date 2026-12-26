@@ -6,6 +6,8 @@
  */
 import type { DiskResult, LogSaved, StepProgress } from "@levitate/install-state";
 import { bootArgs, commands, DEVICE_PLACEHOLDERS } from "@levitate/docs-content/install";
+import { formatsFor } from "./locale";
+import type { ZonePlaces } from "./zones";
 import type { ApplyResult, Choices, ErrorPayload, Inspect, Plan } from "./recsetup";
 
 /** Where the system is, and where that came from. */
@@ -46,16 +48,28 @@ export type Saved =
 
 /** The questions, in the order they are asked. The keyboard comes first: it is loaded
  * on the live console at once, so the passwords are typed with it. */
-export const FIELDS = ["keymap", "timezone", "locale", "hostname", "root", "user"] as const;
+export const FIELDS = [
+	"keymap",
+	"timezone",
+	"locale",
+	"formats",
+	"hostname",
+	"root",
+	"user",
+] as const;
 export type FieldId = (typeof FIELDS)[number];
 
 /** The questions answered by choosing from a list. */
-export type PickField = "keymap" | "timezone" | "locale";
+export const PICK_FIELDS = ["keymap", "timezone", "locale", "formats"] as const;
+export type PickField = (typeof PICK_FIELDS)[number];
 
 export type Answers = {
 	keymap: string | null;
 	timezone: string | null;
+	/** The language of menus and messages (`LANG`). */
 	locale: string | null;
+	/** The locale that dates, numbers and currency are written in. */
+	formats: string | null;
 	hostname: string | null;
 	/** Null: root gets no password. */
 	rootPassword: string | null;
@@ -72,6 +86,7 @@ export const NO_ANSWERS: Answers = {
 	keymap: null,
 	timezone: null,
 	locale: null,
+	formats: null,
 	hostname: null,
 	rootPassword: null,
 	user: null,
@@ -104,6 +119,7 @@ export const PAGES: Record<PageId, { title: string; short: string }> = {
 	keymap: { title: "Keyboard layout", short: "Keyboard" },
 	timezone: { title: "Time zone", short: "Time zone" },
 	locale: { title: "Language", short: "Language" },
+	formats: { title: "Dates, numbers and currency", short: "Formats" },
 	hostname: { title: "Hostname", short: "Hostname" },
 	root: { title: "Root password", short: "Root password" },
 	user: { title: "User", short: "User" },
@@ -113,6 +129,10 @@ export const PAGES: Record<PageId, { title: string; short: string }> = {
 
 /** The pages that are steps, in order; the rail numbers them. */
 export const STEP_PAGES = [...FIELDS, "review"] as const satisfies readonly PageId[];
+
+export function isPickField(field: FieldId): field is PickField {
+	return (PICK_FIELDS as readonly string[]).includes(field);
+}
 
 export function isField(page: PageId): page is FieldId {
 	return (FIELDS as readonly string[]).includes(page);
@@ -186,16 +206,32 @@ export function options(field: PickField, choices: Choices): string[] {
 		case "timezone":
 			return choices.timezones.map((zone) => zone.name);
 		case "locale":
+		case "formats":
 			return choices.locales.map((locale) => locale.name);
 	}
 }
 
-/** Where a list starts before anything is chosen. */
-export const START_AT: Record<PickField, string> = {
-	keymap: "us",
-	timezone: "UTC",
-	locale: "en_US.UTF-8",
-};
+/** Where a list starts before anything is chosen. The formats follow the country of the
+ * time zone, not the language: English in Amsterdam still suggests the Dutch ones. */
+export function startAt(
+	field: PickField,
+	answers: Answers,
+	choices: Choices,
+	places: ZonePlaces,
+): string {
+	switch (field) {
+		case "keymap":
+			return "us";
+		case "timezone":
+			return "UTC";
+		case "locale":
+			return "en_US.UTF-8";
+		case "formats": {
+			const code = answers.timezone ? (places.get(answers.timezone)?.code ?? null) : null;
+			return formatsFor(answers.locale ?? "en_US.UTF-8", code, options("locale", choices));
+		}
+	}
+}
 
 /**
  * The options that contain `filter` (any case), those where it starts the name or a part
@@ -228,6 +264,7 @@ export function listWindow(
 const SECTION_TITLES: Record<string, string> = {
 	timezone: "Time zone",
 	locale: "Language",
+	formats: "Formats",
 	keymap: "Keyboard",
 	hostname: "Hostname",
 	users: "User",

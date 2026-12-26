@@ -26,7 +26,7 @@ export function inspectCommand(target: string): string[] {
 /** What of the answers recsetup is asked for. A password is never an argument:
  * `--root-password` and `--user` only say whose are set, and apply reads them from stdin. */
 export type Request = Partial<
-	Pick<Answers, "keymap" | "timezone" | "locale" | "hostname" | "user">
+	Pick<Answers, "keymap" | "timezone" | "locale" | "formats" | "hostname" | "user">
 > & {
 	rootPassword?: boolean;
 	/** The user the desktop logs in by itself; null or absent: the login screen asks. */
@@ -40,6 +40,7 @@ export function requestOf(answers: Answers): Request {
 		keymap: answers.keymap,
 		timezone: answers.timezone,
 		locale: answers.locale,
+		formats: answers.formats,
 		hostname: answers.hostname,
 		user: answers.user,
 		rootPassword: answers.rootPassword !== null,
@@ -68,6 +69,7 @@ function requestArgs(request: Request): string[] {
 	return [
 		...(request.timezone ? ["--timezone", request.timezone] : []),
 		...(request.locale ? ["--locale", request.locale] : []),
+		...(request.formats ? ["--formats", request.formats] : []),
 		...(request.keymap ? ["--keymap", request.keymap] : []),
 		...(request.hostname ? ["--hostname", request.hostname] : []),
 		...(request.rootPassword ? ["--root-password"] : []),

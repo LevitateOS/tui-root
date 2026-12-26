@@ -92,7 +92,7 @@ export function answerText(
 }
 
 /**
- * The machine as a card of six lines: empty at the start, filled as the questions are
+ * The machine as a card of a line a question: empty at the start, filled as the questions are
  * answered, whole at the end (then its bar is in the accent). `numbered` puts the key
  * that changes each line before it.
  */
@@ -109,7 +109,8 @@ export function MachineCard({
 	system: string | null;
 	numbered?: boolean;
 }): ReactNode {
-	const grid = new CellGrid(width, 9, "panelBackground");
+	const perColumn = Math.ceil(FIELDS.length / 2);
+	const grid = new CellGrid(width, 3 + perColumn * 2, "panelBackground");
 	const whole = FIELDS.every((field) => answered[field]);
 	grid.fill(0, 0, width, whole ? "accent" : "panelBorder");
 	grid.put(
@@ -126,8 +127,8 @@ export function MachineCard({
 	if (system) putRight(grid, 0, truncateLine(system, width / 2), whole ? "onFill" : "dimText");
 	const column = Math.floor(width / 2);
 	FIELDS.forEach((field, i) => {
-		let x = 2 + Math.floor(i / 3) * column;
-		const row = 2 + (i % 3) * 2;
+		let x = 2 + Math.floor(i / perColumn) * column;
+		const row = 2 + (i % perColumn) * 2;
 		if (numbered) {
 			grid.put(row, x, String(i + 1), "faintText");
 			x += 3;
@@ -257,12 +258,15 @@ export function ZoneCard({
 	return <CellRows grid={grid} />;
 }
 
-/** The language card: how the locale writes today's date, a time and a number. */
+/** A locale's card: for the formats, how it writes today's date, a time and a number;
+ * for the language, only its own name, as the formats are the next question. */
 export function LocaleCard({
 	width,
 	height,
 	formats,
+	languageOnly,
 }: {
+	languageOnly: boolean;
 	width: number;
 	height: number;
 	formats: LocaleFormats;
@@ -279,7 +283,10 @@ export function LocaleCard({
 	);
 	if (region) putRight(grid, 1, region, "dimText");
 	const step = spacing(height);
-	[formats.date, formats.time, formats.number, formats.week].forEach((value, i) => {
+	const lines = languageOnly
+		? [formats.own]
+		: [formats.date, formats.time, formats.number, formats.week];
+	lines.forEach((value, i) => {
 		if (value === null) return;
 		grid.put(3 + i * step, 2, truncateLine(value, width - 4), i === 3 ? "info" : "text");
 	});

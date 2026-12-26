@@ -2,7 +2,7 @@
 	"name": "@levitate/system-setup",
 	"version": "0.1.0",
 	"private": true,
-	"description": "configure the new system with recsetup: keyboard, time zone, language, hostname, root password and a user, reviewed before anything is applied",
+	"description": "configure the new system with recsetup: keyboard, time zone, language, formats, hostname, root password and a user, reviewed before anything is applied",
 	"license": "(MIT OR Apache-2.0)",
 	"bin": {
 		"system-setup": "./src/main.tsx"
@@ -72,6 +72,18 @@
 						},
 						{
 							"keys": "\r",
+							"expect": "Which dates, numbers and currency?"
+						},
+						{
+							"keys": "",
+							"expect": "nl_NL.UTF-8"
+						},
+						{
+							"keys": "",
+							"expect": "Netherlands"
+						},
+						{
+							"keys": "\r",
 							"expect": "levitateos login:"
 						},
 						{
@@ -108,7 +120,7 @@
 						},
 						{
 							"keys": "\r",
-							"expect": "Apply these six answers to /mnt?"
+							"expect": "Apply these seven answers to /mnt?"
 						},
 						{
 							"keys": "y",
@@ -168,6 +180,10 @@
 						},
 						{
 							"keys": "\r",
+							"expect": "Which dates, numbers and currency?"
+						},
+						{
+							"keys": "\r",
 							"expect": "levitateos login:"
 						},
 						{
@@ -205,6 +221,10 @@
 						{
 							"keys": "\r",
 							"expect": "en_US.UTF-8"
+						},
+						{
+							"keys": "\r",
+							"expect": "Which dates, numbers and currency?"
 						},
 						{
 							"keys": "\r",
@@ -252,6 +272,10 @@
 						},
 						{
 							"keys": "\r",
+							"expect": "Which dates, numbers and currency?"
+						},
+						{
+							"keys": "\r",
 							"expect": "levitateos login:"
 						},
 						{
@@ -293,6 +317,10 @@
 						{
 							"keys": "\r",
 							"expect": "en_US.UTF-8"
+						},
+						{
+							"keys": "\r",
+							"expect": "Which dates, numbers and currency?"
 						},
 						{
 							"keys": "\r",
@@ -354,6 +382,10 @@
 						},
 						{
 							"keys": "\r",
+							"expect": "Which dates, numbers and currency?"
+						},
+						{
+							"keys": "\r",
 							"expect": "levitateos login:"
 						},
 						{
@@ -382,7 +414,7 @@
 						},
 						{
 							"keys": "\r",
-							"expect": "Apply these six answers to /mnt?"
+							"expect": "Apply these seven answers to /mnt?"
 						},
 						{
 							"keys": "y",
@@ -554,6 +586,10 @@
 						},
 						{
 							"keys": "\r",
+							"expect": "Which dates, numbers and currency?"
+						},
+						{
+							"keys": "\r",
 							"expect": "levitateos login:"
 						},
 						{
@@ -596,7 +632,7 @@
 				},
 				{
 					"name": "real: the scenario user on the desktop",
-					"about": "The install scenario's --driver ui, with the real recsetup on the desktop medium: the default keyboard, time zone and language, the default hostname, root's password (the one every scenario logs in with), the administrator `scenario` with the throwaway test password (not logged in by itself, no guest session), applied with the default software set, and the setup step saved to the install state file. Never replayed against the stand-ins.",
+					"about": "The install scenario's --driver ui, with the real recsetup on the desktop medium: the default keyboard, time zone, language and formats, the default hostname, root's password (the one every scenario logs in with), the administrator `scenario` with the throwaway test password (not logged in by itself, no guest session), applied with the default software set, and the setup step saved to the install state file. Never replayed against the stand-ins.",
 					"real": true,
 					"steps": [
 						{
@@ -614,6 +650,10 @@
 						{
 							"keys": "\\r",
 							"expect": "Which language?"
+						},
+						{
+							"keys": "\\r",
+							"expect": "Which dates, numbers and currency?"
 						},
 						{
 							"keys": "\\r",

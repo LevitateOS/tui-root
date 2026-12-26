@@ -1,4 +1,5 @@
 import type { Keymap } from "@levitate/tui-kit";
+import { FIELDS } from "../domain/setup";
 
 /** Keys while nothing is being asked. */
 export const MAIN_KEYS = [
@@ -18,8 +19,8 @@ export function reviewKeys(turn: string): Keymap {
 	return [
 		{
 			action: "pick",
-			keys: ["1", "2", "3", "4", "5", "6"],
-			hint: "1-6",
+			keys: FIELDS.map((_, i) => String(i + 1)),
+			hint: `1-${FIELDS.length}`,
 			label: "change an answer",
 		},
 		{ action: "turn", keys: ["space"], label: turn },

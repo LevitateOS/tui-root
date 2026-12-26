@@ -346,6 +346,8 @@ function pathValue(session: Session, id: PageId): string {
 			return answers.timezone?.split("/").at(-1)?.replace(/_/g, " ") ?? "";
 		case "locale":
 			return answers.locale?.split(".")[0] ?? "";
+		case "formats":
+			return answers.formats?.split(".")[0] ?? "";
 		case "root":
 			return answers.rootPassword === null ? "none" : "set";
 		case "user":

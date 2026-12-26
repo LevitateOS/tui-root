@@ -26,7 +26,7 @@ function degrees(coordinates: string): { lat: number; lon: number } | null {
 	return { lat: part(m[1]!, m[2]!, m[3]!, m[4]), lon: part(m[5]!, m[6]!, m[7]!, m[8]) };
 }
 
-/** Every zone the tables place, with its country's name. `zone.tab` names more zones
+/** Every zone the tables place, with its country's code and name. `zone.tab` names more zones
  * (one a country); `zone1970.tab` fills in what it lacks. */
 export function readZonePlaces(root: string): ZonePlaces {
 	const countries = new Map<string, string>();
@@ -42,7 +42,8 @@ export function readZonePlaces(root: string): ZonePlaces {
 			const [codes, coordinates, zone] = line.split("\t");
 			const at = coordinates ? degrees(coordinates) : null;
 			if (!codes || !zone || !at || places.has(zone)) continue;
-			places.set(zone, { ...at, country: countries.get(codes.split(",")[0]!) ?? null });
+			const code = codes.split(",")[0]!;
+			places.set(zone, { ...at, code, country: countries.get(code) ?? null });
 		}
 	}
 	return places;

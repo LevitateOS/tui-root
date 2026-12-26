@@ -1,8 +1,8 @@
 # system-setup
 
 The install's configuration step on top of `recsetup`: read the new system, ask for the
-keyboard layout, time zone, language, hostname, root password and a user, show the exact
-commands recsetup would run, apply them after a yes, and record the step in the install
+keyboard layout, time zone, language, formats (dates, numbers and currency), hostname, root
+password and a user, show the exact commands recsetup would run, apply them after a yes, and record the step in the install
 state file. You type `system-setup` in the live terminal after the base step, as an alternative to the manual commands; both distros' live ISOs
 ship it.
 
@@ -21,7 +21,8 @@ on its standard input: never into a command line, a file or the install state.
 - `src/app/runner.ts`: the command lines, reading the documents, the target from
   `--target` or the disk step, and recording the setup step.
 - `src/domain/keyboard.ts`: the families of layouts and their letter rows;
-  `src/domain/locale.ts`: a locale's formats.
+  `src/domain/locale.ts`: a locale's formats, and
+  the ones to suggest for a country.
 - `src/domain/zones.ts`: a zone's clock now, the letters a search matched, and the world
   map; `src/app/zones.ts` reads where each zone is from the tz database's own tables
   (the target's, else the live system's).
@@ -37,10 +38,10 @@ on its standard input: never into a command line, a file or the install state.
 Every page opens with a heading (a step's number beside it on the questions) and ends
 with one bar to press or one quiet line, on the same row (`AppShell`'s action).
 
-- **Overview, Review and Done** are one card: the machine, six lines (keyboard, time
-  zone, language, hostname, root password, user), empty at the start, filled as each is
-  answered, and with its bar in the accent once all six are. On the review page a number
-  before each line is the key that jumps to that question (`1` to `6`), and `space` turns
+- **Overview, Review and Done** are one card: the machine, seven lines (keyboard, time
+  zone, language, formats, hostname, root password, user), empty at the start, filled as each is
+  answered, and with its bar in the accent once all seven are. On the review page a number
+  before each line is the key that jumps to that question (`1` to `7`), and `space` turns
   the page to the commands recsetup would run, each inside the new system, and back. A
   yes-or-no goes above the card; a stopped apply shows the commands with the failed one
   raised, what it printed and recsetup's fix.
@@ -56,8 +57,10 @@ with one bar to press or one quiet line, on the same row (`AppShell`'s action).
   - Time zone: the zone's clock beside each name, and a card with the city, its distance
     from UTC, the zone on a dotted map and its clock now. The map needs braille
     characters, which a terminal emulator has and the bare Linux console's font may not.
-  - Language: how the locale writes today's date, a time (in the chosen zone) and a number,
-    from `Intl` (`src/domain/locale.ts`).
+  - Language: its name in its own words. English is the default.
+  - Formats: how the locale writes today's date, a time (in the chosen zone) and a number,
+    from `Intl` (`src/domain/locale.ts`). The list starts at the country of the time zone
+    (`formatsFor`): Amsterdam suggests `nl_NL.UTF-8`, also with an English system.
   - Hostname: the login line, a prompt and the network name with the typed name in them.
     A refusal marks the offending character in the field and shows recsetup's message and
     fix under it. recsetup says which character: the app asks it whether the name would do

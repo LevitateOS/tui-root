@@ -15,7 +15,7 @@
 # does (E030). Keep the JSON in the shape of recsetup's documents (src/domain/recsetup.ts).
 cmd=$1
 [ $# -gt 0 ] && shift
-root=/mnt tz= locale= keymap= hostname= user= rootpw= stdin= autologin= guest= partsfrom=
+root=/mnt tz= locale= formats= keymap= hostname= user= rootpw= stdin= autologin= guest= partsfrom=
 flavour=${RECSETUP_FLAVOUR:-base}
 default_set='[]' desktop=false
 [ "$flavour" = desktop ] && default_set='["plasma","konsole","firefox","network","rec-apps"]' desktop=true
@@ -24,6 +24,7 @@ while [ $# -gt 0 ]; do
 	--root) root=$2 && shift 2 ;;
 	--timezone) tz=$2 && shift 2 ;;
 	--locale) locale=$2 && shift 2 ;;
+	--formats) formats=$2 && shift 2 ;;
 	--keymap) keymap=$2 && shift 2 ;;
 	--hostname) hostname=$2 && shift 2 ;;
 	--user) user=$2 && shift 2 ;;
@@ -107,6 +108,7 @@ fromflag=
 [ "$flavour" = desktop ] && step software "Remove the fetched package parts from the target disk" "rm -rf --one-file-system $parts"
 [ -n "$tz" ] && step timezone "Set the time zone to $tz" "recchroot $root -- $setup timezone $tz"
 [ -n "$locale" ] && step locale "Set the system locale to $locale" "recchroot $root -- $setup locale $locale"
+[ -n "$formats" ] && step formats "Write dates, numbers and currency the way of $formats" "recchroot $root -- $setup formats $formats"
 [ -n "$keymap" ] && step keymap "Set the console keymap to $keymap" "recchroot $root -- $setup keymap $keymap"
 [ -n "$keymap" ] && [ "$flavour" = desktop ] && step keymap "Set the desktop's keyboard layout to the one matching $keymap" "recsetup x11-keyboard --root $root $keymap"
 [ -n "$hostname" ] && step hostname "Set the hostname and hosts mapping to $hostname" "recchroot $root -- $setup hostname $hostname"

@@ -27,11 +27,12 @@ import {
 	FIELDS,
 	currentPage,
 	isField,
+	isPickField,
 	matching,
 	NO_ANSWERS,
 	options,
 	PAGE_IDS,
-	START_AT,
+	startAt,
 	waitsFor,
 	type Answers,
 	type FieldId,
@@ -126,6 +127,7 @@ export function useSetup(target: Target | null) {
 			keymap: false,
 			timezone: false,
 			locale: false,
+			formats: false,
 			hostname: false,
 			root: false,
 			user: false,
@@ -174,8 +176,10 @@ export function useSetup(target: Target | null) {
 	/** Asks `field`'s question, starting from its answer in `from` when it has one. */
 	const open = (field: FieldId, from: Session = session) => {
 		if (!system) return;
-		if (field === "keymap" || field === "timezone" || field === "locale") {
-			const at = options(field, system.choices).indexOf(from.answers[field] ?? START_AT[field]);
+		if (isPickField(field)) {
+			const at = options(field, system.choices).indexOf(
+				from.answers[field] ?? startAt(field, from.answers, system.choices, places),
+			);
 			return setPrompt({
 				kind: "pick",
 				field,
@@ -322,7 +326,7 @@ export function useSetup(target: Target | null) {
 		setPrompt({ ...prompt, trying: "" });
 	};
 
-	/** Jumps to question `n` (1 to 6) and asks it. */
+	/** Jumps to question `n` (from 1) and asks it. */
 	const jump = (n: number) => {
 		const field = FIELDS[n - 1];
 		if (!field || !system || session.apply.kind === "running") return;

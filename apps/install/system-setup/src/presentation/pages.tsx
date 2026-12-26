@@ -36,6 +36,7 @@ import {
 	type Failure,
 	type FieldId,
 	type PageId,
+	type PickField,
 	type Session,
 } from "../domain/setup";
 import { matchRange, zoneClock, type ZonePlaces } from "../domain/zones";
@@ -152,11 +153,12 @@ export function OverviewPage({
 	stateError: string | null;
 }): ReactNode {
 	const { target, inspect } = session;
+	const questions = countWord(FIELDS.length);
 	return (
 		<Box flexDirection="column">
 			<Heading
 				title="Make this machine yours"
-				subtitle="Six questions. Nothing changes until you have seen the commands."
+				subtitle={`${questions.charAt(0).toUpperCase()}${questions.slice(1)} questions. Nothing changes until you have seen the commands.`}
 			/>
 			{stateError ? (
 				<Callout tone="warning" title="The install state file can't be read">
@@ -376,25 +378,35 @@ function PickPage({
 					now={now}
 				/>
 			);
-		return <LocaleOf name={selected} session={session} width={width} height={cardHeight} />;
+		return (
+			<LocaleOf
+				name={selected}
+				field={prompt.field}
+				session={session}
+				width={width}
+				height={cardHeight}
+			/>
+		);
 	};
 	return <Columns left={listColumn} card={card} height={height} stack={false} />;
 }
 
 function LocaleOf({
 	name,
+	field,
 	session,
 	width,
 	height,
 }: {
 	name: string;
+	field: PickField;
 	session: Session;
 	width: number;
 	height: number;
 }): ReactNode {
 	const formats = localeFormats(name, new Date(), session.answers.timezone);
 	return formats ? (
-		<LocaleCard width={width} height={height} formats={formats} />
+		<LocaleCard width={width} height={height} formats={formats} languageOnly={field === "locale"} />
 	) : (
 		<EmptyCard width={width} height={height} />
 	);
@@ -405,6 +417,7 @@ const FIELD_LABEL: Record<FieldId, string> = {
 	keymap: "Keyboard",
 	timezone: "Time zone",
 	locale: "Language",
+	formats: "Formats",
 	hostname: "Hostname",
 	root: "Password",
 	user: "User name",
@@ -419,7 +432,11 @@ const QUESTION: Record<FieldId, { title: string; about: (tool: string) => string
 	timezone: { title: "Where is this machine?", about: () => "The clock of the new system." },
 	locale: {
 		title: "Which language?",
-		about: () => "The system's language and how it writes dates and numbers.",
+		about: () => "For menus and messages. Dates and numbers come next.",
+	},
+	formats: {
+		title: "Which dates, numbers and currency?",
+		about: () => "The way of a country. It starts at the one of your time zone.",
 	},
 	hostname: {
 		title: "What is this machine called?",
@@ -480,8 +497,11 @@ function AnswerCard({
 				/>
 			);
 		case "locale":
-			if (!answered.locale || !answers.locale) return <EmptyCard width={width} height={height} />;
-			return <LocaleOf name={answers.locale} session={session} width={width} height={height} />;
+		case "formats": {
+			const name = answers[field];
+			if (!answered[field] || !name) return <EmptyCard width={width} height={height} />;
+			return <LocaleOf name={name} field={field} session={session} width={width} height={height} />;
+		}
 		case "hostname":
 			return (
 				<HostnameCard

@@ -1,7 +1,8 @@
 /** A time zone as the picker shows it: its clock now, and where it is on a map. */
 import { isLand, LAND_NORTH, LAND_SOUTH } from "./land";
 
-export type ZonePlace = { lat: number; lon: number; country: string | null };
+/** `code` is the country's ISO 3166 code (`NL`), `country` its name. */
+export type ZonePlace = { lat: number; lon: number; code: string; country: string | null };
 export type ZonePlaces = Map<string, ZonePlace>;
 
 export type ZoneClock = {
