@@ -16,7 +16,7 @@ import {
 } from "@levitate/tui-kit";
 import type { KeyRow } from "../domain/keyboard";
 import type { LocaleFormats } from "../domain/locale";
-import { FIELDS, PAGES, type Answers, type FieldId } from "../domain/setup";
+import { FIELDS, PAGES, SHORT_PASSWORD, type Answers, type FieldId } from "../domain/setup";
 import { worldMap, zoneClock, zoneParts, type ZonePlace, type ZonePlaces } from "../domain/zones";
 
 /** Text broken at spaces into lines of at most `width` cells; a word wider than that is
@@ -445,7 +445,8 @@ export function StrengthLine({ length, width }: { length: number; width: number 
 	const grid = new CellGrid(width, 1, useSurfaceBackground());
 	const fraction = Math.min(1, length / 13);
 	const filled = Math.round(width * fraction);
-	const intent: ColorIntent = fraction < 0.4 ? "error" : fraction < 0.7 ? "warning" : "success";
+	const intent: ColorIntent =
+		length < SHORT_PASSWORD ? "error" : fraction < 0.7 ? "warning" : "success";
 	if (filled > 0) grid.put(0, 0, "━".repeat(filled), intent, undefined, true);
 	grid.put(0, filled, "━".repeat(width - filled), "panelBorder");
 	return <CellRows grid={grid} />;

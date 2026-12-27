@@ -147,6 +147,10 @@ export function firstUnanswered(session: Session): FieldId | null {
 	return FIELDS.find((field) => !session.answered[field]) ?? null;
 }
 
+/** A password with fewer characters is weak: the screen says so and asks once more
+ * before it keeps it (recsetup warns below the same length). */
+export const SHORT_PASSWORD = 8;
+
 /** Whether anyone could log in to the configured system: root with a password, or a
  * user (who always gets one, and is an administrator). */
 export function canLogIn(answers: Answers): boolean {

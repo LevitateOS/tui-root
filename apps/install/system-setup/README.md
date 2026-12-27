@@ -66,7 +66,8 @@ with one bar to press or one quiet line, on the same row (`AppShell`'s action).
     fix under it. recsetup says which character: the app asks it whether the name would do
     with each character replaced by a letter, and marks the one whose replacement does.
   - Root password and the user's: both entries, a line that fills with the length, and
-    what each choice means.
+    what each choice means. A password under 8 characters is weak: after the second entry
+    the page says so and asks once more. `Enter` keeps it, `Backspace` types another.
   - User: the account as it will exist. On a system with a desktop, two yes-or-no
     questions follow on the same page, each with no as the default: whether the user is
     logged in at every boot without asking (only when a user is created; recsetup's

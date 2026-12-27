@@ -191,11 +191,11 @@
     },
     {
       "phase": "mount",
-      "command": "mount /dev/vdz5 /mnt/home",
+      "command": "mount /dev/vdz5 /mnt/var/home",
       "program": "mount",
       "args": [
         "/dev/vdz5",
-        "/mnt/home"
+        "/mnt/var/home"
       ],
       "status": 0,
       "stdout": null,
@@ -298,7 +298,7 @@
       "label": "HOME",
       "gpt_type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
       "size_mb": 15358,
-      "mountpoint": "/home"
+      "mountpoint": "/var/home"
     }
   ],
   "formatted_devices": [
@@ -326,7 +326,7 @@
         "device": "/dev/vdz4"
       },
       {
-        "path": "/mnt/home",
+        "path": "/mnt/var/home",
         "device": "/dev/vdz5"
       }
     ],
@@ -420,7 +420,7 @@
         "fs_label": "HOME"
       },
       "role": "home",
-      "mountpoint": "/home",
+      "mountpoint": "/var/home",
       "encrypted": false,
       "part_uuid": null
     }

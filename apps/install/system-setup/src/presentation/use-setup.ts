@@ -32,6 +32,7 @@ import {
 	NO_ANSWERS,
 	options,
 	PAGE_IDS,
+	SHORT_PASSWORD,
 	startAt,
 	waitsFor,
 	type Answers,
@@ -85,6 +86,9 @@ export type Prompt =
 	| { kind: "apply" };
 
 export type Setup = ReturnType<typeof useSetup>;
+
+/** What the password question asks once more, about a short password typed twice. */
+const WEAK_PASSWORD = `Under ${SHORT_PASSWORD} characters is a weak password. Enter keeps it, Backspace types another.`;
 
 /** The hostname offered before one is typed: the distro's default. */
 function defaultHostname(system: TargetInfo): string {
@@ -300,6 +304,9 @@ export function useSetup(target: Target | null) {
 				return { ...p, filter: p.filter.slice(0, -1), index: 0 };
 			}
 			if (p.kind === "text" && p.checking) return p;
+			// Instead of keeping a weak password: both entries are typed again.
+			if (p.kind === "password" && p.error === WEAK_PASSWORD)
+				return { ...p, first: null, text: "", error: null };
 			return { ...p, text: p.text.slice(0, -1) };
 		});
 
@@ -396,6 +403,8 @@ export function useSetup(target: Target | null) {
 				text: "",
 				error: "The two don't match. Type it again.",
 			});
+		if ([...prompt.text].length < SHORT_PASSWORD && prompt.error !== WEAK_PASSWORD)
+			return setPrompt({ ...prompt, error: WEAK_PASSWORD });
 		if (prompt.who === "root") return settle("root", { rootPassword: prompt.first });
 		if (system.target.desktop)
 			return setPrompt({ kind: "autologin", name: prompt.name, password: prompt.first });

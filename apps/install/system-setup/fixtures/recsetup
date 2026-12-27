@@ -86,7 +86,7 @@ step() { # section description command
 		state=failed failed=1 failmsg="'Create user $user' failed with exit status 9"
 	elif [ "$cmd" = apply ] && [ "$RECSETUP_FIXTURE" = parts-missing ] && [ -z "$partsfrom" ] && [ "$1" = fetch ]; then
 		state=failed failed=1 failmsg="'Fetch the default software set's package parts' failed with exit status 9"
-		stderr="cannot reach https://github.com/LevitateOS/releases/releases/download/levitateos-7/release.json\\nThe list of parts could not be read either: cannot reach https://github.com/LevitateOS/releases/releases/download/levitateos-7/release.json. Way forward: connect this live session to the network (NetworkManager is running; use the network icon in the panel or nmtui), or give the folder that holds the release's parts (release.json, release.json.sig and the parts-*.tar.zst files) with --parts-from DIR, then run the same command again. Parts already fetched are kept.\\n"
+		stderr="cannot reach https://github.com/LevitateOS/releases/releases/download/levitateos-7/release.json\\nThe list of parts could not be read either: cannot reach https://github.com/LevitateOS/releases/releases/download/levitateos-7/release.json. Way forward: connect this live session to the network (NetworkManager is running: plug in a network cable, or for WiFi run 'nmcli device wifi list' and then 'nmcli --ask device wifi connect NETWORK'), or give the folder that holds the release's parts (release.json, release.json.sig and the parts-*.tar.zst files) with --parts-from DIR, then run the same command again. Parts already fetched are kept.\\n"
 	fi
 	[ "$1" = fetch ] && set -- software "$2" "$3"
 	extra=

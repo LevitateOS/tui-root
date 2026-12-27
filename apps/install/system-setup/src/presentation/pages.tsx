@@ -1074,6 +1074,11 @@ export function DonePage({ session }: { session: Session }): ReactNode {
 					</UiText>
 				</Callout>
 			) : null}
+			{apply.value.warnings.map((warning) => (
+				<Callout key={warning} tone="warning" title="recsetup says">
+					<UiText>{warning}</UiText>
+				</Callout>
+			))}
 			<MachineOf session={session} />
 			<BootNext session={session} />
 		</Box>

@@ -475,7 +475,7 @@ export const ROLES = ["efi", "root", "root_a", "root_b", "state", "home", "swap"
 
 export const ROLE_HELP = {
 	efi: "The EFI system partition, mounted at /boot (vfat)",
-	home: "/home (ext4)",
+	home: "The home folders, at /var/home, where /home points (ext4)",
 	other: "Mounted at the action's `mountpoint`",
 	root: "The one root of a mutable install, at / (ext4)",
 	root_a: "A/B root A, installed now and mounted at / (ext4)",
@@ -491,7 +491,7 @@ export const FILESYSTEMS = ["vfat", "ext4", "swap"] as const;
 /** Each role's filesystem, label and installed mount point (null: not mounted, or for `other` the layout's own). */
 export const ROLE_FACTS = {
 	efi: { filesystem: "vfat", label: "EFI", mountpoint: "/boot" },
-	home: { filesystem: "ext4", label: "HOME", mountpoint: "/home" },
+	home: { filesystem: "ext4", label: "HOME", mountpoint: "/var/home" },
 	other: { filesystem: "ext4", label: null, mountpoint: null },
 	root: { filesystem: "ext4", label: "ROOT", mountpoint: "/" },
 	root_a: { filesystem: "ext4", label: "ROOT_A", mountpoint: "/" },

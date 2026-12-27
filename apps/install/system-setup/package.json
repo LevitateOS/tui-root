@@ -96,6 +96,10 @@
 						},
 						{
 							"keys": "secret\r",
+							"expect": "Under 8"
+						},
+						{
+							"keys": "\r",
 							"expect": "Who uses this machine?"
 						},
 						{
@@ -108,6 +112,10 @@
 						},
 						{
 							"keys": "pw\r",
+							"expect": "Under 8"
+						},
+						{
+							"keys": "\r",
 							"expect": "Apply to /mnt"
 						},
 						{
@@ -398,6 +406,10 @@
 						},
 						{
 							"keys": "secret\r",
+							"expect": "Under 8"
+						},
+						{
+							"keys": "\r",
 							"expect": "Who uses this machine?"
 						},
 						{
@@ -410,6 +422,10 @@
 						},
 						{
 							"keys": "pw\r",
+							"expect": "Under 8"
+						},
+						{
+							"keys": "\r",
 							"expect": "Apply to /mnt"
 						},
 						{
@@ -610,6 +626,10 @@
 						},
 						{
 							"keys": "pw\r",
+							"expect": "Under 8"
+						},
+						{
+							"keys": "\r",
 							"expect": "Log ann in by itself?"
 						},
 						{
