@@ -831,8 +831,8 @@ export function FieldPage({
 		<Box flexDirection="column">
 			{heading}
 			{field === "timezone" && !system.has_zoneinfo ? (
-				<Callout tone="warning" title="Only UTC">
-					<UiText>The system has no time zone database, so UTC is the one zone it knows.</UiText>
+				<Callout tone="warning" title="No time zones">
+					<UiText>The system has no time zone database, so there is no zone to choose.</UiText>
 				</Callout>
 			) : null}
 			{body}

@@ -128,7 +128,7 @@
 					"steps": [
 						{
 							"keys": "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
-							"expect": "UUID=ABCD-1234  /boot   vfat"
+							"expect": "PARTUUID=a1b2c3d4-e5f6-7890-abcd-ef1234567890   /"
 						}
 					]
 				},

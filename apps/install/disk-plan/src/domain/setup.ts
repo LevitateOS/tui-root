@@ -6,6 +6,7 @@ import { formatBytes } from "@levitate/tui-kit";
  * plan still decides whether a layout is valid.
  */
 import {
+	EFI_TYPE,
 	SIZE_POLICY,
 	type InspectResult,
 	type InstallMode,
@@ -31,11 +32,6 @@ const MIN_STATE_MB = SIZE_POLICY.minAbStateMb;
 const MIN_MUTABLE_ROOT_MB = SIZE_POLICY.minMutableRootMb;
 /** A new EFI partition: recpart's default size. */
 const NEW_EFI_MB = SIZE_POLICY.defaultEfiMb;
-/** Room the mode's kernels and the boot loader take on the EFI partition. */
-function efiFilesMb(mode: InstallMode): number {
-	return (mode === "ab" ? 2 : 1) * 128 + 8;
-}
-const EFI_TYPE = "C12A7328-F81F-11D2-BA4B-00A0C93EC93B";
 
 /** What a role is called on screen. */
 export const ROLE_NAME: Record<Role, string> = {
@@ -88,7 +84,7 @@ function reusableEfi(projection: Projection, mode: InstallMode): PartitionInfo |
 	for (const s of projection.segments) {
 		if (s.kind !== "existing" || s.role || s.edit.op !== "keep" || !isEfi(s.part)) continue;
 		const free = s.part.used_bytes === null ? null : s.part.size_bytes - s.part.used_bytes;
-		if (free === null || free >= efiFilesMb(mode) * MIB) return s.part;
+		if (free === null || free >= SIZE_POLICY.efiBootFilesMb[mode] * MIB) return s.part;
 	}
 	return null;
 }

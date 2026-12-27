@@ -373,6 +373,10 @@ export type ApplyResult = {
 	 */
 	warnings: Array<string>;
 	/**
+	 * Advice about the passphrase file, in dry and real runs; apply does not refuse for it.
+	 */
+	advice: Array<string>;
+	/**
 	 * The plan's per-partition summary (as in the plan).
 	 */
 	summary: Array<PartitionChange>;
@@ -532,6 +536,7 @@ export const ERROR_CODES = {
 	EFI_UNSUITABLE: "E019",
 	FORMAT_FAILED: "E006",
 	INTERNAL: "E012",
+	INVALID_ARGUMENTS: "E029",
 	INVALID_EXPECTED_PLAN: "E027",
 	INVALID_INVENTORY: "E024",
 	INVALID_LAYOUT: "E014",

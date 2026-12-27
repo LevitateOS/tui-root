@@ -26,7 +26,7 @@ export type TargetInfo = {
 	os_id: string;
 	os_name: string;
 	admin: { group: string; tool: string };
-	/** The time zone database is installed (without it only UTC exists). */
+	/** The time zone database is installed. */
 	has_zoneinfo: boolean;
 	/** The shell of new users: root's login shell in the target. */
 	default_shell: string;

@@ -250,6 +250,7 @@
   "warnings": [
     "E001: [preflight] expected target disk and child partitions are not mounted, observed mounted points detected: /run/media/old. remediation: Unmount all target disk partitions before destructive apply."
   ],
+  "advice": [],
   "summary": [
     {
       "number": 1,

@@ -90,7 +90,7 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 --label LUKS_ROOT_A --key-file /run/recpart/passphrase /dev/vdz2",
+      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 --label LUKS_ROOT_A --key-file /run/recpart/passphrase-vdz /dev/vdz2",
       "program": "cryptsetup",
       "args": [
         "luksFormat",
@@ -112,7 +112,7 @@
         "--label",
         "LUKS_ROOT_A",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "/dev/vdz2"
       ],
       "status": null,
@@ -122,12 +122,12 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 /dev/vdz2 /run/recpart/recovery",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase-vdz --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 /dev/vdz2 /run/recpart/recovery-vdz",
       "program": "cryptsetup",
       "args": [
         "luksAddKey",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "--pbkdf-memory",
         "1048576",
         "--pbkdf-parallel",
@@ -135,7 +135,7 @@
         "--iter-time",
         "2000",
         "/dev/vdz2",
-        "/run/recpart/recovery"
+        "/run/recpart/recovery-vdz"
       ],
       "status": null,
       "stdout": null,
@@ -144,18 +144,18 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/vdz2 /run/recpart/disk.key",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase-vdz --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/vdz2 /run/recpart/disk-vdz.key",
       "program": "cryptsetup",
       "args": [
         "luksAddKey",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "--pbkdf",
         "pbkdf2",
         "--pbkdf-force-iterations",
         "1000",
         "/dev/vdz2",
-        "/run/recpart/disk.key"
+        "/run/recpart/disk-vdz.key"
       ],
       "status": null,
       "stdout": null,
@@ -164,14 +164,14 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz2 luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7",
+      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase-vdz /dev/vdz2 luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7",
       "program": "cryptsetup",
       "args": [
         "open",
         "--allow-discards",
         "--persistent",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "/dev/vdz2",
         "luks-0d30222c-bf3d-405e-b097-2a9e81cf22e7"
       ],
@@ -197,7 +197,7 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 --label LUKS_ROOT_B --key-file /run/recpart/passphrase /dev/vdz3",
+      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 --label LUKS_ROOT_B --key-file /run/recpart/passphrase-vdz /dev/vdz3",
       "program": "cryptsetup",
       "args": [
         "luksFormat",
@@ -219,7 +219,7 @@
         "--label",
         "LUKS_ROOT_B",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "/dev/vdz3"
       ],
       "status": null,
@@ -229,12 +229,12 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 /dev/vdz3 /run/recpart/recovery",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase-vdz --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 /dev/vdz3 /run/recpart/recovery-vdz",
       "program": "cryptsetup",
       "args": [
         "luksAddKey",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "--pbkdf-memory",
         "1048576",
         "--pbkdf-parallel",
@@ -242,7 +242,7 @@
         "--iter-time",
         "2000",
         "/dev/vdz3",
-        "/run/recpart/recovery"
+        "/run/recpart/recovery-vdz"
       ],
       "status": null,
       "stdout": null,
@@ -251,18 +251,18 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/vdz3 /run/recpart/disk.key",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase-vdz --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/vdz3 /run/recpart/disk-vdz.key",
       "program": "cryptsetup",
       "args": [
         "luksAddKey",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "--pbkdf",
         "pbkdf2",
         "--pbkdf-force-iterations",
         "1000",
         "/dev/vdz3",
-        "/run/recpart/disk.key"
+        "/run/recpart/disk-vdz.key"
       ],
       "status": null,
       "stdout": null,
@@ -271,14 +271,14 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz3 luks-9bb09939-4e68-43ce-a9bb-d0b9857b8234",
+      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase-vdz /dev/vdz3 luks-9bb09939-4e68-43ce-a9bb-d0b9857b8234",
       "program": "cryptsetup",
       "args": [
         "open",
         "--allow-discards",
         "--persistent",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "/dev/vdz3",
         "luks-9bb09939-4e68-43ce-a9bb-d0b9857b8234"
       ],
@@ -304,7 +304,7 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 --label LUKS_STATE --key-file /run/recpart/passphrase /dev/vdz4",
+      "command": "cryptsetup luksFormat --type luks2 --batch-mode --cipher aes-xts-plain64 --key-size 512 --pbkdf argon2id --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 --label LUKS_STATE --key-file /run/recpart/passphrase-vdz /dev/vdz4",
       "program": "cryptsetup",
       "args": [
         "luksFormat",
@@ -326,7 +326,7 @@
         "--label",
         "LUKS_STATE",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "/dev/vdz4"
       ],
       "status": null,
@@ -336,12 +336,12 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 /dev/vdz4 /run/recpart/recovery",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase-vdz --pbkdf-memory 1048576 --pbkdf-parallel 4 --iter-time 2000 /dev/vdz4 /run/recpart/recovery-vdz",
       "program": "cryptsetup",
       "args": [
         "luksAddKey",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "--pbkdf-memory",
         "1048576",
         "--pbkdf-parallel",
@@ -349,7 +349,7 @@
         "--iter-time",
         "2000",
         "/dev/vdz4",
-        "/run/recpart/recovery"
+        "/run/recpart/recovery-vdz"
       ],
       "status": null,
       "stdout": null,
@@ -358,18 +358,18 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/vdz4 /run/recpart/disk.key",
+      "command": "cryptsetup luksAddKey --key-file /run/recpart/passphrase-vdz --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/vdz4 /run/recpart/disk-vdz.key",
       "program": "cryptsetup",
       "args": [
         "luksAddKey",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "--pbkdf",
         "pbkdf2",
         "--pbkdf-force-iterations",
         "1000",
         "/dev/vdz4",
-        "/run/recpart/disk.key"
+        "/run/recpart/disk-vdz.key"
       ],
       "status": null,
       "stdout": null,
@@ -378,14 +378,14 @@
     },
     {
       "phase": "format",
-      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase /dev/vdz4 luks-d813666f-279d-4719-bcaa-068ce00e3ab7",
+      "command": "cryptsetup open --allow-discards --persistent --key-file /run/recpart/passphrase-vdz /dev/vdz4 luks-d813666f-279d-4719-bcaa-068ce00e3ab7",
       "program": "cryptsetup",
       "args": [
         "open",
         "--allow-discards",
         "--persistent",
         "--key-file",
-        "/run/recpart/passphrase",
+        "/run/recpart/passphrase-vdz",
         "/dev/vdz4",
         "luks-d813666f-279d-4719-bcaa-068ce00e3ab7"
       ],
@@ -537,9 +537,10 @@
         "mapper": "/dev/mapper/luks-d813666f-279d-4719-bcaa-068ce00e3ab7"
       }
     ],
-    "key_file": "/run/recpart/disk.key"
+    "key_file": "/run/recpart/disk-vdz.key"
   },
   "warnings": [],
+  "advice": [],
   "summary": [
     {
       "number": 1,
