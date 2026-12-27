@@ -112,8 +112,9 @@ export function forgetScreen(): void {
 /** `out` for Ink, sending only the changed cells of a frame (see above). */
 export function changedCellsOnly(out: NodeJS.WriteStream): NodeJS.WriteStream {
 	forgetScreen();
-	out.on("resize", forgetScreen);
-	process.on("SIGCONT", forgetScreen);
+	// An app that shows its screen again comes here again: listen once.
+	out.off("resize", forgetScreen).on("resize", forgetScreen);
+	process.off("SIGCONT", forgetScreen).on("SIGCONT", forgetScreen);
 
 	/** What to write to turn the screen into `frame`; `frame` itself when unsure. */
 	const update = (frame: string): string => {
