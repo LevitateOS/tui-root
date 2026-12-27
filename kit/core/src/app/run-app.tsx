@@ -1,6 +1,7 @@
 import { render } from "ink";
 import { Component, Profiler, type ReactElement, type ReactNode } from "react";
 import { AppProvider } from "./app-provider";
+import { changedCellsOnly } from "./changed-cells";
 import { IdleProbe, noteRender, noteStart } from "../runtime/idle";
 import { KeyboardProvider, keymapHelp, type Keymap } from "../runtime/keymap";
 import { detectColorRuntime } from "../theme/colors";
@@ -168,7 +169,7 @@ export function runApp(spec: AppSpec, argv: readonly string[] = process.argv.sli
 				</RecordCrash>
 			</AppProvider>,
 			// KeyboardProvider handles Ctrl-C, so a screen's quit binding can refuse it.
-			{ exitOnCtrlC: false },
+			{ stdout: changedCellsOnly(process.stdout), exitOnCtrlC: false },
 		);
 		noteStart();
 		exitScreen = () => instance.unmount();
