@@ -33,9 +33,9 @@
       "fs_uuid": "4E21-9A0C",
       "used_bytes": 125829120,
       "mountpoints": [],
-      "min_size_bytes": 205520896,
-      "max_size_bytes": 536870912,
-      "resize_blocker": null
+      "min_size_bytes": null,
+      "max_size_bytes": null,
+      "resize_blocker": "recpart can't resize vfat"
     },
     {
       "number": 2,
