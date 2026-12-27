@@ -13,7 +13,7 @@ too (`navItem`, `heading`, `panelBorder`); an app's own colours sit in its theme
 ## Layout
 
 - `src/index.ts`: the public surface, exactly what the apps import (one entry, no subpaths).
-- `app/`: `runApp` (flags and `--help`, TTY check, providers, exit status), `startCommand`/`runCommand` (the one way to run a backend tool), the app provider and its hooks, and `changed-cells.ts`, the stdout Ink draws through: it sends only the cells of a frame that changed.
+- `app/`: `runApp` (flags and `--help`, TTY check, providers, exit status), `startCommand`/`runCommand` (the one way to run a backend tool), the app provider and its hooks, and `changed-cells.ts`, the stdout Ink draws through: it sends only the cells of a frame that changed, then writes every row again in the background in case another program wrote over the screen; `drawWhole` has the next frame drawn whole, for a page where a wrong screen must not last a moment.
 - `runtime/`: key input: keymaps, `useKeymap`, the keyboard provider.
 - `hooks/`: focus between panes, list/grid navigation, scroll state, async tasks.
 - `components/`: navigation lists and grids, the rail (step path and grouped list), the marks, status line, the page blocks (headings, panels, fields, tables) and pictures (disk bar, word slots, checks, run sheet, from-to, surface).

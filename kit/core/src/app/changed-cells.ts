@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { textWidth } from "../utils/strings";
 
 /**
@@ -11,14 +12,19 @@ import { textWidth } from "../utils/strings";
 const ESC = "\x1b";
 /** How Ink starts a frame drawn on a cleared screen (`clearTerminal` of ansi-escapes). */
 const CLEAR = `${ESC}[2J${ESC}[3J${ESC}[H`;
+const SHOW_CURSOR = `${ESC}[?25h`;
 /** What Ink writes around a frame, which leaves the cells and the cursor's place alone:
  * synchronized output on and off, the cursor hidden and shown. */
-const AROUND = ["", `${ESC}[?2026h`, `${ESC}[?2026l`, `${ESC}[?25l`, `${ESC}[?25h`];
+const AROUND = ["", `${ESC}[?2026h`, `${ESC}[?2026l`, `${ESC}[?25l`, SHOW_CURSOR];
 /** Another program (the kernel, on a console) may write over the screen without this one
- * knowing. So a frame this long after the last whole one is sent whole, which repairs it;
- * and so is the frame after a command ended (`forgetScreen`), as those are what makes the
- * kernel complain about a disk. */
-const WHOLE_AFTER_MS = 30_000;
+ * knowing. So whenever only changed cells were sent, every row is written again from top
+ * to bottom, one row at a time this far apart: unseen on a good screen, a repair within
+ * about a second (80x24) on a spoiled one, and a key typed meanwhile waits for one row. */
+const REPAIR_ROW_MS = 50;
+/** On a serial line slower than this many baud the rows are further apart: half as long
+ * again as the line needs for one, so that they do not queue up before a key's own output.
+ * A terminal that is no serial line says 38400. */
+const SLOW_BAUD = 38_400;
 /** Moving the cursor costs about as many bytes as this many unchanged cells. */
 const GAP = 8;
 
@@ -102,11 +108,21 @@ function drawChanges(row: number, before: Line, after: Line): string {
 }
 
 /** The frame on screen; undefined when that is not known. */
-let shown: { lines: Line[]; columns: number; since: number } | undefined;
+let shown: { lines: Line[]; columns: number } | undefined;
+/** The next frame is sent whole. */
+let wholeNext = false;
 
-/** Has the next frame sent whole: something else may have changed the screen. */
-export function forgetScreen(): void {
+function forgetScreen(): void {
 	shown = undefined;
+}
+
+/**
+ * Has the next frame sent whole, as Ink draws it. For after a command, as those are what
+ * makes the kernel complain about a disk, and for a page where a wrong screen must not
+ * last even a moment (called while it renders, so that each of its frames is whole).
+ */
+export function drawWhole(): void {
+	wholeNext = true;
 }
 
 /** `out` for Ink, sending only the changed cells of a frame (see above). */
@@ -115,6 +131,36 @@ export function changedCellsOnly(out: NodeJS.WriteStream): NodeJS.WriteStream {
 	// An app that shows its screen again comes here again: listen once.
 	out.off("resize", forgetScreen).on("resize", forgetScreen);
 	process.off("SIGCONT", forgetScreen).on("SIGCONT", forgetScreen);
+
+	const stty = spawnSync("stty", ["speed"], { stdio: ["inherit", "pipe", "ignore"] });
+	const baud = Number(stty.stdout) || SLOW_BAUD;
+
+	/** Puts the cursor where Ink's frame leaves it: just past the last cell, waiting to wrap
+	 * when that is the terminal's last column. Only writing that cell again does that. */
+	const drawEnd = (lines: readonly Line[]): string => {
+		const last = lines[lines.length - 1]!;
+		const end = last.cells.length;
+		return drawCells(lines.length - 1, last, Math.max(0, end - 1), end);
+	};
+
+	/** The row the repair writes next, and how many are left: all of them again after each
+	 * frame, so that it always goes once round after the last one. */
+	let row = 0;
+	let left = 0;
+	const repairRow = () => {
+		if (shown?.columns !== out.columns || shown.lines.length !== out.rows) left = 0;
+		if (!shown || left === 0) return;
+		row %= shown.lines.length;
+		const { text, cells } = shown.lines[row]!;
+		const erase = cells.length < shown.columns ? `${ESC}[K` : "";
+		const data = `${ESC}[0m${ESC}[${row + 1};1H${erase}${text}${drawEnd(shown.lines)}`;
+		out.write(data);
+		row++;
+		left--;
+		// Ten bits a byte.
+		const line = baud < SLOW_BAUD ? (1.5 * 10_000 * Buffer.byteLength(data)) / baud : 0;
+		if (left > 0) setTimeout(repairRow, Math.max(REPAIR_ROW_MS, line)).unref();
+	};
 
 	/** What to write to turn the screen into `frame`; `frame` itself when unsure. */
 	const update = (frame: string): string => {
@@ -130,23 +176,20 @@ export function changedCellsOnly(out: NodeJS.WriteStream): NodeJS.WriteStream {
 			lines.push(line);
 		}
 		if (lines.length !== rows) return frame;
-		const now = performance.now();
-		if (!before || now - before.since > WHOLE_AFTER_MS) {
-			shown = { lines, columns, since: now };
-			return frame;
-		}
-		shown = { lines, columns, since: before.since };
+		shown = { lines, columns };
+		const whole = wholeNext;
+		wholeNext = false;
+		if (whole || !before) return frame;
+		if (left === 0) setTimeout(repairRow, REPAIR_ROW_MS).unref();
+		left = rows;
 		const changes = lines.map((line, row) => drawChanges(row, before.lines[row]!, line)).join("");
 		if (!changes) return "";
-		// Ink's frame leaves the cursor just past the last cell, waiting to wrap when that is
-		// the terminal's last column. Only writing that cell again brings it there.
-		const last = lines[rows - 1]!;
-		const end = last.cells.length;
-		return changes + drawCells(rows - 1, last, Math.max(0, end - 1), end);
+		return changes + drawEnd(lines);
 	};
 
 	const write = (data: string | Uint8Array, ...rest: []): boolean => {
-		if (typeof data !== "string") forgetScreen();
+		// Ink shows the cursor when the screen ends: from then on the terminal is not ours.
+		if (typeof data !== "string" || data === SHOW_CURSOR) forgetScreen();
 		else if (!AROUND.includes(data)) data = update(data);
 		return out.write(data, ...rest);
 	};

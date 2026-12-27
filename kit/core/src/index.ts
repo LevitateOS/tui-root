@@ -7,6 +7,7 @@ export {
 	useTuiTheme,
 	useTuiViewport,
 } from "./app/app-provider";
+export { drawWhole } from "./app/changed-cells";
 export { glyphs, inkBorderStyle } from "./chrome/glyphs";
 export type { BorderStyle } from "./chrome/glyphs";
 export {
