@@ -3,6 +3,7 @@ import { useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import {
 	AppShell,
 	ContentWidth,
+	drawWhole,
 	HEADING_ROWS,
 	fitFooter,
 	keymapStatusSegments,
@@ -502,6 +503,8 @@ export function DiskPlanScreen({
 			? []
 			: GLOBAL_KEYS.filter((b) => b.action !== "failure" || lastFailure(session) !== null)),
 	];
+	// What is erased, and a key shown only once, must never be read off a spoiled screen.
+	if (pageId === "destructive-confirm" || recovery === "unconfirmed") drawWhole();
 	const typing = (pageId === "destructive-confirm" && !showFailure) || prompting;
 	const scrollable = !typing && pageScrolls;
 	const layout = fitFooter(shell, [

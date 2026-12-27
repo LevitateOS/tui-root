@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { forgetScreen } from "./changed-cells";
+import { drawWhole } from "./changed-cells";
 import { noteCommand } from "../runtime/idle";
 import { errorMessage } from "../utils/strings";
 
@@ -77,7 +77,7 @@ export function startCommand(
 		]).then(([stdout, stderr, exitCode]) => done(exitCode, stdout, stderr));
 		const ended = noteCommand();
 		result.then(ended, ended);
-		result.then(forgetScreen, forgetScreen);
+		result.then(drawWhole, drawWhole);
 		return { result, kill: () => proc.kill() };
 	} catch (error) {
 		return { result: Promise.resolve(done(null, "", errorMessage(error))), kill: () => {} };
