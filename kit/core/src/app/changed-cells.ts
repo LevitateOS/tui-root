@@ -5,8 +5,13 @@ import { textWidth } from "../utils/strings";
  * Ink redraws a screen as high as the terminal by clearing it and writing all of it,
  * about 7 KB a key at 80x24: over half a second on a 115200 baud serial console. The
  * stdout made here compares such a frame with the one on screen and sends only the cells
- * that changed. Everything else Ink writes goes through untouched, and so does the whole
- * frame whenever what is on screen is not known for sure.
+ * that changed. The whole frame goes out whenever what is on screen is not known for sure,
+ * and everything else Ink writes goes through untouched.
+ *
+ * However a cell gets on the screen (whole frame, change or repair), it is written with
+ * all its styles after a reset, never with what the cells before it left on. So its look
+ * does not depend on the way it was drawn, also on the Linux console, where the end of a
+ * colour leaves its brightness on.
  */
 
 const ESC = "\x1b";
@@ -43,19 +48,44 @@ const ENDS: Record<string, readonly string[]> = {
 const FOREGROUND = /^(3[0-7]|9[0-7]|38;5;\d+|38;2;\d+;\d+;\d+)$/;
 const BACKGROUND = /^(4[0-7]|10[0-7]|48;5;\d+|48;2;\d+;\d+;\d+)$/;
 const OTHER = /^[123479]$/;
-/** Characters every terminal draws in one cell, where `textWidth` says so too. */
-const ONE_CELL = /^[ -~\u00a1-\u00ac\u00ae-\u02ff\u2010-\u2027\u2030-\u205e\u2190-\u28ff]$/;
+/** Characters every terminal draws in one cell, where `textWidth` says so too. Without the
+ * three signs (2640, 2642, 26a7) that the Linux console gives no cell. */
+const ONE_CELL =
+	/^[ -~\u00a1-\u00ac\u00ae-\u02ff\u2010-\u2027\u2030-\u205e\u2190-\u263f\u2641\u2643-\u26a6\u26a8-\u28ff]$/;
+
+const PLAIN = `${ESC}[0m`;
 
 /** An SGR sequence (its code in the group) or one character. */
 const PIECE = new RegExp(`${ESC}\\[([\\d;]*)m|.`, "gsu");
 
 type Cell = {
+	/** Its SGR codes, in the order Ink wrote them, each with a `;` before it. */
 	style: string;
 	char: string;
-	/** Where the character is in its line. */
-	at: number;
 };
-type Line = { text: string; cells: readonly Cell[] };
+type Line = {
+	/** The line as Ink wrote it. */
+	text: string;
+	cells: readonly Cell[];
+	/** What writes all of it, from and to the plain style. */
+	drawn: string;
+};
+
+/** What writes cells `from` up to `to`, from and to the plain style. */
+function drawCells(cells: readonly Cell[], from = 0, to = cells.length): string {
+	let out = "";
+	let style = "";
+	for (const cell of cells.slice(from, to)) {
+		if (cell.style !== style) {
+			// More of the same needs no reset: the codes are the same, in the same order.
+			const more = style !== "" && cell.style.startsWith(`${style};`);
+			out += `${ESC}[${more ? cell.style.slice(style.length + 1) : `0${cell.style}`}m`;
+			style = cell.style;
+		}
+		out += cell.char;
+	}
+	return style ? out + PLAIN : out;
+}
 
 /** The line's cells, or undefined when it has anything but one-cell characters and the
  * styles above, or does not end in the plain style. */
@@ -63,34 +93,34 @@ function parseLine(text: string): Line | undefined {
 	const cells: Cell[] = [];
 	const styles = new Map<string, string>();
 	let style = "";
-	for (const { 0: char, 1: code, index: at } of text.matchAll(PIECE)) {
+	for (const [char, code] of text.matchAll(PIECE)) {
 		if (code === undefined) {
 			if (!ONE_CELL.test(char) || (char > "~" && textWidth(char) !== 1)) return undefined;
-			cells.push({ style, char, at });
+			cells.push({ style, char });
 			continue;
 		}
 		if (ENDS[code]) for (const ended of ENDS[code]) styles.delete(ended);
-		else if (FOREGROUND.test(code)) styles.set("foreground", char);
-		else if (BACKGROUND.test(code)) styles.set("background", char);
-		else if (OTHER.test(code)) styles.set(code, char);
-		else return undefined;
-		style = [...styles.values()].sort().join("");
+		else {
+			const kind = FOREGROUND.test(code)
+				? "foreground"
+				: BACKGROUND.test(code)
+					? "background"
+					: code;
+			if (kind === code && !OTHER.test(code)) return undefined;
+			styles.delete(kind);
+			styles.set(kind, `;${code}`);
+		}
+		style = [...styles.values()].join("");
 	}
-	return style === "" ? { text, cells } : undefined;
+	return style === "" ? { text, cells, drawn: drawCells(cells) } : undefined;
 }
 
-/** Writes cells `from` up to `to` of row `row`, from and to the plain style. */
-function drawCells(row: number, { text, cells }: Line, from: number, to: number): string {
-	const first = cells[from];
-	const move = `${ESC}[${row + 1};${from + 1}H`;
-	if (!first) return move;
-	return `${move}${first.style}${text.slice(first.at, cells[to]?.at)}${ESC}[0m`;
-}
+const moveTo = (row: number, column: number) => `${ESC}[${row + 1};${column + 1}H`;
 
 function drawChanges(row: number, before: Line, after: Line): string {
 	if (before === after) return "";
 	const { length } = after.cells;
-	if (before.cells.length !== length) return `${ESC}[${row + 1};1H${ESC}[K${after.text}`;
+	if (before.cells.length !== length) return `${moveTo(row, 0)}${ESC}[K${after.drawn}`;
 	let out = "";
 	let from = -1;
 	let to = -1;
@@ -98,13 +128,13 @@ function drawChanges(row: number, before: Line, after: Line): string {
 		const was = before.cells[i]!;
 		if (cell.char === was.char && cell.style === was.style) return;
 		if (from >= 0 && i - to > GAP) {
-			out += drawCells(row, after, from, to);
+			out += moveTo(row, from) + drawCells(after.cells, from, to);
 			from = -1;
 		}
 		if (from < 0) from = i;
 		to = i + 1;
 	});
-	return from < 0 ? "" : out + drawCells(row, after, from, to);
+	return from < 0 ? "" : out + moveTo(row, from) + drawCells(after.cells, from, to);
 }
 
 /** The frame on screen; undefined when that is not known. */
@@ -117,7 +147,7 @@ function forgetScreen(): void {
 }
 
 /**
- * Has the next frame sent whole, as Ink draws it. For after a command, as those are what
+ * Has the next frame sent whole, on a cleared screen. For after a command, as those are what
  * makes the kernel complain about a disk, and for a page where a wrong screen must not
  * last even a moment (called while it renders, so that each of its frames is whole).
  */
@@ -139,8 +169,8 @@ export function changedCellsOnly(out: NodeJS.WriteStream): NodeJS.WriteStream {
 	 * when that is the terminal's last column. Only writing that cell again does that. */
 	const drawEnd = (lines: readonly Line[]): string => {
 		const last = lines[lines.length - 1]!;
-		const end = last.cells.length;
-		return drawCells(lines.length - 1, last, Math.max(0, end - 1), end);
+		const end = Math.max(0, last.cells.length - 1);
+		return moveTo(lines.length - 1, end) + drawCells(last.cells, end);
 	};
 
 	/** The row the repair writes next, and how many are left: all of them again after each
@@ -151,9 +181,9 @@ export function changedCellsOnly(out: NodeJS.WriteStream): NodeJS.WriteStream {
 		if (shown?.columns !== out.columns || shown.lines.length !== out.rows) left = 0;
 		if (!shown || left === 0) return;
 		row %= shown.lines.length;
-		const { text, cells } = shown.lines[row]!;
+		const { drawn, cells } = shown.lines[row]!;
 		const erase = cells.length < shown.columns ? `${ESC}[K` : "";
-		const data = `${ESC}[0m${ESC}[${row + 1};1H${erase}${text}${drawEnd(shown.lines)}`;
+		const data = `${PLAIN}${moveTo(row, 0)}${erase}${drawn}${drawEnd(shown.lines)}`;
 		out.write(data);
 		row++;
 		left--;
@@ -162,24 +192,27 @@ export function changedCellsOnly(out: NodeJS.WriteStream): NodeJS.WriteStream {
 		if (left > 0) setTimeout(repairRow, Math.max(REPAIR_ROW_MS, line)).unref();
 	};
 
-	/** What to write to turn the screen into `frame`; `frame` itself when unsure. */
+	/** What to write to turn the screen into `frame`: as Ink wrote it when it has anything
+	 * but the cells `parseLine` knows. */
 	const update = (frame: string): string => {
 		const { columns, rows } = out;
 		const before = shown?.columns === columns && shown.lines.length === rows ? shown : undefined;
 		forgetScreen();
 		if (!frame.startsWith(CLEAR)) return frame;
+		// After a reset: another program may have left a colour on, which the clearing would use.
+		const asInkWroteIt = PLAIN + frame;
 		const lines: Line[] = [];
 		for (const [row, text] of frame.slice(CLEAR.length).split("\n").entries()) {
 			const same = before?.lines[row];
 			const line = same?.text === text ? same : parseLine(text);
-			if (!line || line.cells.length > columns) return frame;
+			if (!line || line.cells.length > columns) return asInkWroteIt;
 			lines.push(line);
 		}
-		if (lines.length !== rows) return frame;
+		if (lines.length !== rows) return asInkWroteIt;
 		shown = { lines, columns };
 		const whole = wholeNext;
 		wholeNext = false;
-		if (whole || !before) return frame;
+		if (whole || !before) return PLAIN + CLEAR + lines.map((line) => line.drawn).join("\n");
 		if (left === 0) setTimeout(repairRow, REPAIR_ROW_MS).unref();
 		left = rows;
 		const changes = lines.map((line, row) => drawChanges(row, before.lines[row]!, line)).join("");
