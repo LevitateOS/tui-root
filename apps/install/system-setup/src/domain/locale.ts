@@ -47,9 +47,11 @@ export function formatsFor(
  * zone when it is not a zone this runtime knows); null for a name that is no locale. */
 export function localeFormats(name: string, now: Date, zone: string | null): LocaleFormats | null {
 	const m = /^([a-z]{2,3})(?:_([A-Z]{2}))?(?![A-Za-z])/.exec(name);
-	if (!m) return null;
-	const [, code, country] = m;
-	const tag = country ? `${code}-${country}` : code!;
+	const isC = !m && /^C(?:\.UTF-?8)?$/i.test(name);
+	if (!m && !isC) return null;
+	const code = m ? m[1]! : "en";
+	const country = m ? m[2] : "US";
+	const tag = country ? `${code}-${country}` : code;
 	try {
 		const locale = new Intl.Locale(tag);
 		const zoned = (options: Intl.DateTimeFormatOptions) => {
