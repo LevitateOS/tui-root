@@ -1,17 +1,7 @@
-# Development Guidelines
+# Terminal apps
 
-These rules apply to this repository, every nested directory, and nested submodules. Inside a LevitateOS checkout, the workspace root `AGENTS.md` also applies across Git boundaries. Local guides may add domain details but must preserve these rules.
+The rules are in `AGENTS.md` of the LevitateOS repository.
 
-- Unit testing is prohibited. Do not add, retain, run, or require unit tests, including assertion-based unit doctests and renamed or mock-only equivalents. Remove them instead of ignoring them.
-- Keep development direct. Do authorized work without mandatory paperwork, decision matrices, repeated approvals, coverage targets, or process-only blockers.
-- Choose compilation, typechecking, or focused integration/CLI/boot/runtime checks when useful. No mandatory build, lint, test, or policy-audit pipeline on local commits.
-- No branches: commit and push straight to `master`/`main`, as the workspace root `AGENTS.md` says. Exact superproject pins are required only for release reproduction or preparation.
-- Never leave a dirty tree: commit and push every completed change before finishing a turn; do not stop with uncommitted edits waiting for permission to commit.
-- Fix behavior in its existing owner, preserve unrelated edits, and report failures honestly.
-- Keep runtime checks that prevent invalid artifacts or destructive operations. Do not suppress failures or fabricate success.
-
-# TUI Workspace Agents Guide (Stub)
-
-- Keep one canonical owner per behavior.
-- Apps consume `tools/tui/kit/core`; kit must not import from apps.
-- Product boundaries and contracts stay explicit.
+- Each behaviour has one owner.
+- Apps use `tools/tui/kit/core`; the kit never imports from an app.
+- Keep the boundaries and contracts between products explicit.
