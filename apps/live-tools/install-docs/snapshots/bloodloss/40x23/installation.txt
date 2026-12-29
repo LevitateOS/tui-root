@@ -1,0 +1,22 @@
+ ◆ BLOODLOSS       Guide   Installation
+
+ ██ ██ ██ ██ ██ ██ ██ ██ ██ ██
+
+
+  ▄▀▀▀▄   Installation
+    ▄▀    Getting Started, page 2 of
+  ▄█▄▄▄   10
+
+  You install BLOODLOSS once, with a
+  guide beside the terminal. After
+  that, your AI can look after it.
+
+    Open Boot & Finish        Enter
+
+
+ 1/8    q  quit    Tab  switch pane
+  m  sidebar mode
+  j/k  next/prev action
+  Enter  open link / copy    c/y  copy
+  space/b  scroll a page    g/home  top
+  G/end  end               <masked>

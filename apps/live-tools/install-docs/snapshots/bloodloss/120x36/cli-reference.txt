@@ -1,0 +1,35 @@
+ ◆ BLOODLOSS                                                                                      Guide   CLI Reference
+
+ ██████████████████████████████████████ ██████████████████████████████████████ ██████████████████████████████████████
+
+
+      Getting Started      ▸     CLI Reference
+                                 Package Manager, <masked>
+   PACKAGE MANAGER
+▌  ●  CLI Reference
+      Recipe Format              These are the commands you and your AI use to install,
+      How Recipe keeps a bu…     update and remove software. The Recipe CLI uses one
+                                 engine for OS-building recipes and user-managed
+      Helpers              ▸     software. It runs each recipe on the host when it starts
+      Architecture         ▸     no program and in an isolated Ginux domain otherwise
+      Rec Tooling          ▸     (How Recipe keeps a build contained
+                                 (/docs/how-recipe-keeps-a-build-contained) explains
+                                 which), publishes their named outputs, and activates a
+                                 declared package output unless --no-activate is
+                                 selected. See Post-Installation
+                                 (/docs/post-installation) for the ripgrep workflow and
+                                 the Recipe README
+                                 (https://github.com/LevitateOS/recipe/blob/master/README
+                                 .md) for runtime setup on a development host.
+
+                                 Commands
+                                 Command                    Behavior
+                                 recipe download RECIPE     The download step only:
+                                                            fetch the sources and pins
+                                                            into the download store.
+
+
+
+
+  q  quit    Tab  switch pane    m  sidebar mode    h/l  prev/next page    [/]  prev/next section
+  j/k  scroll content    space/b  scroll a page                                                           <masked>
