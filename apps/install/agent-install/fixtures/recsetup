@@ -1,0 +1,14 @@
+#!/bin/sh
+# Stand-in for recsetup in headless runs. The boot step and the configuration step have their
+# own stand-ins in the sibling apps: a boot request goes to boot-setup's, everything else to
+# system-setup's (`inspect` with boot-setup's services added).
+here=$(dirname "$0")
+case " $* " in
+*" --boot "*) exec "$here/../../boot-setup/fixtures/recsetup" "$@" ;;
+esac
+if [ "$1" = inspect ]; then
+	"$here/../../system-setup/fixtures/recsetup" "$@" |
+		sed 's/"services":\[\]/"services":[{"name":"NetworkManager","enabled_in":["multi-user.target.wants"]},{"name":"sshd","enabled_in":[]}]/'
+else
+	exec "$here/../../system-setup/fixtures/recsetup" "$@"
+fi

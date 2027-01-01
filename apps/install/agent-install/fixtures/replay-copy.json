@@ -1,0 +1,25 @@
+{
+  "client": "claude-code",
+  "calls": [
+    {
+      "tool": "read_guide",
+      "args": {
+        "page": "installation"
+      }
+    },
+    {
+      "tool": "partition",
+      "args": {
+        "disk": "/dev/vdz",
+        "confirm_erase": "/dev/vdz",
+        "why": "You said /dev/vdz may be erased"
+      }
+    },
+    {
+      "tool": "copy_system",
+      "args": {
+        "why": "Putting LevitateOS on the disk"
+      }
+    }
+  ]
+}

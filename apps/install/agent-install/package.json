@@ -1,0 +1,266 @@
+{
+	"name": "@levitate/agent-install",
+	"version": "0.1.0",
+	"private": true,
+	"description": "let your own AI agent on another computer install this one: an MCP server on the network, and a screen that shows what the agent reads and runs",
+	"license": "(MIT OR Apache-2.0)",
+	"bin": {
+		"agent-install": "./src/main.tsx"
+	},
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"lint": "oxlint --config ../../../../../.oxlintrc.json src --ignore-pattern src/generated/recab.ts --deny-warnings",
+		"format": "oxfmt --config ../../../../../.oxfmtrc.json --write src package.json tsconfig.json",
+		"format:check": "oxfmt --config ../../../../../.oxfmtrc.json --check src package.json tsconfig.json"
+	},
+	"dependencies": {
+		"@levitate/base-system": "workspace:*",
+		"@levitate/boot-setup": "workspace:*",
+		"@levitate/disk-plan": "workspace:*",
+		"@levitate/docs-content": "workspace:*",
+		"@levitate/install-state": "workspace:*",
+		"@levitate/system-setup": "workspace:*",
+		"@levitate/tui-kit": "workspace:*",
+		"ink": "^6.8.0",
+		"react": "^19.2.0"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.2.17",
+		"@types/react": "^19.2.0",
+		"typescript": "^5.9.2"
+	},
+	"levitate": {
+		"tools": [
+			"recpart",
+			"recstrap",
+			"recfstab",
+			"recsetup",
+			"recab"
+		],
+		"inspect": {
+			"path": [
+				"fixtures",
+				"../disk-plan/fixtures",
+				"../base-system/fixtures",
+				"../boot-setup/fixtures"
+			],
+			"stories": [
+				{
+					"name": "waiting for an agent",
+					"about": "Before anything has connected: the sentence to say, the address, and the lines for Claude Code and Codex.",
+					"args": [
+						"--port",
+						"0"
+					],
+					"env": {
+						"AGENT_INSTALL_ADDRESS": "192.168.1.42",
+						"AGENT_INSTALL_NOW": "2026-11-07T12:10:00Z",
+						"INSTALL_LOG_DIR": "{tmp}/log",
+						"AGENT_INSTALL_STATE": "fixtures/history-empty.json",
+						"INSTALL_STATE": "{tmp}/state.json"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "http://192.168.1.42:7700/k7mf-2qhx-9dwp-4aze"
+						}
+					]
+				},
+				{
+					"name": "no network",
+					"about": "Without an address: how to get one.",
+					"args": [
+						"--port",
+						"0"
+					],
+					"env": {
+						"AGENT_INSTALL_ADDRESS": "none",
+						"AGENT_INSTALL_NOW": "2026-11-07T12:10:00Z",
+						"INSTALL_LOG_DIR": "{tmp}/log",
+						"AGENT_INSTALL_STATE": "fixtures/history-empty.json",
+						"INSTALL_STATE": "{tmp}/state.json"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "No network yet"
+						},
+						{
+							"keys": "",
+							"expect": "nmtui"
+						}
+					]
+				},
+				{
+					"name": "connected and idle",
+					"about": "The agent has read the guide, partitioned and copied, and the person decides what comes next.",
+					"args": [
+						"--port",
+						"0"
+					],
+					"env": {
+						"AGENT_INSTALL_ADDRESS": "192.168.1.42",
+						"AGENT_INSTALL_NOW": "2026-11-07T12:10:00Z",
+						"INSTALL_LOG_DIR": "{tmp}/log",
+						"AGENT_INSTALL_STATE": "fixtures/history-idle.json",
+						"INSTALL_STATE": "fixtures/state-copied.json"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Waiting for your agent"
+						},
+						{
+							"keys": "",
+							"expect": "35%"
+						},
+						{
+							"keys": "",
+							"expect": "claude-code connected"
+						}
+					]
+				},
+				{
+					"name": "copying with live progress",
+					"about": "The agent copies the system: why, the command, the files so far and the percentage.",
+					"args": [
+						"--port",
+						"0"
+					],
+					"env": {
+						"AGENT_INSTALL_ADDRESS": "192.168.1.42",
+						"AGENT_INSTALL_NOW": "2026-11-07T12:10:00Z",
+						"INSTALL_LOG_DIR": "{tmp}/log",
+						"AGENT_INSTALL_STATE": "{tmp}/agent.json",
+						"INSTALL_STATE": "{tmp}/state.json",
+						"AGENT_INSTALL_REPLAY": "fixtures/replay-copy.json",
+						"RECSTRAP_FIXTURE_PACE": "2"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "of 48,213"
+						}
+					]
+				},
+				{
+					"name": "password question",
+					"about": "configure waits for the account's password, typed on this screen. It is shown as dots and written to no file.",
+					"args": [
+						"--port",
+						"0"
+					],
+					"env": {
+						"AGENT_INSTALL_ADDRESS": "192.168.1.42",
+						"AGENT_INSTALL_NOW": "2026-11-07T12:10:00Z",
+						"INSTALL_LOG_DIR": "{tmp}/log",
+						"AGENT_INSTALL_STATE": "{tmp}/agent.json",
+						"INSTALL_STATE": "{tmp}/state.json",
+						"AGENT_INSTALL_REPLAY": "fixtures/replay-password.json"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Your agent is waiting for you"
+						},
+						{
+							"keys": "correct-horse-9",
+							"expect": "••••"
+						},
+						{
+							"keys": "\r",
+							"expect": "Type it again"
+						},
+						{
+							"keys": "correct-horse-9\r",
+							"expect": "85%",
+							"no_file_holds": "correct-horse-9"
+						}
+					]
+				},
+				{
+					"name": "activity detail",
+					"about": "Enter opens one entry: why, the commands and the output. Esc goes back.",
+					"args": [
+						"--port",
+						"0"
+					],
+					"env": {
+						"AGENT_INSTALL_ADDRESS": "192.168.1.42",
+						"AGENT_INSTALL_NOW": "2026-11-07T12:10:00Z",
+						"INSTALL_LOG_DIR": "{tmp}/log",
+						"AGENT_INSTALL_STATE": "fixtures/history-idle.json",
+						"INSTALL_STATE": "fixtures/state-copied.json"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Activity"
+						},
+						{
+							"keys": "\r",
+							"expect": "recfstab /mnt --write"
+						},
+						{
+							"keys": "\u001b",
+							"expect": "Say to your agent"
+						}
+					]
+				},
+				{
+					"name": "a failed command",
+					"about": "The copy stops part-way: the failure on the work page, and its output behind Enter.",
+					"args": [
+						"--port",
+						"0"
+					],
+					"env": {
+						"AGENT_INSTALL_ADDRESS": "192.168.1.42",
+						"AGENT_INSTALL_NOW": "2026-11-07T12:10:00Z",
+						"INSTALL_LOG_DIR": "{tmp}/log",
+						"AGENT_INSTALL_STATE": "{tmp}/agent.json",
+						"INSTALL_STATE": "{tmp}/state.json",
+						"AGENT_INSTALL_REPLAY": "fixtures/replay-copy.json",
+						"RECSTRAP_FIXTURE": "copy-fails"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "Failed: Copy the system"
+						},
+						{
+							"keys": "\r",
+							"expect": "Output"
+						}
+					]
+				},
+				{
+					"name": "ready to reboot",
+					"about": "The boot step is verified: 100% and the one thing left to say.",
+					"args": [
+						"--port",
+						"0"
+					],
+					"env": {
+						"AGENT_INSTALL_ADDRESS": "192.168.1.42",
+						"AGENT_INSTALL_NOW": "2026-11-07T12:10:00Z",
+						"INSTALL_LOG_DIR": "{tmp}/log",
+						"AGENT_INSTALL_STATE": "fixtures/history-idle.json",
+						"INSTALL_STATE": "fixtures/state-installed.json"
+					},
+					"steps": [
+						{
+							"keys": "",
+							"expect": "100%"
+						},
+						{
+							"keys": "",
+							"expect": "Reboot the computer"
+						}
+					]
+				}
+			]
+		}
+	}
+}

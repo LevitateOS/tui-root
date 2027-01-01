@@ -61,7 +61,7 @@
 					"steps": [
 						{
 							"keys": "l",
-							"expect": "You install LevitateOS once, with a guide beside the"
+							"expect": "Type the commands in the terminal on the left."
 						},
 						{
 							"keys": "h",
@@ -96,7 +96,7 @@
 					"steps": [
 						{
 							"keys": "l",
-							"expect": "You install AcornOS once, with a guide beside the"
+							"expect": "tell your AI agent to connect to the MCP server"
 						}
 					]
 				},

@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "token": "k7mf-2qhx-9dwp-4aze",
+  "client": "claude-code",
+  "lastCall": 1794053380000,
+  "entries": [
+    {
+      "id": 1,
+      "tool": "read_guide",
+      "title": "Read the guide: Installation",
+      "why": "",
+      "commands": [
+        "read_guide installation"
+      ],
+      "startedAt": 1794052320000,
+      "endedAt": 1794052320000,
+      "state": "ok",
+      "output": "# Installation\n"
+    },
+    {
+      "id": 2,
+      "tool": "partition",
+      "title": "Partition /dev/vda (A/B)",
+      "why": "You said /dev/vda may be erased",
+      "commands": [
+        "recpart plan --disk /dev/vda --mode ab --json",
+        "recpart apply --disk /dev/vda --mode ab --expect plan.json --json --confirm DESTROY"
+      ],
+      "startedAt": 1794052680000,
+      "endedAt": 1794052721000,
+      "state": "ok",
+      "output": "/dev/vda1: created (efi)\n/dev/vda2: created (root_a)\n/dev/vda3: created (root_b)\n/dev/vda4: created (state)\nDone. The new system is mounted at /mnt.\n"
+    },
+    {
+      "id": 3,
+      "tool": "copy_system",
+      "title": "Copy the system",
+      "why": "Putting LevitateOS on the disk",
+      "commands": [
+        "recstrap /mnt --check --json",
+        "recstrap /mnt --json",
+        "recfstab /mnt --json",
+        "recfstab /mnt --write --json"
+      ],
+      "startedAt": 1794052920000,
+      "endedAt": 1794053088000,
+      "state": "ok",
+      "output": "Copied 48213 files to /mnt.\nDone. The system and its fstab are on the disk.\n"
+    }
+  ]
+}

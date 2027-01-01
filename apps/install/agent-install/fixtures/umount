@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stand-in for umount in headless runs: nothing is unmounted.
+exit 0

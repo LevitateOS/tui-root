@@ -4,7 +4,7 @@ Terminal apps built on a shared kit, and what the live ISO's install screen runs
 
 ## The install screen
 
-There is no menu in front of the shell. Each live console starts the install screen, which is two panes: a root shell on the left and the installation guide (`install-docs`) on the right. The guide presents the helper apps and the manual commands as alternatives: use `disk-plan`, `base-system`, `system-setup` and `boot-setup`, or type the commands yourself. Each helper ends by naming the next step; after `boot-setup` the system is installed and the Done page gives the unmount commands and `reboot`. The install screen contract (`distro/contract/src/install_ux.rs`) names the apps every live ISO carries; the builder compiles them into one binary per ISO (`distro/builder/src/tui_binary.rs`). Every app also runs from a checkout.
+There is no menu in front of the shell. Each live console starts the install screen, which is two panes: a root shell on the left and the installation guide (`install-docs`) on the right. The guide presents the helper apps and the manual commands as alternatives: use `disk-plan`, `base-system`, `system-setup` and `boot-setup`, or type the commands yourself. Each helper ends by naming the next step; after `boot-setup` the system is installed and the Done page gives the unmount commands and `reboot`. Or type `agent-install`: it serves MCP on the network, your own AI agent on another computer does those steps, and the screen shows what it reads and runs. The install screen contract (`distro/contract/src/install_ux.rs`) names the apps every live ISO carries; the builder compiles them into one binary per ISO (`distro/builder/src/tui_binary.rs`). Every app also runs from a checkout.
 
 ## Where things live
 

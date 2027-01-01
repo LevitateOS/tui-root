@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stand-in for reboot in headless runs: nothing is rebooted.
+echo "fixture reboot: not rebooting"

@@ -7,9 +7,9 @@
     ▄▀    Getting Started, page 2 of
   ▄█▄▄▄   10
 
-  You install BLOODLOSS once, with a
-  guide beside the terminal. After
-  that, your AI can look after it.
+  Type the commands in the terminal on
+  the left.
+
 
     Open Boot & Finish        Enter
 
