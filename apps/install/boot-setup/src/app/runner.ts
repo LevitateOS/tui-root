@@ -190,6 +190,21 @@ export function findTarget(flags: {
 		};
 	}
 	const path = flags.target.trim() || disk?.target || "/mnt";
+	if (state?.steps.setup && !missing.includes("setup (configure it: system-setup)")) {
+		try {
+			const passwd = readFileSync(`${path}/etc/passwd`, "utf8");
+			const hasUser = passwd.split("\n").some((line) => {
+				const parts = line.split(":");
+				const uid = Number(parts[2]);
+				return Number.isInteger(uid) && uid >= 1000 && uid < 65534;
+			});
+			if (!hasUser) {
+				missing.push("setup (no regular user found in target /etc/passwd — re-run system-setup)");
+			}
+		} catch {
+			// Target may not be mounted yet; boot-setup verifies it when run.
+		}
+	}
 	const boot = state?.steps.boot?.result ?? null;
 	const sameDevices =
 		boot !== null &&

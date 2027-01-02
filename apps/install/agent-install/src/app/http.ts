@@ -12,9 +12,13 @@ const MAX_WRONG = 20;
 export type Server = { port: number; stop: () => void };
 
 export function serve(installer: Installer, version: string, port: number): Server {
-	const path = Buffer.from(`/${installer.saved.token}`);
+	const token = installer.saved.token;
+	const path = Buffer.from(`/${token}`);
+	const bearer = Buffer.from(`Bearer ${token}`);
 	let minute = 0;
 	let wrong = 0;
+	const matches = (given: Buffer, expected: Buffer) =>
+		given.length === expected.length && timingSafeEqual(given, expected);
 	const empty = (status: number, headers?: Record<string, string>) =>
 		new Response(null, { status, headers });
 	const server = Bun.serve({
@@ -26,13 +30,21 @@ export function serve(installer: Installer, version: string, port: number): Serv
 		development: false,
 		error: () => empty(500),
 		async fetch(request) {
-			const given = Buffer.from(new URL(request.url).pathname);
-			if (given.length !== path.length || !timingSafeEqual(given, path)) {
+			const givenPath = Buffer.from(new URL(request.url).pathname);
+			const authHeader = request.headers.get("authorization");
+			const okPath = matches(givenPath, path);
+			const okBearer =
+				authHeader !== null &&
+				matches(Buffer.from(authHeader), bearer) &&
+				new URL(request.url).pathname === "/";
+			if (!okPath && !okBearer) {
 				const current = Math.floor(Date.now() / 60_000);
 				if (current !== minute) [minute, wrong] = [current, 0];
 				wrong += 1;
 				return empty(wrong > MAX_WRONG ? 429 : 404);
 			}
+			// Once the install is finished and the reboot has started, expire the token.
+			if (installer.rebooting) return empty(410);
 			if (request.headers.has("origin")) return empty(403);
 			if (request.method !== "POST") return empty(405, { Allow: "POST" });
 			const type = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();

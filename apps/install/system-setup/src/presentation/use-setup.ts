@@ -241,6 +241,7 @@ export function useSetup(target: Target | null) {
 			answered: { ...s.answered, [field]: true },
 			plan: { kind: "idle" },
 			apply: { kind: "idle" },
+			saved: null,
 		}));
 		planRun.current += 1;
 		// With everything answered (an answer changed from the review), back to the review.
